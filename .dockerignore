@@ -4,3 +4,11 @@
 !cmd/
 !cmd/**
 **/*_test.go
+
+!web/
+!web/index.html
+!web/app.js
+!web/build.mjs
+!deploy/
+!deploy/nginx/
+!deploy/nginx/nginx.conf
