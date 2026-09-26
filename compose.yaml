@@ -1,8 +1,32 @@
 name: piano-replay
 services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: piano
+      POSTGRES_DB: piano
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-piano-local}
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./deploy/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "piano"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
   api:
+    image: ${API_IMAGE:-piano-replay-api:dev}
+    environment:
+      DATABASE_URL: postgres://piano@db:5432/piano?sslmode=disable
+      PGPASSWORD: ${DB_PASSWORD:-piano-local}
+    depends_on:
+      db: {condition: service_healthy}
     build: {context: ., target: api}
   web:
+    image: ${WEB_IMAGE:-piano-replay-web:dev}
     build: {context: ., target: web}
     depends_on: [api]
     ports: ["127.0.0.1:${WEB_PORT:-18080}:8080"]
+
+volumes:
+  database:
