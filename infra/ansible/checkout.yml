@@ -1,0 +1,5 @@
+---
+- name: Prepare the catalog checkout on Ubuntu 24.04
+  hosts: catalog
+  roles:
+    - checkout

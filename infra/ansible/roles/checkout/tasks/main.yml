@@ -1,0 +1,42 @@
+---
+- name: Check platform and repository
+  ansible.builtin.assert:
+    that:
+      - catalog_repo is defined
+      - catalog_repo | length > 0
+      - catalog_ref | length > 0
+      - not catalog_install_docker or ansible_facts.distribution == 'Ubuntu'
+
+- name: Install Docker, Git and Compose
+  become: true
+  when: catalog_install_docker
+  block:
+    - name: Install packages
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2, git, make, curl]
+        update_cache: true
+        cache_valid_time: 3600
+        state: present
+
+    - name: Enable the daemon
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Verify the Docker server
+      ansible.builtin.command: docker version
+      changed_when: false
+
+- name: Fetch the specified Git revision as the SSH user
+  ansible.builtin.git:
+    repo: "{{ catalog_repo }}"
+    dest: "{{ catalog_path }}"
+    version: "{{ catalog_ref }}"
+    key_file: "{{ catalog_key | default(omit) }}"
+    update: true
+  register: checkout
+
+- name: Show the deployed commit
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} {{ checkout.after }}"

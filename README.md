@@ -31,3 +31,13 @@ docker compose pull api web
 docker compose up --no-build -d --wait
 curl -fsS http://127.0.0.1:18080/api/editions
 ```
+
+## Подготовка Ubuntu 24.04
+
+Установите зависимости из `infra/ansible/requirements.txt`. В каталоге `infra/ansible` скопируйте `hosts.example.yml` в `inventory.local.yml` и укажите SSH-хост с доступом к sudo. Проверьте ключи хостов до запуска. На ВМ нужен доступ к репозиторию. Для SSH укажите переменную `catalog_key` с путём к ключу для чтения на ВМ. Зашифрованные переменные передаются через `--ask-vault-pass -e @vault.yml` с файлом за пределами проекта.
+
+```sh
+ansible-playbook -i inventory.local.yml checkout.yml -e "catalog_repo=$REPO_URL" -e catalog_ref=replay/ansible
+```
+
+Для повторной проверки только получения исходников на хосте с Git передайте `-e '{"catalog_install_docker":false}'`. Проект останется в `~/pianoforma` пользователя SSH. Доступ к Docker требует sudo или отдельно настроенных прав.
