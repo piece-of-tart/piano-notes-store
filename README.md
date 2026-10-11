@@ -41,3 +41,13 @@ ansible-playbook -i inventory.local.yml checkout.yml -e "catalog_repo=$REPO_URL"
 ```
 
 Для повторной проверки только получения исходников на хосте с Git передайте `-e '{"catalog_install_docker":false}'`. Проект останется в `~/pianoforma` пользователя SSH. Доступ к Docker требует sudo или отдельно настроенных прав.
+
+## Первый выпуск
+
+```sh
+git clone --branch replay/v0.1.0 "$REPO_URL" pianoforma
+cd pianoforma
+make dev
+```
+
+В конце запуска `make dev` печатает ответ каталога. Повторный запуск оставляет именованный том на месте. `make down` удаляет контейнеры и сеть, `make check` проверяет исходники и конфигурацию без запуска контейнеров.
