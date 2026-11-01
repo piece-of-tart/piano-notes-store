@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Service
+metadata: {name: mongo}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: mongo}
+  ports: [{port: 27017}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mongo-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 5Gi}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: mongo}
+spec:
+  serviceName: mongo
+  replicas: 1
+  selector:
+    matchLabels: {app: mongo}
+  template:
+    metadata:
+      labels: {app: mongo}
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: prepare-key
+          image: mongo:8.0.34
+          command: ["install", "-m", "400", "-o", "mongodb", "/input/keyfile", "/auth/keyfile"]
+          volumeMounts:
+            - {name: secret, mountPath: /input, readOnly: true}
+            - {name: auth, mountPath: /auth}
+      containers:
+        - name: mongo
+          image: mongo:8.0.34
+          args: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/auth/keyfile"]
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: admin
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: chat-mongo, key: root}
+            - name: APP_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: chat-mongo, key: app}
+          ports: [{containerPort: 27017}]
+          volumeMounts:
+            - {name: data, mountPath: /data/db}
+            - {name: auth, mountPath: /auth, readOnly: true}
+            - {name: bootstrap, mountPath: /bootstrap, readOnly: true}
+          startupProbe:
+            exec:
+              command: [mongosh, --quiet, --norc, /bootstrap/bootstrap.js]
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 40
+          readinessProbe:
+            exec:
+              command: [mongosh, --quiet, --norc, --eval, "quit(db.hello().isWritablePrimary ? 0 : 1)"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: mongo-data}
+        - name: secret
+          secret:
+            secretName: chat-mongo
+            items: [{key: keyfile, path: keyfile}]
+        - name: auth
+          emptyDir: {medium: Memory}
+        - name: bootstrap
+          configMap: {name: mongo-bootstrap}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: restrict-mongo}
+spec:
+  podSelector:
+    matchLabels: {app: mongo}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: rocketchat}
+        - podSelector:
+            matchLabels: {app: mongo}
+      ports: [{protocol: TCP, port: 27017}]
