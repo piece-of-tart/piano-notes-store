@@ -18,7 +18,7 @@ curl -fsS http://127.0.0.1:18080/api/editions
 
 ## Передача образов
 
-Для частного реестра на обоих хостах заранее настройте доверие к его сертификату и выполните `docker login`. На втором хосте нужен тот же коммит с `compose.yaml` и `deploy/db/init.sql`. Переменная `REGISTRY` задаёт адрес реестра без протокола.
+Для частного реестра на обоих хостах заранее настройте доверие к его сертификату и выполните `docker login`. На втором хосте нужен тот же коммит с `compose.yaml` и `deploy/catalog/init.sql`. Переменная `REGISTRY` задаёт адрес реестра без протокола.
 
 ```sh
 export API_IMAGE="$REGISTRY/piano/api:$(git rev-parse HEAD)"
@@ -51,3 +51,22 @@ make dev
 ```
 
 В конце запуска `make dev` печатает ответ каталога. Повторный запуск оставляет именованный том на месте. `make down` удаляет контейнеры и сеть, `make check` проверяет исходники и конфигурацию без запуска контейнеров.
+
+## Каталог в K3s
+
+В локальном кластере с Ingress и классом хранения по умолчанию загрузите образы `piano-replay-api:dev` и `piano-replay-web:dev` на каждый узел. Следующие две команды нужны при первой установке. Сохраните резервную копию пароля в хранилище секретов.
+
+```sh
+kubectl create namespace catalog
+openssl rand -hex 32 | tr -d '\n' | kubectl -n catalog create secret generic catalog-db --from-file=password=/dev/stdin
+```
+
+```sh
+kubectl apply -k deploy/catalog
+kubectl -n catalog rollout status deployment/api
+kubectl -n catalog rollout status deployment/web
+kubectl -n catalog get pods,pvc -o wide
+curl -fsS -H 'Host: catalog.localhost' "http://$INGRESS_ADDR/api/editions"
+```
+
+Настройки соединения хранятся в ConfigMap и Secret. Реплики API и web по возможности размещаются на разных узлах. Единственный том PostgreSQL ограничивает переносимость базы при отказе узла.
