@@ -70,3 +70,22 @@ curl -fsS -H 'Host: catalog.localhost' "http://$INGRESS_ADDR/api/editions"
 ```
 
 Настройки соединения хранятся в ConfigMap и Secret. Реплики API и web по возможности размещаются на разных узлах. Единственный том PostgreSQL ограничивает переносимость базы при отказе узла.
+
+## Переключение версий
+
+Перед сборкой запустите `docker compose pull db`. На обоих тегах можно собрать образы через `docker compose build` и сохранить их с уникальными именами. Порядок ниже предполагает рабочее дерево с тегом `replay/v0.2.0` и отдельный каталог для первой версии.
+
+```sh
+old=$(git rev-parse 'replay/v0.1.0^{}')
+git worktree add --detach .local/first "$old"
+API_IMAGE=piano-api:$old WEB_IMAGE=piano-web:$old docker compose -f .local/first/compose.yaml build
+mkdir -p .local/releases
+docker save -o ".local/releases/$old.tar" "piano-api:$old" "piano-web:$old"
+(cd .local/releases && sha256sum "$old.tar" > "$old.tar.sha256")
+make package
+make activate REV="$old"
+make activate
+make activate REV="$old"
+```
+
+Один и тот же запрос `/api/editions?sort=duration` на исходном наборе данных даёт "Прелюдию", затем "Этюд", затем снова "Прелюдию" первой строкой. Оба выпуска читают одну схему базы.

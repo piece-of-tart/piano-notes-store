@@ -1,7 +1,7 @@
 const list = document.querySelector("ol");
 
 async function render() {
-  const response = await fetch("/api/editions");
+  const response = await fetch("/api/editions" + location.search);
   if (!response.ok) throw new Error(response.statusText);
   for (const { title, seconds } of await response.json()) {
     const item = document.createElement("li");

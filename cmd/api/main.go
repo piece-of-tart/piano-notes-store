@@ -1,15 +1,17 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type edition struct {
@@ -27,6 +29,9 @@ func (lookup lookup) editions(w http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		http.Error(w, "catalog unavailable", http.StatusServiceUnavailable)
 		return
+	}
+	if req.URL.Query().Get("sort") == "duration" {
+		slices.SortStableFunc(rows, func(a, b edition) int { return cmp.Compare(a.Seconds, b.Seconds) })
 	}
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(rows); err != nil {
