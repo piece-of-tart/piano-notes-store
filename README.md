@@ -89,3 +89,13 @@ make activate REV="$old"
 ```
 
 Один и тот же запрос `/api/editions?sort=duration` на исходном наборе данных даёт "Прелюдию", затем "Этюд", затем снова "Прелюдию" первой строкой. Оба выпуска читают одну схему базы.
+
+## Учётная запись выпуска
+
+Роль `rollout` ограничена двумя Deployment в `catalog`. Она не позволяет прочитать пароль базы напрямую. Право менять шаблон пода всё равно даёт доступ к его переменным, поэтому выдавайте эту роль только доверенному раннеру. Установите привязку отдельно с правами администратора.
+
+```sh
+kubectl -n catalog apply -f deploy/catalog/access.yaml
+kubectl auth can-i patch deployment/api -n catalog --as=system:serviceaccount:catalog:release
+kubectl auth can-i get secrets -n catalog --as=system:serviceaccount:catalog:release
+```
