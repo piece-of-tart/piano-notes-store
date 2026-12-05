@@ -99,3 +99,7 @@ kubectl -n catalog apply -f deploy/catalog/access.yaml
 kubectl auth can-i patch deployment/api -n catalog --as=system:serviceaccount:catalog:release
 kubectl auth can-i get secrets -n catalog --as=system:serviceaccount:catalog:release
 ```
+
+## Доставка сборки
+
+CI сохраняет пару образов и контрольную сумму на 14 дней. Доставка включается для push в защищённую `main` при заданном `REGISTRY`. Для окружения `demo` нужны `INGRESS_ADDR`, секреты `REGISTRY_USER`, `REGISTRY_PASSWORD` и `CLUSTER_CONFIG` с доступом от имени `catalog:release`. Используйте изолированный раннер `piano-deploy` с Docker и kubectl, а также настроенный на узлах доступ к реестру для чтения. После первой установки приложение получает образы по digest. Пайплайн последовательно дожидается готовности API и web и проверяет маршрут через Ingress.
