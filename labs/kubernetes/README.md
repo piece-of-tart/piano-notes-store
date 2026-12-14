@@ -4,7 +4,7 @@
 
 ```sh
 kubectl apply -k labs/kubernetes
-kubectl -n training wait --for=condition=Ready pod -l app=nginx --timeout=120s
+kubectl -n training wait --for=jsonpath='{.status.readyReplicas}'=3 rs/nginx --timeout=120s
 kubectl -n training get pods -o wide
 pod=$(kubectl -n training get pod -l app=nginx -o jsonpath='{.items[0].metadata.name}')
 kubectl -n training delete pod "$pod"
