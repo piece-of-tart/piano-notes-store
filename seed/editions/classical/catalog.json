@@ -1,0 +1,1738 @@
+[
+  {
+    "number": 13,
+    "title": "К Элизе, WoO 59",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 931,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 14,
+    "title": "Старинная французская песенка",
+    "composer": "Пётр Чайковский",
+    "level": 1,
+    "mutopia": 2080,
+    "source": "Schirmer, 1904"
+  },
+  {
+    "number": 15,
+    "title": "Лунный свет",
+    "composer": "Клод Дебюсси",
+    "level": 3,
+    "mutopia": 1778,
+    "source": "E. Fromont (1905)"
+  },
+  {
+    "number": 16,
+    "title": "Прелюдия ми минор, соч. 28 № 4",
+    "composer": "Фридерик Шопен",
+    "level": 2,
+    "mutopia": 468,
+    "source": "Peters, 1879"
+  },
+  {
+    "number": 17,
+    "title": "Искренность, соч. 100 № 1",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 202,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 18,
+    "title": "В пещере горного короля",
+    "composer": "Эдвард Григ",
+    "level": 3,
+    "mutopia": 1888,
+    "source": "The University Society, 1918"
+  },
+  {
+    "number": 19,
+    "title": "Грёзы, соч. 15 № 7",
+    "composer": "Роберт Шуман",
+    "level": 2,
+    "mutopia": 504,
+    "source": "Leichte Stucke, 1900"
+  },
+  {
+    "number": 20,
+    "title": "В мае",
+    "composer": "Франц Бер",
+    "level": 1,
+    "mutopia": 2155,
+    "source": "Thiebes-Stierlin Music Co. c.1903"
+  },
+  {
+    "number": 21,
+    "title": "Прелюдия до минор, BWV 847",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 550,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 22,
+    "title": "Артист эстрады (The Entertainer)",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 263,
+    "source": "Reproduction of original edition (1902)"
+  },
+  {
+    "number": 23,
+    "title": "Менуэт си-бемоль мажор, BWV Anh. 118",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1014,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 24,
+    "title": "Венецианская песня гондольера, соч. 30 № 6",
+    "composer": "Феликс Мендельсон",
+    "level": 2,
+    "mutopia": 1741,
+    "source": "Breitkopf & Härtel, 1874-1877"
+  },
+  {
+    "number": 25,
+    "title": "Соната до мажор, KV 309. I. Allegro con spirito",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 1379,
+    "source": "Breitkopf & Härtel (1877-83)"
+  },
+  {
+    "number": 26,
+    "title": "Утренняя молитва",
+    "composer": "Пётр Чайковский",
+    "level": 1,
+    "mutopia": 2032,
+    "source": "Schirmer, 1904"
+  },
+  {
+    "number": 27,
+    "title": "Вальс си минор, соч. 69 № 2",
+    "composer": "Фридерик Шопен",
+    "level": 2,
+    "mutopia": 511,
+    "source": "Peters, Herrmann Scholtz, 1900a"
+  },
+  {
+    "number": 28,
+    "title": "Арабеска, соч. 100 № 2",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 203,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 29,
+    "title": "Дерзость",
+    "composer": "Георг Фридрих Гендель",
+    "level": 1,
+    "mutopia": 154,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 30,
+    "title": "Экспромт соль-бемоль мажор, D 899 № 3",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1193,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 31,
+    "title": "Музыкальный момент № 3, D 780",
+    "composer": "Франц Шуберт",
+    "level": 2,
+    "mutopia": 1023,
+    "source": "Sauer & Leidersdorf, Wien, 1827"
+  },
+  {
+    "number": 32,
+    "title": "Полонез соль минор, BWV Anh. 119",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1016,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 33,
+    "title": "Революционный этюд, соч. 10 № 12",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 743,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 34,
+    "title": "О чужих странах и людях, соч. 15 № 1",
+    "composer": "Роберт Шуман",
+    "level": 2,
+    "mutopia": 354,
+    "source": "Leichte Stucke, 1900"
+  },
+  {
+    "number": 35,
+    "title": "Пастораль, соч. 100 № 3",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 218,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 36,
+    "title": "Патетическая соната. II. Adagio cantabile",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 295,
+    "source": "Berners, 1908 (edited by A. Winterberger); Peters, 1910"
+  },
+  {
+    "number": 37,
+    "title": "Менуэт ля минор, BWV Anh. 120",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1612,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 38,
+    "title": "Марш деревянных солдатиков",
+    "composer": "Пётр Чайковский",
+    "level": 2,
+    "mutopia": 1806,
+    "source": "Schirmer, 1904"
+  },
+  {
+    "number": 39,
+    "title": "Арабеска № 1 ми мажор",
+    "composer": "Клод Дебюсси",
+    "level": 3,
+    "mutopia": 1777,
+    "source": "Durand et Fils (1904)"
+  },
+  {
+    "number": 40,
+    "title": "Мелодический этюд № 1, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2146,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 41,
+    "title": "Колокольчик",
+    "composer": "Уильям Смолвуд",
+    "level": 1,
+    "mutopia": 2156,
+    "source": "Century Music Publishing Co. c.1916"
+  },
+  {
+    "number": 42,
+    "title": "Интермеццо ля мажор, соч. 118 № 2",
+    "composer": "Иоганнес Брамс",
+    "level": 3,
+    "mutopia": 535,
+    "source": "N. Simrock, 1892"
+  },
+  {
+    "number": 43,
+    "title": "Маленькое собрание, соч. 100 № 4",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 219,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 44,
+    "title": "Гавот",
+    "composer": "Георг Фридрих Гендель",
+    "level": 1,
+    "mutopia": 151,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 45,
+    "title": "Шествие гномов, соч. 54 № 3",
+    "composer": "Эдвард Григ",
+    "level": 3,
+    "mutopia": 2014,
+    "source": "C.F. Peters, n.d.(ca.1891)"
+  },
+  {
+    "number": 46,
+    "title": "Менуэт из сонаты Hob. XVI:27",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 186,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 47,
+    "title": "Невинность, соч. 100 № 5",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 214,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 48,
+    "title": "Прелюдия до мажор, соч. 11 № 1",
+    "composer": "Александр Скрябин",
+    "level": 3,
+    "mutopia": 1779,
+    "source": "M.P. Belaieff (1895)"
+  },
+  {
+    "number": 49,
+    "title": "Смерть Озе",
+    "composer": "Эдвард Григ",
+    "level": 2,
+    "mutopia": 246,
+    "source": "Kunkel Brothers 1891 - Kunkel's Musical Review, May 1893"
+  },
+  {
+    "number": 50,
+    "title": "Менуэт до минор, BWV Anh. 121",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1613,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 51,
+    "title": "Жига соль мажор, KV 574",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 239,
+    "source": "Breitkopf und Härtel edition (1880s)"
+  },
+  {
+    "number": 52,
+    "title": "Мелодический этюд № 2, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2147,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 53,
+    "title": "Менуэт ре минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 1,
+    "mutopia": 157,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 54,
+    "title": "Регтайм «Кленовый лист»",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 23,
+    "source": "Reproduction of original edition (1899)"
+  },
+  {
+    "number": 55,
+    "title": "Успехи, соч. 100 № 6",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 215,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 56,
+    "title": "Прелюдия ре минор, BWV 851",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 538,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 57,
+    "title": "Нежные жалобы",
+    "composer": "Жан-Филипп Рамо",
+    "level": 2,
+    "mutopia": 414,
+    "source": "Durand, 1895"
+  },
+  {
+    "number": 58,
+    "title": "Полонез фа мажор, BWV Anh. 117a",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1013,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 59,
+    "title": "Этюд до мажор, соч. 10 № 1",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 914,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 60,
+    "title": "Менуэт ми-бемоль мажор, WoO 82",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 904,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 61,
+    "title": "Чистый ручей, соч. 100 № 7",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 216,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 62,
+    "title": "Экспромт ми-бемоль мажор, D 899 № 2",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1551,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 63,
+    "title": "Полонез ре минор, BWV Anh. 128",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1615,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 64,
+    "title": "Полное счастье, соч. 15 № 5",
+    "composer": "Роберт Шуман",
+    "level": 2,
+    "mutopia": 372,
+    "source": "Leichte Stucke, 1900"
+  },
+  {
+    "number": 65,
+    "title": "Этюд «Чёрные клавиши», соч. 10 № 5",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 926,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 66,
+    "title": "Сонатина, соч. 20 № 1. II. Andante",
+    "composer": "Фридрих Кулау",
+    "level": 1,
+    "mutopia": 233,
+    "source": "B. Schott's Söhnen, 19th Century"
+  },
+  {
+    "number": 67,
+    "title": "Мелодический этюд № 3, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2148,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 68,
+    "title": "Прелюдия до-диез мажор, BWV 848",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 561,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 69,
+    "title": "Грация, соч. 100 № 8",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 217,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 70,
+    "title": "Песня горца, соч. 73 № 7",
+    "composer": "Эдвард Григ",
+    "level": 2,
+    "mutopia": 1628,
+    "source": "C.F. Peters, 1907"
+  },
+  {
+    "number": 71,
+    "title": "Соната до минор, KV 457. II. Adagio",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 357,
+    "source": "Schirmer, 1918, and Breitkopf & Härtel, 1878"
+  },
+  {
+    "number": 72,
+    "title": "Марш ми-бемоль мажор, BWV Anh. 127",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 1614,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, т. 43, 1894"
+  },
+  {
+    "number": 73,
+    "title": "Соната № 19. I. Andante",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 912,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 74,
+    "title": "Фуга до-диез минор, BWV 849",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 596,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 75,
+    "title": "Охота, соч. 100 № 9",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 220,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 76,
+    "title": "Полька «Гром и молнии», соч. 324",
+    "composer": "Иоганн Штраус (сын)",
+    "level": 3,
+    "mutopia": 610,
+    "source": "C. M. Cady, Pub. 1878"
+  },
+  {
+    "number": 77,
+    "title": "Менуэт ре мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 1,
+    "mutopia": 161,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 78,
+    "title": "Тамбурин",
+    "composer": "Жан-Филипп Рамо",
+    "level": 2,
+    "mutopia": 487,
+    "source": "Durand, 1895"
+  },
+  {
+    "number": 79,
+    "title": "Этюд ля-бемоль мажор, соч. 25 № 1",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 489,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 80,
+    "title": "Нежный цветок, соч. 100 № 10",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 221,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 81,
+    "title": "Песня без слов, соч. 85 № 1",
+    "composer": "Феликс Мендельсон",
+    "level": 2,
+    "mutopia": 1744,
+    "source": "Breitkopf & Härtel, 1874-1877"
+  },
+  {
+    "number": 82,
+    "title": "Свадебный день в Трольхаугене",
+    "composer": "Эдвард Григ",
+    "level": 3,
+    "mutopia": 781,
+    "source": "Schirmer, 1903"
+  },
+  {
+    "number": 83,
+    "title": "Мелодический этюд № 4, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2149,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 84,
+    "title": "Сонатина си-бемоль мажор, HWV 585",
+    "composer": "Георг Фридрих Гендель",
+    "level": 1,
+    "mutopia": 98,
+    "source": "Handel's Werke (1859)"
+  },
+  {
+    "number": 85,
+    "title": "Трясогузка, соч. 100 № 11",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 222,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 86,
+    "title": "Прелюдия до-диез минор, BWV 849",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 562,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 87,
+    "title": "Соната № 20. II. В темпе менуэта",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 777,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 88,
+    "title": "Утешение (Solace)",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 482,
+    "source": "Original Manuscript (1909)"
+  },
+  {
+    "number": 89,
+    "title": "Прощание, соч. 100 № 12",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 223,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 90,
+    "title": "Менуэт из сонаты Hob. XVI:28",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 211,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 91,
+    "title": "Прелюдия ре мажор, BWV 850",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 1496,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 92,
+    "title": "Утешение, соч. 100 № 13",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 224,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 93,
+    "title": "Соната № 25. II. Andante",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 956,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 94,
+    "title": "Дикари",
+    "composer": "Жан-Филипп Рамо",
+    "level": 3,
+    "mutopia": 407,
+    "source": "Durand, 1895"
+  },
+  {
+    "number": 95,
+    "title": "Штирийский танец, соч. 100 № 14",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 225,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 96,
+    "title": "Прелюдия ми мажор, BWV 854",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 1791,
+    "source": "Breitkopf & Härtel, 1866"
+  },
+  {
+    "number": 97,
+    "title": "Баллада, соч. 100 № 15",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 227,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 98,
+    "title": "Нежная жалоба, соч. 100 № 16",
+    "composer": "Фридрих Бургмюллер",
+    "level": 1,
+    "mutopia": 228,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 99,
+    "title": "Болтушка, соч. 100 № 17",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 229,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 100,
+    "title": "Беспокойство, соч. 100 № 18",
+    "composer": "Фридрих Бургмюллер",
+    "level": 2,
+    "mutopia": 230,
+    "source": "Collection Litolff, XIX в."
+  },
+  {
+    "number": 106,
+    "title": "Менуэт соль мажор, BWV Anh. 114",
+    "composer": "Кристиан Петцольд",
+    "level": 1,
+    "mutopia": 75,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, 1894"
+  },
+  {
+    "number": 107,
+    "title": "Менуэт соль минор, BWV Anh. 115",
+    "composer": "Кристиан Петцольд",
+    "level": 1,
+    "mutopia": 76,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, 1894"
+  },
+  {
+    "number": 108,
+    "title": "Менуэт фа мажор, KV 2",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 1,
+    "mutopia": 1770,
+    "source": "Breitkopf & Härtel, 1878, W.A.M. 2.4"
+  },
+  {
+    "number": 109,
+    "title": "Патетическая соната. I. Grave — Allegro molto e con brio",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 299,
+    "source": "G. Schirmer, 1894 and Berners, 1908"
+  },
+  {
+    "number": 110,
+    "title": "Патетическая соната. III. Rondo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 296,
+    "source": "Berners, 1908 (edited by A. Winterberger)"
+  },
+  {
+    "number": 111,
+    "title": "Соната № 19. II. Rondo. Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 913,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 112,
+    "title": "Соната № 20. I. Allegro ma non troppo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 2,
+    "mutopia": 776,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 113,
+    "title": "Экспромт до минор, D 899 № 1",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1192,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 114,
+    "title": "Экспромт ля-бемоль мажор, D 899 № 4",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1552,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 115,
+    "title": "Этюд ля минор, соч. 10 № 2",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 508,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 116,
+    "title": "Peacherine Rag",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 335,
+    "source": "Reproduction of original edition (1901)"
+  },
+  {
+    "number": 117,
+    "title": "Sun Flower Slow Drag",
+    "composer": "Скотт Джоплин и Скотт Хейден",
+    "level": 3,
+    "mutopia": 465,
+    "source": "Reproduction of original edition (1901)"
+  },
+  {
+    "number": 118,
+    "title": "Search-Light Rag",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 275,
+    "source": "Reproduction of original edition (1907)"
+  },
+  {
+    "number": 119,
+    "title": "Sugar Cane",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 467,
+    "source": "Reproduction of original edition (1908)"
+  },
+  {
+    "number": 120,
+    "title": "Pineapple Rag",
+    "composer": "Скотт Джоплин",
+    "level": 3,
+    "mutopia": 1899,
+    "source": "Seminary Music Co., 1908"
+  },
+  {
+    "number": 121,
+    "title": "«Аппассионата», соч. 57. III. Allegro ma non troppo — Presto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 937,
+    "source": "Breitkopf & Härtel, 1862–1865"
+  },
+  {
+    "number": 122,
+    "title": "Соната № 2, соч. 35. IV. Финал. Presto",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 1727,
+    "source": "Peters, ред. Германа Шольца, ок. 1900"
+  },
+  {
+    "number": 123,
+    "title": "Менуэт фа мажор, BWV Anh. 113",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 74,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, 1894"
+  },
+  {
+    "number": 124,
+    "title": "Менуэт соль мажор, BWV Anh. 116",
+    "composer": "Неизвестный автор",
+    "level": 1,
+    "mutopia": 77,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, 1894"
+  },
+  {
+    "number": 125,
+    "title": "Менуэт II ре мажор (Трио)",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 158,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 126,
+    "title": "Мюзет ре мажор, BWV Anh. 126",
+    "composer": "Неизвестный автор",
+    "level": 2,
+    "mutopia": 79,
+    "source": "Нотная тетрадь Анны Магдалены Бах, Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, 1894"
+  },
+  {
+    "number": 127,
+    "title": "Восьмитактовое упражнение № 1, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2060,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 131,
+    "title": "Восьмитактовое упражнение № 2, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2061,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 132,
+    "title": "Восьмитактовое упражнение № 3, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2062,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 133,
+    "title": "Восьмитактовое упражнение № 4, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2063,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 134,
+    "title": "Восьмитактовое упражнение № 5, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2066,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 135,
+    "title": "Восьмитактовое упражнение № 6, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2067,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 136,
+    "title": "Восьмитактовое упражнение № 7, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2068,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 137,
+    "title": "Восьмитактовое упражнение № 8, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2069,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 138,
+    "title": "Восьмитактовое упражнение № 9, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2072,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 139,
+    "title": "Восьмитактовое упражнение № 10, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2073,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 140,
+    "title": "Восьмитактовое упражнение № 11, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2076,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 141,
+    "title": "Восьмитактовое упражнение № 12, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2077,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 142,
+    "title": "Восьмитактовое упражнение № 13, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2078,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 143,
+    "title": "Восьмитактовое упражнение № 14, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2079,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 144,
+    "title": "Восьмитактовое упражнение № 15, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2081,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 145,
+    "title": "Восьмитактовое упражнение № 16, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2082,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 146,
+    "title": "Восьмитактовое упражнение № 17, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2083,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 147,
+    "title": "Восьмитактовое упражнение № 18, соч. 821",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2084,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 148,
+    "title": "Восьмитактовое упражнение № 19, соч. 821",
+    "composer": "Карл Черни",
+    "level": 3,
+    "mutopia": 2085,
+    "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 149,
+    "title": "Увертюра соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 149,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 150,
+    "title": "Антре соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 150,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 151,
+    "title": "Токката соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 152,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 152,
+    "title": "Фуга соль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 153,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 153,
+    "title": "Концерт соль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 155,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 154,
+    "title": "Прелюдия ре минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 156,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 155,
+    "title": "Аллегро ре минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 160,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 156,
+    "title": "Ария си-бемоль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 162,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 157,
+    "title": "Менуэт I фа мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 163,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 158,
+    "title": "Менуэт II фа минор (Трио)",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 164,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 159,
+    "title": "Ария с вариациями фа мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 165,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 160,
+    "title": "Аллеманда ля минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 166,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 161,
+    "title": "Паспье ля мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 167,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 162,
+    "title": "Менуэт ля минор (Трио)",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 168,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 163,
+    "title": "Инвенция № 2 до минор, BWV 773",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 58,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 164,
+    "title": "Инвенция № 3 ре мажор, BWV 774",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 70,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 165,
+    "title": "Инвенция № 4 ре минор, BWV 775",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 67,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 166,
+    "title": "Инвенция № 5 ми-бемоль мажор, BWV 776",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 55,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 167,
+    "title": "Инвенция № 7 ми минор, BWV 778",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 73,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 168,
+    "title": "Инвенция № 8 фа мажор, BWV 779",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 61,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 169,
+    "title": "Инвенция № 10 соль мажор, BWV 781",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 62,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 170,
+    "title": "Инвенция № 11 соль минор, BWV 782",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 71,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 171,
+    "title": "Инвенция № 13 ля минор, BWV 784",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 59,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 172,
+    "title": "Инвенция № 14 си-бемоль мажор, BWV 785",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 72,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 173,
+    "title": "Инвенция № 15 си минор, BWV 786",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 68,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 174,
+    "title": "Аппликатура до мажор, BWV 994",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 66,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 175,
+    "title": "Маленькая прелюдия ре минор, BWV 926",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 69,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 176,
+    "title": "Маленькая прелюдия фа мажор, BWV 928",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 63,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 177,
+    "title": "Хорал «Будь спокоен», BWV 512",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 1010,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894"
+  },
+  {
+    "number": 178,
+    "title": "Хоральная прелюдия «Кто Богу доверяет», BWV 691",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 1616,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894"
+  },
+  {
+    "number": 179,
+    "title": "Соната соль мажор, Hob. XVI:27. I. Allegro con brio",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 185,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 180,
+    "title": "Соната соль мажор, Hob. XVI:27. III. Presto",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 187,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 181,
+    "title": "Соната ми-бемоль мажор, Hob. XVI:28. I. Allegro moderato",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 210,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 182,
+    "title": "Соната ми-бемоль мажор, Hob. XVI:28. III. Presto",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 212,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 183,
+    "title": "Сонатина, соч. 20 № 1. I. Allegro",
+    "composer": "Фридрих Кулау",
+    "level": 2,
+    "mutopia": 232,
+    "source": "B. Schott's Söhnen, 19th Century"
+  },
+  {
+    "number": 184,
+    "title": "Сонатина, соч. 20 № 1. III. Rondo. Allegro",
+    "composer": "Фридрих Кулау",
+    "level": 2,
+    "mutopia": 234,
+    "source": "B. Schott's Söhnen, 19th Century"
+  },
+  {
+    "number": 185,
+    "title": "Соната до минор, KV 457. I. Molto allegro",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 356,
+    "source": "Schirmer, 1918, and Breitkopf & Härtel, 1878"
+  },
+  {
+    "number": 186,
+    "title": "Соната до минор, KV 457. III. Allegro assai",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 358,
+    "source": "Schirmer, 1918, and Breitkopf & Härtel, 1878"
+  },
+  {
+    "number": 187,
+    "title": "Соната № 25. I. Presto alla tedesca",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 955,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 188,
+    "title": "Соната № 25. III. Vivace",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 957,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 189,
+    "title": "Экспромт фа минор, D 935 № 1",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1194,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 190,
+    "title": "Экспромт ля-бемоль мажор, D 935 № 2",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1195,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 191,
+    "title": "Экспромт си-бемоль мажор, D 935 № 3",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1721,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 192,
+    "title": "Экспромт фа минор, D 935 № 4",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1689,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 193,
+    "title": "Мелодический этюд № 5, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2150,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 194,
+    "title": "Мелодический этюд № 6, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2151,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 195,
+    "title": "Мелодический этюд № 7, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2152,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 196,
+    "title": "Мелодический этюд № 8, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2153,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 197,
+    "title": "Мелодический этюд № 9, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2154,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 198,
+    "title": "Мелодический этюд № 10, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2177,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 199,
+    "title": "Этюд фа минор, соч. 10 № 9",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 484,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 200,
+    "title": "Этюд фа минор, соч. 25 № 2",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 757,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 201,
+    "title": "Соната № 6. I. Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 992,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 202,
+    "title": "Соната № 6. II. Allegretto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 993,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 203,
+    "title": "Соната № 6. III. Presto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 994,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 204,
+    "title": "Соната № 24. I. Adagio cantabile — Allegro ma non troppo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1137,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 205,
+    "title": "Соната № 24. II. Allegro vivace",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1161,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 206,
+    "title": "Соната № 27. I. Mit Lebhaftigkeit",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 906,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 207,
+    "title": "Соната № 27. II. Nicht zu geschwind",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 909,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 208,
+    "title": "Фуга до-диез мажор, BWV 848",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 569,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 209,
+    "title": "Фуга ре минор, BWV 851",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 988,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 210,
+    "title": "Прелюдия ми-бемоль минор, BWV 853",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 563,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 211,
+    "title": "Фуга ре-диез минор, BWV 853",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 597,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 212,
+    "title": "Прелюдия ми минор, BWV 855",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 545,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 213,
+    "title": "Фуга ми минор, BWV 855",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 546,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 214,
+    "title": "Прелюдия фа мажор, BWV 856",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 963,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 215,
+    "title": "Фуга фа мажор, BWV 856",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 964,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 216,
+    "title": "Прелюдия соль минор, BWV 861",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 806,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 217,
+    "title": "Фуга соль минор, BWV 861",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 805,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 218,
+    "title": "Прелюдия ля-бемоль мажор, BWV 862",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 1045,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 219,
+    "title": "Фуга ля-бемоль мажор, BWV 862",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 3,
+    "mutopia": 1375,
+    "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 220,
+    "title": "Соната № 1. I. Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1211,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 221,
+    "title": "Соната № 1. III. Menuetto. Allegretto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1276,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 222,
+    "title": "Соната № 1. IV. Prestissimo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1277,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 223,
+    "title": "Соната № 5. I. Allegro molto e con brio",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 778,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 224,
+    "title": "Соната № 5. III. Prestissimo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 779,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 225,
+    "title": "Соната № 17 «Буря». I. Largo — Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1509,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 226,
+    "title": "Соната № 17 «Буря». II. Adagio",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1510,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 227,
+    "title": "Соната № 32. I. Maestoso — Allegro con brio ed appassionato",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1022,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 228,
+    "title": "Прелюдия фа минор, WoO 55",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 939,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 229,
+    "title": "Шесть вариаций на оригинальную тему ре мажор, соч. 76",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 934,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 230,
+    "title": "Семь вариаций на тему «Боже, храни короля», WoO 78",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1024,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 231,
+    "title": "Сонатина ля минор, HWV 584",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 169,
+    "source": "Edition Schott 1930, приписывается Генделю"
+  },
+  {
+    "number": 232,
+    "title": "Соната до мажор",
+    "composer": "Доменико Скарлатти",
+    "level": 2,
+    "mutopia": 139,
+    "source": "Bartholf Senff (1880-е годы)"
+  },
+  {
+    "number": 233,
+    "title": "Рондо ми-бемоль мажор, H. 288",
+    "composer": "Карл Филипп Эмануэль Бах",
+    "level": 3,
+    "mutopia": 177,
+    "source": "J. Maho (1870-е годы)"
+  },
+  {
+    "number": 234,
+    "title": "Сонатина до мажор, соч. 36 № 1",
+    "composer": "Муцио Клементи",
+    "level": 2,
+    "mutopia": 804,
+    "source": "Sonatina Album, G. Schirmer, 1893"
+  },
+  {
+    "number": 235,
+    "title": "Вальс соль мажор, соч. 39 № 10",
+    "composer": "Иоганнес Брамс",
+    "level": 2,
+    "mutopia": 2164,
+    "source": "J. Rieter-Biedermann, Winterthur & Leipzig, ок. 1866"
+  },
+  {
+    "number": 236,
+    "title": "Песня без слов «Беспокойство», соч. 19 № 5",
+    "composer": "Феликс Мендельсон",
+    "level": 3,
+    "mutopia": 989,
+    "source": "Novello, Ewer & Co., ок. 1880"
+  },
+  {
+    "number": 237,
+    "title": "Фуга ми-бемоль мажор, KV 153 (375f)",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 424,
+    "source": "Breitkopf & Härtel (1878-1887), завершил Симон Зехтер"
+  }
+]

@@ -1,0 +1,1214 @@
+openapi: 3.1.0
+info: { title: Pianoforma pilot, version: 1.0.0 }
+servers: [{ url: /api }]
+components:
+  parameters:
+    Id: { in: path, name: id, required: true, schema: { type: string } }
+    CurrentAccount:
+      in: header
+      name: X-Piano-Account
+      description: Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session.
+      schema: { type: string }
+    SignedInAccount:
+      in: header
+      name: X-Piano-Account
+      required: true
+      description: Expected signed-in user ID. Missing or stale values return 409. The session determines access.
+      schema: { type: string, minLength: 1 }
+  schemas:
+    AssetVariant:
+      type: object
+      required: [name, url, width, height, size]
+      properties:
+        name: { enum: [thumbnail, small, medium, large] }
+        url: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        size: { type: integer }
+    AssetUse:
+      type: object
+      required: [type, id, name, url]
+      properties:
+        type: { enum: [score, editorial] }
+        id: { type: string }
+        name: { type: string }
+        url: { type: string }
+    Asset:
+      type: object
+      required: [id, kind, name, alt, status, width, height, size, createdAt, variants, uses]
+      properties:
+        id: { type: integer, minimum: 1 }
+        kind: { enum: [cover, portrait, illustration, banner] }
+        name: { type: string, maxLength: 160 }
+        alt: { type: string, maxLength: 500 }
+        status: { enum: [pending, processing, ready, failed] }
+        width: { type: integer }
+        height: { type: integer }
+        size: { type: integer }
+        createdAt: { type: string, format: date-time }
+        deletedAt: { type: string, format: date-time }
+        error: { type: string }
+        variants: { type: array, items: { $ref: '#/components/schemas/AssetVariant' } }
+        uses: { type: array, items: { $ref: '#/components/schemas/AssetUse' } }
+    EditionSource:
+      type: object
+      required: [number, title, composer, level, source]
+      properties:
+        number: { type: integer, minimum: 1 }
+        base: { type: integer, minimum: 1 }
+        title: { type: string }
+        composer: { type: string }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        mutopia: { type: integer }
+        source: { type: string }
+        arranger: { type: string }
+        excerpt: { type: boolean }
+    EditionRef:
+      oneOf:
+        - { type: integer, minimum: 1, maximum: 4294967295 }
+        - { type: string, format: uuid, pattern: '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' }
+    EditionRefs:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      items: { $ref: '#/components/schemas/EditionRef' }
+    EditorialComposer:
+      type: object
+      additionalProperties: false
+      required: [intro, editions, pick]
+      properties:
+        intro: { type: string, minLength: 1, maxLength: 2000 }
+        editions: { $ref: '#/components/schemas/EditionRefs' }
+        pick: { $ref: '#/components/schemas/EditionRef' }
+        journal: { type: string, pattern: '^(/journal/[a-z0-9]+(-[a-z0-9]+)*)?$' }
+    EditorialCollection:
+      type: object
+      additionalProperties: false
+      required: [caption, description, editions]
+      properties:
+        caption: { type: string, minLength: 1, maxLength: 300 }
+        description: { type: string, minLength: 1, maxLength: 3000 }
+        editions: { $ref: '#/components/schemas/EditionRefs' }
+        movements: { type: boolean }
+    EditorialComparison:
+      type: object
+      additionalProperties: false
+      required: [edition, question, clips]
+      properties:
+        edition: { type: integer, minimum: 1 }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        clips:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [bars, title, start, end]
+            properties:
+              edition: { type: integer, minimum: 1 }
+              bars: { type: string, minLength: 1, maxLength: 100 }
+              title: { type: string, minLength: 1, maxLength: 300 }
+              start: { type: integer, minimum: 0 }
+              end: { type: integer, minimum: 1, maximum: 900000 }
+        pulse:
+          type: object
+          additionalProperties: false
+          required: [bpm, beatsPerBar, directions]
+          properties:
+            bpm: { type: integer, minimum: 20, maximum: 300 }
+            beatsPerBar: { type: integer, minimum: 1, maximum: 16 }
+            directions: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 200 } }
+    EditorialArticle:
+      type: object
+      additionalProperties: false
+      required: [category, lead, linkLabel, alt, numbers, sections, listening]
+      properties:
+        category: { enum: [Практика, События, Кино] }
+        linkLabel: { enum: [Практика, На слух, В подборке] }
+        lead: { type: string, minLength: 1, maxLength: 2000 }
+        alt: { type: string, minLength: 1, maxLength: 500 }
+        listening: { type: string, minLength: 1, maxLength: 2000 }
+        numbers: { $ref: '#/components/schemas/EditionRefs' }
+        collection:
+          type: object
+          additionalProperties: false
+          required: [key, label]
+          properties:
+            key: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+            label: { type: string, minLength: 1, maxLength: 200 }
+        sections:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [heading, text]
+            properties:
+              heading: { type: string, minLength: 1, maxLength: 300 }
+              text: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 8000 } }
+              edition: { $ref: '#/components/schemas/EditionRef' }
+              listen: { type: boolean }
+              source:
+                type: object
+                additionalProperties: false
+                required: [name, url]
+                properties:
+                  name: { type: string, minLength: 1, maxLength: 300 }
+                  url: { type: string, pattern: '^https://' }
+              comparison: { $ref: '#/components/schemas/EditorialComparison' }
+    EditorialEntry:
+      type: object
+      required: [kind, slug, title, assetId, position, archived, revision, body]
+      properties:
+        kind: { enum: [article, composer, collection, cycle, banner] }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80 }
+        title: { type: string, maxLength: 200 }
+        assetId: { type: integer, minimum: 1, maximum: 2147483647 }
+        assetKind: { enum: [cover, portrait, illustration, banner], readOnly: true }
+        position: { type: integer, minimum: 0, maximum: 2147483647 }
+        archived: { type: boolean }
+        revision: { type: integer, minimum: 0, maximum: 2147483646, description: Zero for create. Otherwise send the last known revision. }
+        body:
+          description: Content for this kind. Banners carry an empty object.
+          oneOf:
+            - { $ref: '#/components/schemas/EditorialArticle' }
+            - { $ref: '#/components/schemas/EditorialComposer' }
+            - { $ref: '#/components/schemas/EditorialCollection' }
+            - { type: object, additionalProperties: false, maxProperties: 0 }
+      allOf:
+        - if: { properties: { kind: { const: article } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialArticle' } } }
+        - if: { properties: { kind: { const: composer } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialComposer' } } }
+        - if: { properties: { kind: { enum: [collection, cycle] } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialCollection' } } }
+        - if: { properties: { kind: { const: banner } } }
+          then: { properties: { body: { maxProperties: 0 }, slug: { enum: [gallery, landscape, practice] } } }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { enum: [buyer, seller, moderator] }
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        name: { type: string, maxLength: 100 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72, description: Maximum 72 UTF-8 bytes }
+    Genre:
+      type: string
+      description: Editorial genre, form or mood. Minimalism suggests sparse repeating patterns and horror suggests tension for a scene.
+      enum: [classical, waltz, dance, study, prelude, sonata, ragtime, minimalism, horror, calm, lyrical, dramatic, bright, energetic]
+    Genres:
+      type: array
+      uniqueItems: true
+      maxItems: 5
+      items: { $ref: '#/components/schemas/Genre' }
+    Tonality:
+      type: string
+      pattern: '^[A-G][#b]?m?$'
+      description: Principal key of this exact edition or movement. Uppercase tonic, optional sharp or flat and lowercase m for minor. Omitted if unknown.
+      examples: [C, Am, 'F#', Bbm]
+    Keyboard:
+      type: object
+      description: Inclusive lowest and highest sounding notes of the full MIDI in MIDI note numbers (middle C is 60). Omitted if unknown.
+      required: [low, high]
+      properties:
+        low: { type: integer, minimum: 0, maximum: 127 }
+        high: { type: integer, minimum: 0, maximum: 127 }
+    Excerpt:
+      type: boolean
+      description: True for an edition marked as a teaching excerpt. Omitted otherwise. A complete adaptation or a standalone movement does not by itself count as an excerpt.
+    Arrangement:
+      type: object
+      required: [id, level, arranger, price, original, pages, durationMs]
+      properties:
+        id: { type: string }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        arranger: { type: string }
+        excerpt: { $ref: '#/components/schemas/Excerpt' }
+        price: { type: integer, minimum: 0 }
+        original: { type: boolean, description: Primary edition in this group }
+        pages: { type: integer }
+        durationMs: { type: integer }
+        keyboard: { $ref: '#/components/schemas/Keyboard' }
+        tonality: { $ref: '#/components/schemas/Tonality' }
+    Score:
+      type: object
+      required: [id, workId, title, composer, arranger, genres, level, price, cover, pages, durationMs, previewMs, state, reason, owned, history]
+      properties:
+        id: { type: string }
+        workId: { type: string }
+        title: { type: string }
+        composer: { type: string }
+        arranger: { type: string }
+        excerpt: { $ref: '#/components/schemas/Excerpt' }
+        genres: { $ref: '#/components/schemas/Genres' }
+        arrangements:
+          type: array
+          description: Published editions grouped by difficulty including this edition when there are alternatives. Each has separate file access and pricing.
+          items: { $ref: '#/components/schemas/Arrangement' }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        price: { type: integer, minimum: 0, maximum: 100000000, description: RUB kopecks. Zero means free access while published. }
+        cover: { type: integer, minimum: 1, description: Ready cover asset ID }
+        pages: { type: integer }
+        durationMs: { type: integer }
+        keyboard: { $ref: '#/components/schemas/Keyboard' }
+        tonality: { $ref: '#/components/schemas/Tonality' }
+        previewMs: { type: integer }
+        state: { enum: [draft, processing, ready, in_review, published, unlisted] }
+        reason: { type: string }
+        owned: { type: boolean, description: Full playback and download access including free editions for guests. }
+        history: { type: [array, 'null'], items: {type: string} }
+    Catalog:
+      type: object
+      required: [items,total]
+      properties:
+        items: { $ref: '#/components/schemas/Scores' }
+        total: { type: integer, description: Number of matching pieces after grouping by arrangement family. Explicit ids preserve exact editions. }
+        tonalityCounts:
+          type: object
+          description: >
+            Returned only with tonalityFacets=true. Counts each eligible work once per exact tonality and once per applicable mode,
+            or counts exact editions when ids are provided. Applies all filters including withGenre except tonality.
+            Missing entries have zero matches. Unknown tonalities do not contribute.
+          propertyNames: { type: string, pattern: '^(major|minor|[A-G][#b]?m?)$' }
+          additionalProperties: { type: integer, minimum: 1 }
+        genreCounts:
+          type: object
+          description: >
+            Returned only with facets=true. Count each matching work once per tag across all its eligible editions,
+            or count exact editions when ids are provided. Applies all filters including genre except withGenre.
+            Independent of sorting and pagination. A missing tag has zero matches.
+          propertyNames: { $ref: '#/components/schemas/Genre' }
+          additionalProperties: { type: integer, minimum: 1 }
+        moodExamples:
+          type: object
+          description: >
+            Returned only with moodExamples=true. One published edition for each available mood, applying the
+            same filters as genreCounts including genre and tonality but ignoring withGenre, sort and pagination.
+            Several moods may refer to the same edition. Normal access rules apply to full tracks and previews.
+          propertyNames: { enum: [calm, lyrical, bright, energetic, dramatic, horror] }
+          additionalProperties: { $ref: '#/components/schemas/Score' }
+    Scores: { type: array, items: { $ref: '#/components/schemas/Score' } }
+    FavoriteChange:
+      type: object
+      additionalProperties: false
+      required: [action, scoreIds]
+      properties:
+        action: { enum: [add, remove, import] }
+        scoreIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: string, pattern: '^[a-zA-Z0-9-]{1,128}$' }
+      description: Supply one edition for add or remove. Import accepts up to 100 editions in newest-first order.
+    RequestText:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: Plain text without links or email addresses. Repeated whitespace is collapsed.
+    PieceRequest:
+      type: object
+      additionalProperties: false
+      required: [id, title, artist, level]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/RequestText' }
+        artist: { $ref: '#/components/schemas/RequestText' }
+        level: { type: integer, minimum: 1, maximum: 3 }
+    PieceRequests: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/PieceRequest' } }
+    RequestEdition:
+      type: object
+      additionalProperties: false
+      required: [id, title, composer, level, pages, price]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        composer: { type: string }
+        arranger: { type: string }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        excerpt: { type: boolean }
+        pages: { type: integer, minimum: 1 }
+        price: { type: integer, minimum: 0 }
+    RequestMatch:
+      type: object
+      additionalProperties: false
+      required: [request, status, editions, total]
+      properties:
+        request: { $ref: '#/components/schemas/PieceRequest' }
+        status:
+          enum: [exact, excerpt, options, none]
+          description: A unique match on title, known composer and level is exact or excerpt. Ambiguous or title-only candidates are options. None means no literal title match.
+        editions: { type: array, maxItems: 6, items: { $ref: '#/components/schemas/RequestEdition' } }
+        total: { type: integer, minimum: 0, description: Candidate count before the six-edition display limit. }
+    PieceRequestChange:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [action, title, artist, level]
+          properties:
+            action: { const: add }
+            title: { $ref: '#/components/schemas/RequestText' }
+            artist: { $ref: '#/components/schemas/RequestText' }
+            level: { type: integer, minimum: 1, maximum: 3 }
+        - type: object
+          additionalProperties: false
+          required: [action, id]
+          properties:
+            action: { const: remove }
+            id: { type: string, pattern: '^[a-zA-Z0-9-]{1,128}$' }
+    RequestedPiece:
+      type: object
+      additionalProperties: false
+      required: [title, artist, level, count]
+      properties:
+        title: { $ref: '#/components/schemas/RequestText' }
+        artist: { $ref: '#/components/schemas/RequestText' }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        count: { type: integer, minimum: 1 }
+    CorrectionKind: { enum: [notation, legibility, audio, mismatch] }
+    CorrectionInput:
+      type: object
+      required: [key, kind, page]
+      additionalProperties: false
+      properties:
+        key: { type: string, pattern: '^[a-zA-Z0-9-]{1,128}$', description: Unique retry key per account. Reuse only for the same edition and coordinates. }
+        kind: { $ref: '#/components/schemas/CorrectionKind' }
+        page: { type: integer, minimum: 1, maximum: 500, description: One-based page in the actual edition. }
+        positionMs: { type: integer, minimum: 0, exclusiveMaximum: 900000, description: Optional position on the original timeline strictly before the end of the edition. }
+        bar: { type: integer, minimum: 1, maximum: 9999 }
+        hand: { enum: [left, right] }
+    CorrectionDecision:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { enum: [confirmed, unverified] }
+    Correction:
+      type: object
+      additionalProperties: false
+      required: [id, scoreId, title, composer, arranger, level, kind, page, status, createdAt]
+      properties:
+        id: { type: string }
+        scoreId: { type: string }
+        title: { type: string }
+        composer: { type: string }
+        arranger: { type: string }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        excerpt: { $ref: '#/components/schemas/Excerpt' }
+        unlisted: { type: boolean, description: True only for a withdrawn edition. }
+        kind: { $ref: '#/components/schemas/CorrectionKind' }
+        page: { type: integer, minimum: 1, maximum: 500 }
+        positionMs: { type: integer, minimum: 0, exclusiveMaximum: 900000 }
+        bar: { type: integer, minimum: 1, maximum: 9999 }
+        hand: { enum: [left, right] }
+        status: { enum: [pending, confirmed, unverified] }
+        createdAt: { type: string, format: date-time }
+    Corrections: { type: array, items: { $ref: '#/components/schemas/Correction' } }
+    Review:
+      type: object
+      required: [rating, difficulty]
+      additionalProperties: false
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        difficulty: { enum: [easier, asListed, harder] }
+    ReviewChange:
+      oneOf:
+        - type: object
+          required: [action, review]
+          additionalProperties: false
+          properties:
+            action: { const: save }
+            review: { $ref: '#/components/schemas/Review' }
+        - type: object
+          required: [action]
+          additionalProperties: false
+          properties:
+            action: { const: remove }
+    ReviewSummary:
+      type: object
+      additionalProperties: false
+      required: [count, average, easier, asListed, harder, canReview, mine]
+      properties:
+        count: { type: integer, minimum: 0 }
+        average: { type: number, minimum: 0, maximum: 5, description: One decimal place or zero when no ratings exist }
+        easier: { type: integer, minimum: 0 }
+        asListed: { type: integer, minimum: 0 }
+        harder: { type: integer, minimum: 0 }
+        canReview: { type: boolean, description: True only for buyers of this edition }
+        mine: { anyOf: [{ $ref: '#/components/schemas/Review' }, { type: 'null' }] }
+    Order:
+      type: object
+      description: Edition details including the teaching excerpt mark belong to the exact scoreId ordered, even after a replacement is published.
+      required: [id, scoreId, title, composer, arranger, level, pages, amount, currency, status, createdAt, paymentUrl]
+      properties:
+        id: { type: string }
+        scoreId: { type: string }
+        title: { type: string }
+        composer: { type: string }
+        arranger: { type: string }
+        excerpt: { $ref: '#/components/schemas/Excerpt' }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        pages: { type: integer, minimum: 1 }
+        amount: { type: integer }
+        currency: { enum: [RUB] }
+        status: { enum: [pending, paid, failed, cancelled] }
+        createdAt: { type: string }
+        paymentUrl: { type: string }
+    Orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
+    Publication:
+      type: object
+      required: [title, composer, price, level, cover, rights]
+      properties:
+        title: { type: string }
+        composer: { type: string }
+        arranger: { type: string }
+        excerpt:
+          type: boolean
+          description: Send true for a teaching excerpt or false to clear the mark. Omission preserves the mark when editing an existing edition and defaults to false on creation.
+        tonality:
+          description: Exact key of this edition. Omit to preserve on edit or send an empty string to clear. New editions do not inherit another arrangement's key.
+          oneOf:
+            - { $ref: '#/components/schemas/Tonality' }
+            - { const: '' }
+        genres:
+          description: Repeat the multipart field once per tag. Omit it on edit to preserve the previous selection or send a single empty value to clear it.
+          oneOf:
+            - { $ref: '#/components/schemas/Genres' }
+            - { const: [''] }
+        level: { type: integer }
+        price: { type: integer, minimum: 1, maximum: 100000000 }
+        cover: { type: integer, minimum: 1, description: Ready cover asset ID }
+        rights: { const: true }
+        workId: { type: string }
+        arrangementOf: { type: string, description: Published work ID of the same seller to add a separate arrangement. For new works only. }
+        id: { type: string }
+        pdf: { type: string, format: binary }
+        midi: { type: string, format: binary }
+    Decision: { type: object, properties: { reason: { type: string, maxLength: 1000 } } }
+    Purchase:
+      type: object
+      required: [scoreId, key]
+      properties: { scoreId: { type: string }, key: { type: string, minLength: 1, maxLength: 128 } }
+    Simulate:
+      type: object
+      required: [status]
+      properties: { status: { enum: [paid, cancelled, failed] } }
+    Webhook:
+      type: object
+      required: [eventId, orderId, amount, currency, status]
+      properties:
+        eventId: { type: string }
+        orderId: { type: string }
+        amount: { type: integer }
+        currency: { const: RUB }
+        status: { enum: [paid, cancelled, failed] }
+    Track:
+      type: object
+      required: [durationMs, events]
+      properties:
+        durationMs: {type: integer}
+        events:
+          type: array
+          items:
+            type: object
+            required: [type, atMs, channel]
+            properties:
+              type: {enum: [noteOn, noteOff, sustain]}
+              channel: {type: integer}
+              atMs: {type: integer}
+              velocity: {type: integer}
+              note: {type: integer}
+              value: {type: integer}
+    Link: { type: object, required: [url], properties: { url: {type: string} } }
+    Error: { type: object, required: [error], properties: { error: { type: string } } }
+    Session: { anyOf: [{ $ref: '#/components/schemas/User' }, {type: 'null'}] }
+    Empty: { type: 'null' }
+    SalesStatus: { type: object, required: [paused], properties: { paused: { type: boolean } } }
+    Success: { type: object, required: [ok], properties: { ok: {const: true} } }
+  responses:
+    Error:
+      description: Invalid input, forbidden, not found, conflict or service failure
+      content:
+        application/json: { schema: { $ref: '#/components/schemas/Error' } }
+paths:
+  /register:
+    post:
+      summary: Register buyer
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Credentials' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/User' } }
+        default: { $ref: '#/components/responses/Error' }
+  /login:
+    post:
+      summary: Start session
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Credentials' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/User' } }
+        default: { $ref: '#/components/responses/Error' }
+  /logout:
+    post:
+      summary: End current session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Empty' } }
+        default: { $ref: '#/components/responses/Error' }
+  /me:
+    get:
+      summary: Optional session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Session' } }
+        default: { $ref: '#/components/responses/Error' }
+  /scores:
+    get:
+      summary: Public search
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+        - in: query
+          name: q
+          description: Match title, composer, arranger, indexed alternative names, tonalities and work numbers. Word order is flexible.
+          schema: {type: string, maxLength: 200}
+        - in: query
+          name: tonality
+          description: Match one exact key, or any known major or minor key, before grouping editions. Spelling is significant. Encode a sharp as %23.
+          schema:
+            oneOf:
+              - { $ref: '#/components/schemas/Tonality' }
+              - { type: string, enum: [major, minor] }
+        - in: query
+          name: keys
+          description: Inclusive MIDI note limits of the instrument, low-high with 0 <= low < high <= 127. Only editions whose known range fits are considered before grouping.
+          schema: {type: string, pattern: '^[0-9]{1,3}-[0-9]{1,3}$', example: '36-96'}
+        - { in: query, name: genre, schema: { $ref: '#/components/schemas/Genre' } }
+        - in: query
+          name: withGenre
+          description: Requires genre and a different second tag. Both must occur on the same edition.
+          schema: { $ref: '#/components/schemas/Genre' }
+        - in: query
+          name: composer
+          description: Exact composer key from the editorial index. Includes coauthored editions and preserves normal grouping. Unknown keys return 400.
+          schema: {type: string, minLength: 1, example: beethoven}
+        - { in: query, name: maxPages, description: Inclusive maximum PDF page count., schema: {type: integer, minimum: 1, maximum: 500} }
+        - { in: query, name: maxDuration, description: Inclusive maximum duration of the entire MIDI in seconds., schema: {type: integer, minimum: 1, maximum: 900} }
+        - { in: query, name: complete, description: Exclude editions marked as teaching excerpts., schema: {type: boolean, default: false} }
+        - { in: query, name: tonalityFacets, description: Include tonalityCounts for this search ignoring the tonality filter., schema: {type: boolean, default: false} }
+        - { in: query, name: facets, description: Include genreCounts for the current search ignoring withGenre., schema: {type: boolean, default: false} }
+        - { in: query, name: moodExamples, description: Include one listening example per available mood ignoring withGenre., schema: {type: boolean, default: false} }
+        - { in: query, name: arranged, description: Select works with more than one published difficulty level., schema: {type: boolean, default: false} }
+        - { in: query, name: level, schema: {type: integer} }
+        - { in: query, name: maxPrice, description: Set to zero for free editions only., schema: {type: integer, minimum: 0, maximum: 100000000} }
+        - in: query
+          name: ids
+          description: Limit search to the published editions in this list. Omit missing editions and duplicates.
+          style: form
+          explode: false
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 100
+            items: {type: string, pattern: '^[a-zA-Z0-9-]{1,128}$'}
+        - in: query
+          name: sort
+          description: Use duration for full length ascending, then edition ID. Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested.
+          schema: {enum: [popular, new, asc, desc, duration, selection]}
+        - { in: query, name: page, schema: {type: integer} }
+        - { in: query, name: limit, schema: {type: integer} }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Catalog' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Seller creates an edition or edits a draft or ready edition
+      description: Supply id to edit an owned draft or ready edition before submission. Omit both files to retain processed media, or upload PDF and MIDI together for processing. Supply workId without id to create a new version of a published or unlisted work.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data: { schema: { $ref: '#/components/schemas/Publication' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Score' } }
+        default: { $ref: '#/components/responses/Error' }
+  /scores/{id}:
+    get:
+      summary: Published or authorized version
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/CurrentAccount' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Score' } }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /scores/{id}/corrections:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { $ref: '#/components/parameters/SignedInAccount' }
+    get:
+      summary: Own private reports on a published free edition or an exact purchase including withdrawn versions
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Corrections' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Report a problem without contacts, attachments or free text
+      description: Up to five new reports in one minute and twenty in 24 hours per account. Identical retries return the current report without consuming the allowance.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/CorrectionInput' } }
+      responses:
+        '200':
+          description: Submitted report
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Correction' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /corrections:
+    get:
+      summary: Moderators see all reports. Sellers see only confirmed reports on their own editions.
+      parameters:
+        - { $ref: '#/components/parameters/SignedInAccount' }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647, default: 0 } }
+      responses:
+        '200':
+          description: Pending first, then reviewed. Newest first within each group. No reader identifiers.
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Corrections' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /corrections/{id}:
+    post:
+      summary: A moderator can decide a pending report once. Repeating the same decision is safe.
+      description: Moderators may not decide their own reports or reports on editions they sell.
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/SignedInAccount' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/CorrectionDecision' } }
+      responses:
+        '200':
+          description: Decision recorded. The score, its availability and ratings are unchanged.
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Correction' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /scores/{id}/reviews:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { $ref: '#/components/parameters/CurrentAccount' }
+    get:
+      summary: Aggregate ratings from verified buyers and the caller's own rating
+      responses:
+        '200':
+          description: No buyer identifiers or individual ratings from other buyers
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ReviewSummary' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Save, replace or remove the current buyer's rating of this edition
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/ReviewChange' } }
+      responses:
+        '200':
+          description: Updated summary
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ReviewSummary' } }
+        default: { $ref: '#/components/responses/Error' }
+  /scores/{id}/{action}:
+    post:
+      summary: Submit as seller or moderate
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { in: path, name: action, required: true, schema: {enum: [submit, approve, reject, unlist]} }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Decision' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Score' } }
+        default: { $ref: '#/components/responses/Error' }
+  /studio:
+    get:
+      summary: Seller versions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Scores' } }
+        default: { $ref: '#/components/responses/Error' }
+  /moderation:
+    get:
+      summary: Moderator queue and current publications
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Scores' } }
+        default: { $ref: '#/components/responses/Error' }
+  /library:
+    get:
+      summary: Purchased versions
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Scores' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /favorites:
+    parameters:
+      - { $ref: '#/components/parameters/CurrentAccount' }
+    get:
+      summary: Own saved editions, newest first
+      description: Unlisted editions are hidden unless the account still has access. Saving never grants ownership.
+      responses:
+        '200':
+          description: Available editions
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Scores' } }
+        '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Save, remove or merge saved editions without replacing the rest of the account's selection
+      description: Idempotent. Imports skip unavailable editions and preserve existing favorites.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/FavoriteChange' } }
+      responses:
+        '200':
+          description: Updated list of available editions
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Scores' } }
+        '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /requests:
+    parameters:
+      - { $ref: '#/components/parameters/CurrentAccount' }
+    get:
+      summary: List the signed-in user's requests, newest first
+      responses:
+        '200':
+          description: Active requests for this account
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PieceRequests' } }
+        '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Add or withdraw a request for a piece at a specific level
+      description: Up to 20 active requests per account. Adding the same title, artist and level ignores case, repeated whitespace and canonical Unicode differences (NFC). Removing an absent or another user's request has no effect. No payment or order is created.
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/PieceRequestChange' } }
+      responses:
+        '200':
+          description: Updated requests for this account, newest first
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/PieceRequests' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /requests/matches:
+    parameters:
+      - { $ref: '#/components/parameters/SignedInAccount' }
+    get:
+      summary: Check all of the signed-in user's active requests against published editions
+      description: Returns a single snapshot, newest request first. Literal title, composer and level matches take precedence over other same-title editions. Does not change requests, orders or access.
+      responses:
+        '200':
+          description: Private results in the same order as the request list
+          content:
+            application/json:
+              schema: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/RequestMatch' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /requests/summary:
+    parameters:
+      - { $ref: '#/components/parameters/CurrentAccount' }
+    get:
+      summary: Most requested pieces by title, artist and level for moderators
+      responses:
+        '200':
+          description: Distinct account counts in descending order without user or request identifiers
+          content:
+            application/json:
+              schema: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/RequestedPiece' } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /orders:
+    get:
+      summary: List own orders, newest first
+      description: Includes all statuses. A pending order can be resumed or cancelled at its paymentUrl even when new orders are paused.
+      responses:
+        '200':
+          description: Orders of the signed-in buyer
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Orders' } }
+        '401': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Create or resume an order for a paid edition with a unique key
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Purchase' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Order' } }
+        default: { $ref: '#/components/responses/Error' }
+  /orders/{id}:
+    get:
+      summary: Own order
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Order' } }
+        default: { $ref: '#/components/responses/Error' }
+  /orders/{id}/simulate:
+    post:
+      summary: Simulate test payment outcome for own order
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Simulate' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Order' } }
+        default: { $ref: '#/components/responses/Error' }
+  /sales-status:
+    get:
+      summary: Public availability of new orders only
+      responses:
+        '200':
+          description: Existing orders and library access are unaffected
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/SalesStatus' } }
+        default: { $ref: '#/components/responses/Error' }
+  /sales:
+    get:
+      summary: Seller ledger
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Orders' } }
+        default: { $ref: '#/components/responses/Error' }
+  /payments/webhook:
+    post:
+      summary: Signed payment event
+      parameters:
+        - { in: header, name: X-Signature, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/Webhook' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Success' } }
+        default: { $ref: '#/components/responses/Error' }
+  /media/{id}/preview.json:
+    get:
+      summary: Public excerpt
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Track' } }
+        default: { $ref: '#/components/responses/Error' }
+  /media/{id}/full.json:
+    get:
+      summary: Full playback for authorized users and guests viewing published free editions
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Track' } }
+        default: { $ref: '#/components/responses/Error' }
+  /media/{id}/preview.png:
+    get:
+      summary: Public first page fragment
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Success
+          content:
+            image/png: { schema: {type: string, format: binary} }
+        default: { $ref: '#/components/responses/Error' }
+  /media/{id}/{format}:
+    get:
+      summary: Issue a signed download link for a caller with full access
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { in: path, name: format, required: true, schema: {enum: [pdf, midi]} }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Link' } }
+        default: { $ref: '#/components/responses/Error' }
+  /download/{id}/{format}:
+    get:
+      summary: Signed file access. Only published free editions allow guest downloads.
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { in: path, name: format, required: true, schema: {enum: [pdf, midi]} }
+        - { in: query, name: exp, required: true, schema: {type: string} }
+        - { in: query, name: sig, required: true, schema: {type: string} }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/octet-stream: { schema: {type: string, format: binary} }
+        default: { $ref: '#/components/responses/Error' }
+  /assets:
+    get:
+      summary: Moderator asset library
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 160 } }
+        - { in: query, name: kind, schema: { enum: [cover, portrait, illustration, banner] } }
+        - { in: query, name: status, schema: { enum: [pending, processing, ready, failed] } }
+        - { in: query, name: deleted, schema: { type: boolean } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647, default: 0 } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Asset page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  total: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/Asset' } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Queue a JPEG, PNG or WebP upload for processing
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind, name]
+              properties:
+                file: { type: string, format: binary }
+                kind: { enum: [cover, portrait, illustration, banner] }
+                name: { type: string, minLength: 1, maxLength: 160 }
+                alt: { type: string, maxLength: 500 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '202':
+          description: Accepted
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /assets/covers:
+    get:
+      summary: Ready covers for the seller or moderator
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Available covers
+          content:
+            application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Asset' } } }
+  /assets/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Asset details
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /assets/{id}/{action}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { in: path, name: action, required: true, schema: { enum: [edit, delete, restore, retry] } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      requestBody:
+        description: Required only for edit
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, alt]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+                alt: { type: string, maxLength: 500 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Updated asset
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /media/images/{id}/{variant}:
+    servers: [{ url: / }]
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { in: path, name: variant, required: true, schema: { enum: [thumbnail, small, medium, large] } }
+    get:
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '304': { description: Cached immutable image still matches the supplied ETag }
+        '200':
+          description: Public rendition
+          content:
+            image/webp: { schema: { type: string, format: binary } }
+  /editorial:
+    get:
+      parameters:
+        - { in: query, name: all, description: Include archived entries (moderator only), schema: { type: boolean } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Editorial content in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, classics, arrangements, guideData]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/EditorialEntry' } }
+                  classics: { type: array, items: { $ref: '#/components/schemas/EditionSource' } }
+                  arrangements: { type: array, items: { $ref: '#/components/schemas/EditionSource' } }
+                  guideData: { type: object, additionalProperties: true }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Create, update or archive an editorial entry as a moderator
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Published revision
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+        '409': { description: Revision conflict }
+  /editorial/{kind}/{slug}/rollback:
+    parameters:
+      - { in: path, name: kind, required: true, schema: { type: string } }
+      - { in: path, name: slug, required: true, schema: { type: string } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision]
+              properties:
+                revision: { type: integer, minimum: 2, maximum: 2147483646 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Previous content published as a new revision
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+        '409': { description: Revision conflict }
+  /editorial/scores/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Update the cover of a published edition as a moderator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cover, previousCover]
+              properties:
+                cover: { type: integer, minimum: 1 }
+                previousCover: { type: integer, minimum: 1 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Assigned cover
+          content:
+            application/json: { schema: { type: object, required: [cover], properties: { cover: { type: integer } } } }
+        '409': { description: Cover has changed }
