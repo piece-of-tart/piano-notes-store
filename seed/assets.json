@@ -1,0 +1,446 @@
+[
+  {
+    "id": 1,
+    "name": "Обложка 1",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 0,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 2,
+    "name": "Обложка 2",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 1,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 3,
+    "name": "Обложка 3",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 2,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 4,
+    "name": "Обложка 4",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 3,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 5,
+    "name": "Обложка 5",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 4,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 6,
+    "name": "Обложка 6",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 5,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 7,
+    "name": "Обложка 7",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 6,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 8,
+    "name": "Обложка 8",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 7,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 9,
+    "name": "Обложка 9",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 8,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 10,
+    "name": "Обложка 10",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 9,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 11,
+    "name": "Обложка 11",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 10,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 12,
+    "name": "Обложка 12",
+    "kind": "cover",
+    "file": "prints.webp",
+    "tile": 11,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 13,
+    "name": "Обложка 13",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 0,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 14,
+    "name": "Обложка 14",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 1,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 15,
+    "name": "Обложка 15",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 2,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 16,
+    "name": "Обложка 16",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 3,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 17,
+    "name": "Обложка 17",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 4,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 18,
+    "name": "Обложка 18",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 5,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 19,
+    "name": "Обложка 19",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 6,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 20,
+    "name": "Обложка 20",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 7,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 21,
+    "name": "Обложка 21",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 8,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 22,
+    "name": "Обложка 22",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 9,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 23,
+    "name": "Обложка 23",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 10,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 24,
+    "name": "Обложка 24",
+    "kind": "cover",
+    "file": "cycles.webp",
+    "tile": 11,
+    "columns": 3,
+    "rows": 4
+  },
+  {
+    "id": 25,
+    "name": "Обложка 25",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 0,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 26,
+    "name": "Обложка 26",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 1,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 27,
+    "name": "Обложка 27",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 2,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 28,
+    "name": "Обложка 28",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 3,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 29,
+    "name": "Обложка 29",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 4,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 30,
+    "name": "Обложка 30",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 5,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 31,
+    "name": "Обложка 31",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 6,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 32,
+    "name": "Обложка 32",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 7,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 33,
+    "name": "Обложка 33",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 8,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 34,
+    "name": "Обложка 34",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 9,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 35,
+    "name": "Обложка 35",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 10,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 36,
+    "name": "Обложка 36",
+    "kind": "cover",
+    "file": "covers.webp",
+    "tile": 11,
+    "columns": 4,
+    "rows": 3
+  },
+  {
+    "id": 41,
+    "name": "Людвиг ван Бетховен",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 0,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 42,
+    "name": "Иоганн Себастьян Бах",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 1,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 43,
+    "name": "Фридерик Шопен",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 2,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 44,
+    "name": "Эдвард Григ",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 3,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 45,
+    "name": "Вольфганг Амадей Моцарт",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 4,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 46,
+    "name": "Скотт Джоплин",
+    "kind": "portrait",
+    "file": "composers.webp",
+    "tile": 5,
+    "columns": 3,
+    "rows": 2
+  },
+  {
+    "id": 51,
+    "name": "Четыре шага вниз. Как слушать прелюдию Шопена",
+    "kind": "illustration",
+    "file": "journal/chopin.webp"
+  },
+  {
+    "id": 52,
+    "name": "Кто за дверью?",
+    "kind": "illustration",
+    "file": "journal/door.webp"
+  },
+  {
+    "id": 53,
+    "name": "Что сыграют в финале Женевского конкурса",
+    "kind": "illustration",
+    "file": "journal/hall.webp"
+  },
+  {
+    "id": 54,
+    "name": "Три партитуры хорроров 2026 года",
+    "kind": "illustration",
+    "file": "journal/midnight.webp"
+  },
+  {
+    "id": 55,
+    "name": "Григ в трёх уровнях сложности",
+    "kind": "illustration",
+    "file": "journal/mountain.webp"
+  },
+  {
+    "id": 56,
+    "name": "Три версии одного регтайма. С какой начать?",
+    "kind": "illustration",
+    "file": "journal/ragtime.webp"
+  },
+  {
+    "id": 57,
+    "name": "Сначала музыка, потом название. Две сцены Шумана",
+    "kind": "illustration",
+    "file": "journal/schumann.webp"
+  },
+  {
+    "id": 58,
+    "name": "Как звучит мир настройщика в Tuner",
+    "kind": "illustration",
+    "file": "journal/tuner.webp"
+  },
+  {
+    "id": 61,
+    "name": "Галерея",
+    "kind": "banner",
+    "file": "gallery.webp"
+  },
+  {
+    "id": 62,
+    "name": "Заявки",
+    "kind": "banner",
+    "file": "landscape.webp"
+  },
+  {
+    "id": 63,
+    "name": "Ноктюрн",
+    "kind": "banner",
+    "file": "nocturne.webp"
+  }
+]
