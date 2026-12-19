@@ -29,14 +29,14 @@ spec:
       automountServiceAccountToken: false
       initContainers:
         - name: prepare-key
-          image: mongo:8.0.34
+          image: mongo:8.0.40
           command: ["install", "-m", "400", "-o", "mongodb", "/input/keyfile", "/auth/keyfile"]
           volumeMounts:
             - {name: secret, mountPath: /input, readOnly: true}
             - {name: auth, mountPath: /auth}
       containers:
         - name: mongo
-          image: mongo:8.0.34
+          image: mongo:8.0.40
           args: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/auth/keyfile"]
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
