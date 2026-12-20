@@ -3,21 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Каталог нот | Pianoforma</title>
-  <style>
-    body { font: 1.1rem system-ui; margin: auto; padding: 3rem 1rem; max-width: 44rem; color: #242927; background: #f7f6f0; }
-    header { color: #11654b; letter-spacing: .12em; font-weight: 600; }
-    h1 { font: 2.4rem Georgia, serif; }
-    ol { padding: 0; border-top: 2px solid #11654b; }
-    li { display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #afb8af; }
-    time { font-variant-numeric: tabular-nums; color: #11654b; }
-  </style>
-  <script defer src="app.js"></script>
+  <meta name="theme-color" content="#fcfbf7">
+  <title>Pianoforma — Ноты для фортепиано</title>
+  <link rel="icon" href="/mark.svg">
 </head>
-<body>
-  <header>PIANOFORMA</header>
-  <h1>Ноты для фортепиано</h1>
-  <nav><a href="/">По номеру</a> · <a href="/?sort=duration">Сначала короткие</a></nav>
-  <ol aria-live="polite"></ol>
-</body>
+<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

@@ -1,0 +1,32 @@
+---
+- name: Reject anonymous pulls
+  ansible.builtin.uri:
+    url: "https://{{ registry_host }}/v2/"
+    ca_path: "/etc/docker/certs.d/{{ registry_host }}/ca.crt"
+    status_code: 401
+    use_netrc: false
+    use_proxy: false
+  register: private_registry
+  retries: 20
+  delay: 3
+  until: private_registry.status == 401
+
+- name: Check that the node account can read and cannot publish
+  ansible.builtin.uri:
+    url: "https://{{ registry_host }}/v2/"
+    method: "{{ item.method }}"
+    ca_path: "/etc/docker/certs.d/{{ registry_host }}/ca.crt"
+    url_username: reader
+    url_password: "{{ registry_reader_password }}"
+    force_basic_auth: true
+    status_code: "{{ item.status }}"
+    use_netrc: false
+    use_proxy: false
+  no_log: true
+  loop:
+    - { method: GET, status: 200 }
+    - { method: POST, status: 401 }
+  register: registry_access
+  retries: 20
+  delay: 3
+  until: registry_access.status == item.status

@@ -1,0 +1,130 @@
+.length-picker {
+  display: grid;
+  gap: 16px;
+}
+.length-picker p,
+.length-minute small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.length-minute {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--accent);
+  text-align: left;
+  padding: 12px;
+}
+.length-minute span {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.length-minute:hover,
+.length-minute[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.length-minute[aria-pressed='true'] {
+  background: #edf5f0;
+}
+.length-limit > label,
+.length-complete {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.length-limit > label span {
+  margin-left: auto;
+  font-weight: 500;
+}
+.length-limit input[type='number'] {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  width: 75px;
+  min-height: 40px;
+  font-size: 16px;
+  padding: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.length-options {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-top: 7px;
+}
+.length-options label {
+  position: relative;
+}
+.length-options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.length-options span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.length-options input:hover + span {
+  border-color: var(--accent);
+}
+.length-options input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.length-options input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.length-complete {
+  min-height: 44px;
+  margin-block: -6px;
+  cursor: pointer;
+}
+.length-complete input {
+  width: 20px;
+  height: 20px;
+  margin: 0 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.length-picker .link {
+  min-height: 40px;
+  margin-top: -8px;
+}
+@media (max-width: 375px) {
+  .length-picker {
+    gap: 10px;
+  }
+  .length-minute {
+    padding: 10px 8px;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .length-minute small,
+  .length-options span {
+    font-size: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .length-options input:checked + span {
+    border: 3px solid Highlight;
+  }
+}

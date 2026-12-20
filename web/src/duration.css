@@ -1,0 +1,90 @@
+.score-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.spoken-time {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.catalog .grid .cardprice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.cardprice .score-time {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: normal;
+}
+.score-times {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+@media (max-width: 930px) {
+  .catalog .rows .score .info {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .catalog .rows :is(h3, .composer) {
+    width: 100%;
+  }
+  .catalog .rows :is(.properties, .cardprice) {
+    margin-top: 6px;
+  }
+  .catalog .rows .properties {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .catalog .rows .cardprice {
+    margin-left: auto;
+  }
+}
+@media (max-width: 700px) {
+  .catalog .grid .cardprice {
+    column-gap: 8px;
+  }
+  .cardprice .score-time {
+    font-size: 12px;
+  }
+  .score-times {
+    flex-flow: row wrap;
+    gap: 2px 8px;
+  }
+}
+@media (max-width: 540px) {
+  .catalog .rows .properties:has(.score-time + .score-time) {
+    display: contents;
+  }
+  .catalog .rows .score-times:has(.score-time + .score-time) {
+    width: 100%;
+    order: 1;
+    margin-top: 3px;
+  }
+}
+@media (max-width: 375px) {
+  /* Keep the 36px play target clear even when the excerpt runs past 10 minutes. */
+  .catalog .grid .cover .duration {
+    right: 6px;
+    max-width: calc(100% - 55px);
+    padding-inline: 4px;
+    letter-spacing: -0.02em;
+  }
+  .duration .score-time {
+    white-space: normal;
+    text-align: center;
+  }
+  .score-times {
+    font-size: 11px;
+    column-gap: 5px;
+  }
+}

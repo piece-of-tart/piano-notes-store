@@ -1,4 +1,0 @@
----
-catalog_ref: course/replay
-catalog_path: "{{ ansible_facts.user_dir }}/pianoforma"
-catalog_install_docker: true

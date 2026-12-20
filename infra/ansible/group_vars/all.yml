@@ -1,0 +1,18 @@
+---
+# Control-machine environment, or override these variables with Ansible Vault.
+piano_repo: "{{ lookup('ansible.builtin.env', 'PIANO_REPO') }}"
+piano_commit: "{{ lookup('ansible.builtin.env', 'PIANO_COMMIT') }}"
+piano_tls_dir: "{{ lookup('ansible.builtin.env', 'PIANO_TLS_DIR') }}"
+registry_reader_password: "{{ lookup('ansible.builtin.env', 'PIANO_REGISTRY_READER_PASSWORD') }}"
+registry_writer_password: "{{ lookup('ansible.builtin.env', 'PIANO_REGISTRY_WRITER_PASSWORD') }}"
+k3s_agent_secret: "{{ lookup('ansible.builtin.env', 'PIANO_K3S_AGENT_SECRET') }}"
+
+# Only enable these for a reviewed initial installation on new machines.
+initialize_new_disks: false
+initialize_cluster: false
+
+registry_image: registry:3.0.0@sha256:6c5666b861f3505b116bb9aa9b25175e71210414bd010d92035ff64018f9457e
+k3s_version: v1.35.5+k3s1
+k3s_sha256: 267d18da7b3c837d82283f0588fb9031a8a6ff3c0dac772c260c40852ce515f6
+primary: "{{ groups['registry'] | first }}"
+k3s_role: "{{ 'server' if inventory_hostname in groups['k3s_servers'] else 'agent' }}"

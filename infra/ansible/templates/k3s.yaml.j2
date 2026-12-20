@@ -1,0 +1,21 @@
+node-name: "{{ inventory_hostname }}"
+node-ip: "{{ node_ip }}"
+node-label:
+  - "pianoforma.io/role={{ k3s_role }}"
+{% if inventory_hostname in groups.storage_node %}
+  - "pianoforma.io/storage=true"
+{% endif %}
+{% if k3s_role == "server" %}
+write-kubeconfig-mode: "0600"
+agent-token-file: /etc/rancher/k3s/agent.secret
+secrets-encryption: true
+tls-san:
+  - "{{ k3s_api_host }}"
+{% if inventory_hostname == primary and groups.k3s_servers | length > 1 %}
+cluster-init: true
+{% endif %}
+{% endif %}
+{% if inventory_hostname != primary %}
+server: "https://{{ k3s_api_host }}:6443"
+token-file: /etc/rancher/k3s/join.token
+{% endif %}

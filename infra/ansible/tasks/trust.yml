@@ -1,0 +1,13 @@
+---
+- name: Create the Registry-specific trust directory
+  ansible.builtin.file:
+    path: "/etc/docker/certs.d/{{ registry_host }}"
+    state: directory
+    mode: "0755"
+
+- name: Install only the public CA certificate
+  ansible.builtin.copy:
+    src: "{{ piano_tls_dir }}/ca.crt"
+    dest: "/etc/docker/certs.d/{{ registry_host }}/ca.crt"
+    mode: "0644"
+  register: registry_ca

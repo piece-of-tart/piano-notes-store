@@ -1,0 +1,7 @@
+configs:
+  "{{ registry_host }}":
+    auth:
+      username: reader
+      password: {{ registry_reader_password | to_json }}
+    tls:
+      ca_file: /etc/docker/certs.d/{{ registry_host }}/ca.crt

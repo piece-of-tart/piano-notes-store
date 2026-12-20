@@ -1,0 +1,74 @@
+.bass-path {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 16px 0;
+  padding: 0;
+  background: #fffcf5;
+  color: #643e24;
+  border-radius: 12px;
+  list-style: none;
+  overflow: hidden;
+}
+.bass-path li {
+  --offset: 0px;
+  padding: 12px 0;
+  text-align: center;
+}
+.bass-path li:nth-child(2) {
+  --offset: 10px;
+}
+.bass-path li:nth-child(3) {
+  --offset: 20px;
+}
+.bass-path li:nth-child(4) {
+  --offset: 30px;
+}
+.bass-path small {
+  font-size: 12px;
+}
+.bass-path strong {
+  font-family: var(--serif);
+  font-size: clamp(17px, 4cqi, 23px);
+}
+.bass-path span {
+  position: relative;
+  display: block;
+  height: 14px;
+  margin: calc(var(--offset) + 10px) 0 calc(40px - var(--offset));
+}
+.bass-path span:after {
+  content: '';
+  display: block;
+  position: relative;
+  margin: auto;
+  width: 14px;
+  height: 14px;
+  background: #b76630;
+  border-radius: 100%;
+}
+.bass-path li:not(:last-child) span:before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 100%;
+  height: 10px;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    #b76630 50%,
+    transparent calc(50% + 1px)
+  );
+}
+.bass-path li[aria-current] {
+  background: #f8e4bc;
+}
+.bass-path li[aria-current] span:after {
+  background: #87401b;
+  box-shadow: 0 0 0 6px #b7663044;
+}
+.prelude-lesson a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

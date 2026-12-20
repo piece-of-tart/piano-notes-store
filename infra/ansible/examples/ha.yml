@@ -1,0 +1,13 @@
+---
+# Use with -i examples/cluster.yml -i examples/ha.yml for offline checks.
+all:
+  vars:
+    k3s_api_host: k3s-lb.example.internal
+  children:
+    k3s_servers:
+      hosts:
+        pianoforma-server02: { node_ip: 10.71.0.11 }
+        pianoforma-server03: { node_ip: 10.71.0.12 }
+    k3s_agents:
+      hosts:
+        pianoforma-agent02: { node_ip: 10.71.0.31 }

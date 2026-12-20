@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata: {name: storage}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: storage}
+  ports: [{name: s3, port: 9000}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: storage}
+spec:
+  serviceName: storage
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: storage}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: storage}
+    spec:
+      nodeSelector: {pianoforma.io/storage: "true"}
+      serviceAccountName: piano
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: storage
+          image: pianoforma/storage:dev
+          command: [/bin/sh, -ec]
+          args:
+            - mkdir -p /storage/data /storage/meta &&
+              exec versitygw --quiet --health /health --port :9000 posix --sidecar /storage/meta /storage/data
+          ports: [{containerPort: 9000}]
+          env:
+            - {name: ROOT_ACCESS_KEY_ID, value: piano}
+            - name: ROOT_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef: {name: bucket, key: STORAGE_PASSWORD}
+          readinessProbe:
+            httpGet: {port: 9000, path: /health}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: objects, mountPath: /storage}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 128Mi}}
+  volumeClaimTemplates:
+    - metadata: {name: objects}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 30Gi}}

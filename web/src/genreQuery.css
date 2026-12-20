@@ -1,0 +1,33 @@
+.genre-query {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 18px;
+  color: var(--accent);
+  background: var(--surface);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.genre-query:hover {
+  background: var(--tint);
+}
+.genre-query svg {
+  flex: none;
+}
+.genre-query span {
+  min-width: 0;
+  white-space: normal;
+  text-wrap: pretty;
+}
+@media (max-width: 600px) {
+  .genre-query {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,175 @@
+.score-guide {
+  margin-block: 16px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid #d5aa72;
+}
+.score-guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.score-guide-head h3 {
+  margin-inline-end: auto;
+  font: 600 17px/1.3 var(--serif);
+}
+.score-guide-meter {
+  padding-inline-end: 10px;
+  border-inline-end: 1px solid var(--line);
+}
+.score-guide p {
+  margin-top: 4px;
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.guide-steps {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.guide-steps strong {
+  color: var(--accent);
+  margin-inline-end: 4px;
+  white-space: nowrap;
+}
+.guide-steps p {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+}
+.guide-steps small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.guide-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+  border-radius: 10px;
+  background: #f2f5ef;
+}
+.guide-step svg {
+  color: var(--accent);
+}
+.guide-step:hover {
+  background: #e7f2eb;
+}
+.guide-step[data-active='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.guide-step[data-active='true'] :is(svg, strong) {
+  color: inherit;
+}
+@media (max-width: 700px) {
+  .score-guide {
+    margin-block: 12px;
+    padding-inline-start: 10px;
+  }
+  .score-guide-head {
+    font-size: 12px;
+  }
+  .score-guide-head h3 {
+    font-size: 16px;
+  }
+  .score-guide p {
+    font-size: 13px;
+  }
+}
+/* Keep the sample, playback controls and price together on a short screen.
+   Only the two non-interactive lesson summaries move below the price. */
+@media (max-height: 810px) {
+  .details:has(> .score-guide .guide-steps) {
+    display: flex;
+    flex-direction: column;
+  }
+  .details:has(> .score-guide .guide-steps) > .edition-tools {
+    display: contents;
+  }
+  .details > .score-guide:has(.guide-steps) {
+    order: 1;
+    margin-bottom: 0;
+  }
+  .details:has(> .score-guide .guide-steps) .score-footer {
+    order: 2;
+  }
+}
+@media (max-width: 700px) and (max-height: 730px) {
+  dialog.wide:has(.details > .score-guide .guide-steps) .dialogBody {
+    padding: 18px 14px;
+  }
+  .details:has(> .score-guide .guide-steps) .details-meta {
+    margin-block: 9px;
+  }
+  .details:has(> .score-guide .guide-steps) .edition-tags {
+    margin-bottom: 10px;
+  }
+  .details:has(> .score-guide .guide-steps) .inline {
+    margin-block: 10px;
+    padding: 10px;
+  }
+}
+@media (min-width: 620px) and (max-height: 620px), (min-width: 560px) and (max-height: 450px) {
+  dialog.wide:has(.details > .score-guide .guide-steps) {
+    width: min(940px, 94vw);
+  }
+  dialog.wide:has(.details > .score-guide .guide-steps) .dialogBody {
+    padding: 18px;
+  }
+  .details:has(> .score-guide .guide-steps) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(266px, 1fr);
+    gap: 0 clamp(12px, 2.4vw, 20px);
+    align-items: start;
+
+    & .edition-info h2 {
+      margin-right: 0;
+      font-size: clamp(22px, 3vw, 30px);
+    }
+    & > .edition-tools {
+      grid-area: 1 / 2 / span 3;
+      display: block;
+      padding-top: 39px;
+    }
+    & :is(.sheet, .edition-info, .score-guide) {
+      grid-column: 1;
+      min-width: 0;
+    }
+    & .inline {
+      margin: 0 0 12px;
+      padding: 10px;
+    }
+    & .transport {
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 6px;
+    }
+    & .timeline {
+      grid-column: 1/-1;
+      grid-row: 1;
+    }
+    & .volume {
+      width: 82px;
+    }
+    & .buy {
+      gap: 6px;
+    }
+    & .deal {
+      min-width: 80px;
+    }
+    & .buy .primary {
+      padding-inline: 6px;
+      font-size: 14px;
+    }
+  }
+}

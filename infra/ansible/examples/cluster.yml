@@ -1,0 +1,26 @@
+---
+# Documentation-only inventory. Real addresses come from Terraform.
+all:
+  vars:
+    ansible_user: ubuntu
+    k3s_api_host: 10.71.0.10
+    registry_host: 10.71.0.10:5000
+  children:
+    k3s_servers:
+      hosts:
+        pianoforma-server01:
+          ansible_host: 192.0.2.10
+          node_ip: 10.71.0.10
+          volume_id: 00000000-0000-0000-0000-000000000001
+    k3s_agents:
+      hosts:
+        pianoforma-agent01:
+          ansible_host: 192.0.2.30
+          node_ip: 10.71.0.30
+          volume_id: 00000000-0000-0000-0000-000000000002
+    registry:
+      hosts:
+        pianoforma-server01: {}
+    storage_node:
+      hosts:
+        pianoforma-agent01: {}

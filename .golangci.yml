@@ -1,0 +1,18 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+# go vet runs separately, including tests behind the integration build tag.
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - ineffassign
+    - staticcheck
+    - unused
+  settings:
+    staticcheck:
+      # Check correctness (SA) and simplifications (S). Keep prose and quick fixes advisory.
+      checks: ["SA*", "S1*"]

@@ -1,0 +1,8 @@
+---
+# A separate trusted publication runner in the private network.
+all:
+  children:
+    piano_runners:
+      hosts:
+        publisher:
+          ansible_host: 10.80.0.5

@@ -1,0 +1,30 @@
+.guide-steps .try-technique {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 5px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--accent);
+  background: #e9f1ea;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+.guide-steps .try-technique:hover {
+  background: #dae9dd;
+}
+.try-technique svg {
+  flex: none;
+}
+.try-technique span {
+  flex: 1;
+}
+.guide-steps .try-technique small {
+  display: block;
+  color: #465f54;
+  font-weight: 500;
+  margin-top: 2px;
+}

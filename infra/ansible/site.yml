@@ -1,0 +1,90 @@
+---
+- name: Prepare dedicated Ubuntu hosts
+  hosts: k3s_servers:k3s_agents
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Validate addresses and topology before changing machines
+      ansible.builtin.import_tasks: tasks/topology.yml
+
+    - name: Check host and checkout prerequisites
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version == '24.04'
+          - ansible_facts.architecture == 'x86_64'
+          - node_ip in ansible_facts.all_ipv4_addresses
+          - "piano_repo is match('^(https://[^/@ ]+/|git@[^/: ]+:)')"
+          - piano_commit is match('^[a-f0-9]{40}$')
+          - piano_tls_dir is match('^/')
+
+    - name: Require independent credentials
+      ansible.builtin.assert:
+        that:
+          - registry_reader_password is match('^[!-~]{24,72}\Z')
+          - registry_writer_password is match('^[!-~]{24,72}\Z')
+          - k3s_agent_secret is match('^[A-Za-z0-9_-]{32,128}$')
+          - ([registry_reader_password, registry_writer_password, k3s_agent_secret] | unique | length) == 3
+      no_log: true
+
+    - name: Set up host dependencies and the Git checkout
+      ansible.builtin.import_tasks: tasks/host.yml
+
+    - name: Mount the selected Cinder volume
+      ansible.builtin.import_tasks: tasks/disk.yml
+      when: inventory_hostname in groups.registry + groups.storage_node
+
+    - name: Install Registry trust for Docker and containerd
+      ansible.builtin.import_tasks: tasks/trust.yml
+
+- name: Run the private Registry outside Kubernetes
+  hosts: registry
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Install Registry and authenticated TLS proxy
+      ansible.builtin.import_tasks: tasks/registry.yml
+
+- name: Check pull credentials through the private network
+  hosts: k3s_servers:k3s_agents
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Check TLS, reader authentication and write denial
+      ansible.builtin.import_tasks: tasks/registry-check.yml
+
+- name: Start or upgrade the K3s servers one at a time
+  hosts: k3s_servers
+  order: sorted
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  tasks:
+    - name: Install K3s control plane
+      ansible.builtin.import_tasks: tasks/k3s.yml
+
+- name: Join K3s agents one at a time
+  hosts: k3s_agents
+  order: sorted
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  tasks:
+    - name: Install the K3s agent
+      ansible.builtin.import_tasks: tasks/k3s.yml
+
+- name: Verify the exact set of machines is ready
+  hosts: registry
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Collect nodes using the local administrative connection
+      ansible.builtin.command: k3s kubectl get nodes -o json
+      changed_when: false
+      register: cluster_nodes
+
+    - name: Check inventory against the cluster
+      ansible.builtin.assert:
+        that:
+          - (cluster_nodes.stdout | from_json).get('items') | map(attribute='metadata.name') | sort ==
+            (groups.k3s_servers + groups.k3s_agents) | sort
