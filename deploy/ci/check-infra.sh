@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 shellcheck --version
 actionlint
 shellcheck -x -P SCRIPTDIR -S warning deploy/*.sh deploy/ci/*.sh deploy/k8s/*.sh \
-    infra/ansible/*.sh
+    deploy/monitoring/{check,install}.sh infra/ansible/*.sh
 python_paths=(deploy tests/deploy tests/release)
 ruff check "${python_paths[@]}"
 ruff format --check "${python_paths[@]}"
@@ -24,4 +24,5 @@ done
     ansible-playbook -i examples/cluster.yml -i examples/ha.yml check-templates.yml
 )
 bash deploy/k8s/check.sh
+bash deploy/monitoring/check.sh
 python3 -m unittest discover -s tests/release

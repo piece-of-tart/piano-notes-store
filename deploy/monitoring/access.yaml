@@ -1,0 +1,43 @@
+# The collector reads logs over the Kubernetes API, without host mounts.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: piano-alloy
+  namespace: pianoforma
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: piano-alloy
+  namespace: pianoforma
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: piano-alloy
+subjects:
+  - kind: ServiceAccount
+    name: piano-alloy
+    namespace: monitoring
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: private-monitoring
+  namespace: monitoring
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [loki, alloy, prometheus, alertmanager, grafana, prometheus-node-exporter, kube-state-metrics]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

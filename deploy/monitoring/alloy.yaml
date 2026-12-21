@@ -1,0 +1,21 @@
+# The Kubernetes log API covers all nodes from one replica.
+controller:
+  type: deployment
+  replicas: 1
+  updateStrategy: {type: Recreate}
+crds: {create: false}
+rbac: {create: false}
+serviceAccount: {name: piano-alloy}
+alloy:
+  configMap:
+    create: false
+    name: piano-alloy
+    key: config.alloy
+  resources:
+    requests: {cpu: 30m, memory: 64Mi}
+    limits: {cpu: 300m, memory: 256Mi}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities: {drop: [ALL]}
+    runAsNonRoot: true
+    runAsUser: 65534
