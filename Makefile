@@ -4,7 +4,7 @@ SHELL := /bin/bash
 .NOTPARALLEL: ci
 .PHONY: help dev stop logs seed deps tools api backend web development debug production \
         generate contracts fmt fmt-check lint lint-go lint-web check test unit race \
-        coverage cover fuzz integration smoke e2e ci
+        coverage cover fuzz integration smoke e2e restore-check restore-sandbox ci
 
 API_PORT ?= 8080
 PROGRAMS := api worker migrate seed admin
@@ -132,7 +132,13 @@ smoke: production ## Проверить клиент, прокси и API в о�
 e2e: production ## Проверить Chromium в отдельном стенде, фильтры через E2E_ARGS
 	bash deploy/test-stack.sh e2e $(E2E_ARGS)
 
-ci: check test race cover fuzz security infra-check integration e2e ## Пройти весь набор локально
+restore-sandbox: production $(VERSITYGW) ## Проверить восстановление временного стенда
+	VERSITYGW="$(VERSITYGW)" bash deploy/test-stack.sh restore-check
+
+restore-check: production $(VERSITYGW) ## Проверить копию демостенда с сохранением архива
+	VERSITYGW="$(VERSITYGW)" STORAGE_SOURCE=compose ./deploy/rehearse.sh
+
+ci: check test race cover fuzz security infra-check integration restore-sandbox e2e ## Пройти весь набор локально
 
 .PHONY: security-tools security infra-tools infra-check
 export PATH := $(CURDIR)/.local/tools:$(CURDIR)/.local/ansible/bin:$(PATH)
@@ -150,5 +156,5 @@ security: ## Проверить зависимости и секреты в ра
 infra-tools: ## Установить инструменты проверки инфраструктуры
 	bash deploy/ci/tools.sh infra
 
-infra-check: ## Проверить IaC и доставку без облака
+infra-check: ## Проверить IaC, доставку и мониторинг без облака
 	bash deploy/ci/check-infra.sh

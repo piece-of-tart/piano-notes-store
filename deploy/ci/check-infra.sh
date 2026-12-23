@@ -6,7 +6,7 @@ shellcheck --version
 actionlint
 shellcheck -x -P SCRIPTDIR -S warning deploy/*.sh deploy/ci/*.sh deploy/k8s/*.sh \
     deploy/monitoring/{check,install}.sh infra/ansible/*.sh infra/local-vms/*.sh infra/local-vms/guest/*.sh
-python_paths=(deploy infra/local-vms tests/deploy tests/release)
+python_paths=(deploy infra/local-vms tests/deploy tests/ops tests/release)
 ruff check "${python_paths[@]}"
 ruff format --check "${python_paths[@]}"
 terraform -chdir=infra/local-vms fmt -check -recursive
@@ -28,3 +28,4 @@ done
 bash deploy/k8s/check.sh
 bash deploy/monitoring/check.sh
 python3 -m unittest discover -s tests/release
+python3 -m unittest discover -s tests/ops
