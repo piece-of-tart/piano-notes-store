@@ -27,7 +27,7 @@ def main():
     graph = dependencies()
     # Restrict capabilities instead of maintaining an exhaustive package list.
     roles = {
-        "api": {"assets", "market", "platform/objectstore"},
+        "api": {"assets", "market", "platform/objectstore", "reconcile"},
         "worker": {"assets", "jobs", "market", "media", "platform/objectstore"},
         "migrate": {"migrations"},
         "seed": {

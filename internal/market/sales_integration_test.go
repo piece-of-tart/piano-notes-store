@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"piano/contracts"
+	"piano/internal/reconcile"
 )
 
 // A checkout racing with an uncommitted pause must wait for the operator's
@@ -187,7 +188,7 @@ func TestCheckoutWithoutSimulator(t *testing.T) {
 	order := decode[contracts.Order](t, f.request(t, "POST", "orders", previous, buyer, 200))
 	f.Server = New(f.db, f.store, "")
 	f.mux = http.NewServeMux()
-	f.Routes(f.mux)
+	f.Routes(f.mux, reconcile.Compare)
 	if f.SimulationEnabled() {
 		t.Fatal("unexpected demo checkout")
 	}

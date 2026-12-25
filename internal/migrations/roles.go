@@ -26,7 +26,7 @@ func grant(ctx context.Context, tx *sql.Tx, role string, complete bool) error {
 	if canCreate {
 		return fmt.Errorf("%q must be a separate role without CREATE on the application schema", role)
 	}
-	for _, statement := range []string{
+	grants := []string{
 		"GRANT USAGE ON SCHEMA " + namespace,
 		"GRANT SELECT ON schema_migrations",
 		"GRANT SELECT, INSERT ON score_history, order_keys, payment_events, purchases, editorial_revisions, media_variants",
@@ -34,14 +34,20 @@ func grant(ctx context.Context, tx *sql.Tx, role string, complete bool) error {
 		"GRANT SELECT, INSERT, DELETE ON sessions, favorites, piece_requests",
 		"GRANT SELECT, INSERT, UPDATE, DELETE ON reviews, media_assets, media_cleanup",
 		"GRANT USAGE ON SEQUENCE favorites_saved_order_seq, piece_requests_requested_order_seq, score_history_id_seq, media_assets_id_seq",
-	} {
+	}
+	if complete {
+		// During a pilot upgrade the importer can run at version 3 before
+		// the cleanup and audit tables exist.
+		grants = append(grants,
+			"GRANT SELECT, INSERT, UPDATE, DELETE ON upload_cleanup",
+			"GRANT SELECT, INSERT ON admin_events",
+			"GRANT USAGE ON SEQUENCE admin_events_id_seq",
+		)
+	}
+	for _, statement := range grants {
 		if _, err := tx.ExecContext(ctx, statement+" TO "+recipient); err != nil {
 			return err
 		}
 	}
-	if complete {
-		// The importer can run at the version 3 checkpoint before this table exists.
-		_, err = tx.ExecContext(ctx, "GRANT SELECT, INSERT, UPDATE, DELETE ON upload_cleanup TO "+recipient)
-	}
-	return err
+	return nil
 }

@@ -19,8 +19,9 @@ import (
 )
 
 type fakeStore struct {
-	files  map[string][]byte
-	failOn string
+	files    map[string][]byte
+	failOn   string
+	afterPut func()
 }
 
 func (s *fakeStore) Put(_ context.Context, key string, b []byte) error {
@@ -28,6 +29,9 @@ func (s *fakeStore) Put(_ context.Context, key string, b []byte) error {
 		return errors.New("injected PUT failure")
 	}
 	s.files[key] = b
+	if s.afterPut != nil {
+		s.afterPut()
+	}
 	return nil
 }
 
@@ -76,6 +80,11 @@ func libraryFixture(t *testing.T) (*Service, *fakeStore) {
 			t.Fatal(err)
 		}
 	}
+	if _, err := db.ExecContext(ctx, `
+        INSERT INTO users(id,email,name,password_hash,role)
+        VALUES ('moderator','moderator@example.org','Editor','test','moderator')`); err != nil {
+		t.Fatal(err)
+	}
 	return s, store
 }
 
@@ -123,13 +132,13 @@ func TestAssetSeedAndUsage(t *testing.T) {
 	if err := s.Seed(ctx, 1, "base", "cover", png); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.change(ctx, 1, "delete", metadata{}); err != errBuiltIn {
+	if _, err := s.change(ctx, "moderator", 1, "delete", metadata{}); err != errBuiltIn {
 		t.Fatal("built-in cover deletion", err)
 	}
 	if err := s.Seed(ctx, 70, "portrait", "portrait", png); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.change(ctx, 70, "edit", metadata{Name: "edited"}); err != nil {
+	if _, err := s.change(ctx, "moderator", 70, "edit", metadata{Name: "edited"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Seed(ctx, 70, "portrait", "portrait", nil); err != nil {
@@ -144,7 +153,7 @@ func TestAssetSeedAndUsage(t *testing.T) {
 		    VALUES ('demo','work','Piece','Composer','',1,0,1,'draft')`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.change(ctx, 70, "delete", metadata{}); err != errInUse {
+	if _, err := s.change(ctx, "moderator", 70, "delete", metadata{}); err != errInUse {
 		t.Fatalf("archived reference not protected: %v", err)
 	}
 	page, err := s.list(ctx, filter{query: "EditeD", limit: 1})
@@ -161,7 +170,7 @@ func TestAssetSeedAndUsage(t *testing.T) {
 func TestAssetLeaseRetryAndCollection(t *testing.T) {
 	s, store := libraryFixture(t)
 	ctx := t.Context()
-	id, err := s.create(ctx, 0, "cover", metadata{Name: "new"}, samplePNG(t, 64, 32))
+	id, err := s.create(ctx, "moderator", 0, "cover", metadata{Name: "new"}, samplePNG(t, 64, 32))
 	if err != nil || id != 1000 {
 		t.Fatalf("new id %d: %v", id, err)
 	}
@@ -172,7 +181,7 @@ func TestAssetLeaseRetryAndCollection(t *testing.T) {
 	if _, err := s.claim(ctx); !errors.Is(err, sql.ErrNoRows) {
 		t.Fatalf("duplicate lease: %v", err)
 	}
-	if _, err := s.change(ctx, id, "delete", metadata{}); err != errConflict {
+	if _, err := s.change(ctx, "moderator", id, "delete", metadata{}); err != errConflict {
 		t.Fatal("processing asset deleted", err)
 	}
 	if _, err := s.db.ExecContext(ctx, "UPDATE media_assets SET lease_until=now()-interval '1 minute'"); err != nil {
@@ -185,7 +194,7 @@ func TestAssetLeaseRetryAndCollection(t *testing.T) {
 		t.Fatalf("partial publication: %+v %v", got, err)
 	}
 	store.failOn = ""
-	if _, err := s.change(ctx, id, "retry", metadata{}); err != nil {
+	if _, err := s.change(ctx, "moderator", id, "retry", metadata{}); err != nil {
 		t.Fatal(err)
 	}
 	processOne(t, s)
@@ -202,7 +211,7 @@ func TestAssetLeaseRetryAndCollection(t *testing.T) {
 	if len(store.files) != 5 {
 		t.Fatalf("orphan collection left %d objects, want 5", len(store.files))
 	}
-	if _, err := s.change(ctx, id, "delete", metadata{}); err != nil {
+	if _, err := s.change(ctx, "moderator", id, "delete", metadata{}); err != nil {
 		t.Fatal(err)
 	}
 	if ok, err := s.ProcessNext(ctx); ok || err != nil {
@@ -212,7 +221,7 @@ func TestAssetLeaseRetryAndCollection(t *testing.T) {
 		t.Fatal(err)
 	}
 	processOne(t, s)
-	if _, err := s.change(ctx, id, "restore", metadata{}); !errors.Is(err, sql.ErrNoRows) {
+	if _, err := s.change(ctx, "moderator", id, "restore", metadata{}); !errors.Is(err, sql.ErrNoRows) {
 		t.Fatal("resurrected deleted metadata", err)
 	}
 	for range 5 {

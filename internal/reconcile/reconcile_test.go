@@ -22,7 +22,7 @@ func TestCompareCSV(t *testing.T) {
 		c + ",15,private@example.org\n" +
 		external + ",20,RUB\n" +
 		external + ",20,RUB\n"
-	if err := r.compareCSV(t.Context(), orders, strings.NewReader(input)); err != nil {
+	if err := compareCSV(t.Context(), &r, orders, strings.NewReader(input)); err != nil {
 		t.Fatal(err)
 	}
 	want := []Issue{
@@ -45,13 +45,13 @@ func TestCompareCSV(t *testing.T) {
 func TestValidAndEmptyCSV(t *testing.T) {
 	t.Parallel()
 	r := Report{From: begin, Until: end}
-	if err := r.compareCSV(t.Context(), nil, strings.NewReader(header)); err != nil || !r.OK() {
+	if err := compareCSV(t.Context(), &r, nil, strings.NewReader(header)); err != nil || !r.OK() {
 		t.Fatalf("empty period: %+v %v", r, err)
 	}
 	orders := map[string]purchase{a: {10201, "RUB"}}
 	input := header + a + "," + "\"10201\",RUB\r\n"
 	r.Orders = len(orders)
-	if err := r.compareCSV(t.Context(), orders, strings.NewReader(input)); err != nil || !r.OK() {
+	if err := compareCSV(t.Context(), &r, orders, strings.NewReader(input)); err != nil || !r.OK() {
 		t.Fatalf("valid match: %+v %v", r, err)
 	}
 }
@@ -61,7 +61,7 @@ func TestInvalidInput(t *testing.T) {
 	for _, csv := range []string{"", "private", header + "private,1,RUB", header + a + ",private,RUB",
 		header + a + ",9.99,RUB", header + a + ",1,", header + a + ",9223372036854775808,RUB",
 		header + a + ",1,RUB,private", header + a + ",1,\"private", header + a + ",1,\xff"} {
-		err := new(Report).compareCSV(t.Context(), nil, strings.NewReader(csv))
+		err := compareCSV(t.Context(), new(Report), nil, strings.NewReader(csv))
 		if err == nil || strings.Contains(err.Error(), "private") {
 			t.Fatal("missing or unsafe error")
 		}
@@ -71,7 +71,7 @@ func TestInvalidInput(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if err := new(Report).compareCSV(ctx, nil, strings.NewReader(header)); !errors.Is(err, context.Canceled) {
+	if err := compareCSV(ctx, new(Report), nil, strings.NewReader(header)); !errors.Is(err, context.Canceled) {
 		t.Fatal("cancellation ignored")
 	}
 }

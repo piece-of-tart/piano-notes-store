@@ -139,7 +139,7 @@ func (s *Server) editionCorrections(w http.ResponseWriter, r *http.Request, u *c
 	var id string
 	err = transaction(ctx, s.db, func(tx *sql.Tx) error {
 		// Serialize only this reader's quota, across all scores and API instances.
-		if _, err := tx.ExecContext(ctx, "SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE", u.ID); err != nil {
+		if err := lockActiveUser(ctx, tx, u.ID); err != nil {
 			return err
 		}
 		if err := s.correctionAccess(ctx, tx, u, scoreID, &v); err != nil {
@@ -229,7 +229,7 @@ func (s *Server) decideCorrection(w http.ResponseWriter, r *http.Request, u *con
 		return nil, invalid("Укажите результат проверки")
 	}
 	ctx, id := r.Context(), r.PathValue("id")
-	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		var status string
 		var own bool
 		if err := tx.QueryRowContext(ctx, `

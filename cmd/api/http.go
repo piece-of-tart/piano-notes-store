@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"piano/internal/reconcile"
 )
 
 func jsonResponse(w http.ResponseWriter, status int, data any) {
@@ -83,7 +85,7 @@ func (a *app) media(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) routes() http.Handler {
 	mux := http.NewServeMux()
-	a.server.Routes(mux)
+	a.server.Routes(mux, reconcile.Compare)
 	a.images.Routes(mux, a.server.Current)
 	mux.HandleFunc("GET /api/media/{id}/{format}", a.media)
 	mux.HandleFunc("GET /api/download/{id}/{format}", func(w http.ResponseWriter, r *http.Request) {

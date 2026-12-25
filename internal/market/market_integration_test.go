@@ -20,6 +20,7 @@ import (
 
 	"piano/contracts"
 	"piano/internal/migrations"
+	"piano/internal/reconcile"
 )
 
 type testFiles string
@@ -81,7 +82,7 @@ func openFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	server.Routes(mux)
+	server.Routes(mux, reconcile.Compare)
 	return &fixture{Server: server, mux: mux}
 }
 

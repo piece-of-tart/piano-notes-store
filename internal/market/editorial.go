@@ -42,7 +42,7 @@ func (s *Server) publish(w http.ResponseWriter, r *http.Request, u *contracts.Us
 		return nil, invalid("Проверьте поля и размер публикации")
 	}
 	ctx := r.Context()
-	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		var err error
 		e, err = editorial.Publish(ctx, tx, e, u.ID)
 		return err
@@ -62,7 +62,7 @@ func (s *Server) rollback(w http.ResponseWriter, r *http.Request, u *contracts.U
 	}
 	ctx := r.Context()
 	var e editorial.Entry
-	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		var err error
 		e, err = editorial.Rollback(ctx, tx, r.PathValue("kind"), r.PathValue("slug"), req.Revision, u.ID)
 		return err
@@ -92,7 +92,7 @@ func (s *Server) assignCover(w http.ResponseWriter, r *http.Request, u *contract
 		return nil, invalid("Проверьте исходную обложку")
 	}
 	ctx, id := r.Context(), r.PathValue("id")
-	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		if err := requireCover(ctx, tx, change.Cover); err != nil {
 			return err
 		}

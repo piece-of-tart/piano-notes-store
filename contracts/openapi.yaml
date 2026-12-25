@@ -3,6 +3,10 @@ info: { title: Pianoforma pilot, version: 1.0.0 }
 servers: [{ url: /api }]
 components:
   parameters:
+    AdminPage: { in: query, name: page, schema: { type: integer, minimum: 1, maximum: 1000000, default: 1 } }
+    AdminQuery: { in: query, name: q, schema: { type: string, maxLength: 200 } }
+    ReportStart: { in: query, name: from, required: true, description: Inclusive start, schema: { type: string, format: date-time } }
+    ReportEnd: { in: query, name: until, required: true, description: Exclusive end within 366 days, schema: { type: string, format: date-time } }
     Id: { in: path, name: id, required: true, schema: { type: string } }
     CurrentAccount:
       in: header
@@ -193,7 +197,140 @@ components:
         id: { type: string }
         name: { type: string }
         email: { type: string }
-        role: { enum: [buyer, seller, moderator] }
+        role: { $ref: '#/components/schemas/AccountRole' }
+    AccountRole: { enum: [buyer, seller, moderator, admin] }
+    AdminUser:
+      allOf:
+        - { $ref: '#/components/schemas/User' }
+        - type: object
+          required: [disabled, seeded]
+          properties:
+            disabled: { type: boolean }
+            seeded: { type: boolean }
+    AdminAccessChange:
+      type: object
+      additionalProperties: false
+      required: [role, disabled, previousRole, previousDisabled]
+      properties:
+        role: { $ref: '#/components/schemas/AccountRole' }
+        disabled: { type: boolean }
+        previousRole: { $ref: '#/components/schemas/AccountRole' }
+        previousDisabled: { type: boolean }
+    AdminOrder:
+      type: object
+      required: [id, scoreId, title, composer, buyerEmail, sellerEmail, amount, currency, status, createdAt]
+      properties:
+        id: { type: string }
+        scoreId: { type: string }
+        title: { type: string }
+        composer: { type: string }
+        buyerEmail: { type: string }
+        sellerEmail: { type: string }
+        amount: { type: integer }
+        currency: { enum: [RUB] }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        createdAt: { type: string, format: date-time }
+        paidAt: { type: string, format: date-time }
+    AdminCancellation:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    AdminEvent:
+      type: object
+      required: [id, actor, action, target, detail, createdAt]
+      properties:
+        id: { type: string }
+        actor: { type: string }
+        action: { type: string }
+        target: { type: string }
+        detail: { type: string }
+        createdAt: { type: string, format: date-time }
+    AdminSales:
+      type: object
+      required: [paused, simulationEnabled]
+      properties:
+        paused: { type: boolean }
+        simulationEnabled: { type: boolean }
+    AdminSalesChange:
+      type: object
+      additionalProperties: false
+      required: [paused, previousPaused]
+      properties:
+        paused: { type: boolean }
+        previousPaused: { type: boolean }
+    AdminAnalytics:
+      type: object
+      description: Gross sales in kopecks by purchase time. Order counts by creation time and current status.
+      required: [gross, paid, buyers, created, pending, cancelled, top, days]
+      properties:
+        gross: { type: integer }
+        paid: { type: integer }
+        buyers: { type: integer }
+        created: { type: integer }
+        pending: { type: integer }
+        cancelled: { type: integer }
+        top:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [scoreId, title, units, gross]
+            properties:
+              scoreId: { type: string }
+              title: { type: string }
+              units: { type: integer }
+              gross: { type: integer }
+        days:
+          type: array
+          items:
+            type: object
+            required: [date, gross, paid]
+            properties:
+              date: { type: string, format: date }
+              gross: { type: integer }
+              paid: { type: integer }
+    Reconciliation:
+      type: object
+      required: [from, until, orders, rows, matched, issues]
+      properties:
+        from: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+        orders: { type: integer }
+        rows: { type: integer }
+        matched: { type: integer }
+        issues:
+          type: array
+          items:
+            type: object
+            required: [kind]
+            properties:
+              kind: { enum: [duplicate, missing_in_db, missing_in_csv, amount_mismatch, currency_mismatch] }
+              row: { type: integer }
+              orderId: { type: string }
+    OrderStatus: { enum: [pending, paid, failed, cancelled] }
+    AdminUsers:
+      type: object
+      required: [items, page, total]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/AdminUser' } }
+        page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+    AdminOrders:
+      type: object
+      required: [items, page, total]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/AdminOrder' } }
+        page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+    AdminEvents:
+      type: object
+      required: [items, page, total]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/AdminEvent' } }
+        page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
     Credentials:
       type: object
       required: [email, password]
@@ -459,7 +596,7 @@ components:
         pages: { type: integer, minimum: 1 }
         amount: { type: integer }
         currency: { enum: [RUB] }
-        status: { enum: [pending, paid, failed, cancelled] }
+        status: { $ref: '#/components/schemas/OrderStatus' }
         createdAt: { type: string }
         paymentUrl: { type: string }
     Orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
@@ -539,6 +676,135 @@ components:
       content:
         application/json: { schema: { $ref: '#/components/schemas/Error' } }
 paths:
+  /admin/users:
+    get:
+      summary: List accounts by email, name, ID or role
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+        - { $ref: '#/components/parameters/AdminPage' }
+        - { $ref: '#/components/parameters/AdminQuery' }
+        - { in: query, name: role, schema: { $ref: '#/components/schemas/AccountRole' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminUsers' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/users/{id}:
+    post:
+      summary: Change access and revoke all sessions of the affected account
+      parameters:
+        - { $ref: '#/components/parameters/SignedInAccount' }
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/AdminAccessChange' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminUser' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/orders:
+    get:
+      summary: List all orders with optional creation interval (from inclusive and until exclusive, up to 366 days)
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+        - { $ref: '#/components/parameters/AdminPage' }
+        - { $ref: '#/components/parameters/AdminQuery' }
+        - { in: query, name: status, schema: { $ref: '#/components/schemas/OrderStatus' } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: until, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminOrders' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/orders/{id}/cancel:
+    post:
+      summary: Cancel a pending simulated order with a recorded reason
+      parameters:
+        - { $ref: '#/components/parameters/SignedInAccount' }
+        - { $ref: '#/components/parameters/Id' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/AdminCancellation' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminOrder' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/sales:
+    get:
+      summary: Read the manual pause and checkout simulator state
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminSales' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Set the manual pause for new checkouts
+      parameters:
+        - { $ref: '#/components/parameters/SignedInAccount' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/AdminSalesChange' } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminSales' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/analytics:
+    get:
+      summary: Sales and order metrics for the selected period
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+        - { $ref: '#/components/parameters/ReportStart' }
+        - { $ref: '#/components/parameters/ReportEnd' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminAnalytics' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/reconcile:
+    post:
+      summary: Compare a UTF-8 register of gross payments up to 2 MiB with paid orders
+      parameters:
+        - { $ref: '#/components/parameters/SignedInAccount' }
+        - { $ref: '#/components/parameters/ReportStart' }
+        - { $ref: '#/components/parameters/ReportEnd' }
+      requestBody:
+        required: true
+        content:
+          text/csv: { schema: { type: string, maxLength: 2097152 } }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Reconciliation' } }
+        default: { $ref: '#/components/responses/Error' }
+  /admin/events:
+    get:
+      summary: List administrative changes newest first
+      parameters:
+        - { $ref: '#/components/parameters/CurrentAccount' }
+        - { $ref: '#/components/parameters/AdminPage' }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/AdminEvents' } }
+        default: { $ref: '#/components/responses/Error' }
   /register:
     post:
       summary: Register buyer

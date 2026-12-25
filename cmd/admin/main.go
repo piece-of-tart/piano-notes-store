@@ -8,10 +8,10 @@ import (
 	"io"
 	"log"
 	"os"
-	"piano/internal/migrations/schema"
 	"time"
 
 	"piano/internal/market"
+	"piano/internal/migrations/schema"
 	"piano/internal/platform"
 	"piano/internal/reconcile"
 )
@@ -29,7 +29,7 @@ func operate(ctx context.Context, db *sql.DB, args []string, input io.Reader, ou
 	}
 	if args[0] == "grant" {
 		if len(args) != 3 {
-			return errors.New("grant <email> <buyer|seller|moderator>")
+			return errors.New("grant <email> <buyer|seller|moderator|admin>")
 		}
 		return market.New(db, nil, "").Grant(ctx, args[1], args[2])
 	}

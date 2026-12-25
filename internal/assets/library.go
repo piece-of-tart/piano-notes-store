@@ -153,12 +153,15 @@ func (s *Service) list(ctx context.Context, f filter) (page, error) {
 	return out, tx.Commit()
 }
 
-func (s *Service) change(ctx context.Context, id int, action string, m metadata) (asset, error) {
+func (s *Service) change(ctx context.Context, actor string, id int, action string, m metadata) (asset, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return asset{}, err
 	}
 	defer tx.Rollback()
+	if err := lockModerator(ctx, tx, actor); err != nil {
+		return asset{}, err
+	}
 	// Writers attaching a cover or illustration take a shared row lock.
 	// Check references in the *next* statement after acquiring this lock,
 	// so a concurrent attachment that just committed is always visible.
