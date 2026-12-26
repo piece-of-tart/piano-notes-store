@@ -103,7 +103,11 @@ export function AccountMenu({
     <Modal title="Аккаунт" close={close}>
       <div className="accountMenu">
         <h2>{user.name}</h2>
-        <span className="muted">{user.email}</span>
+        <div className="muted">
+          <span>{user.email}</span>
+          <br />
+          <small>ID {user.id}</small>
+        </div>
         {staff && (
           <button className="primary" onClick={() => go(staff.path)}>
             <Files />

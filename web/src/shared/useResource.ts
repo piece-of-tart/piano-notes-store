@@ -3,8 +3,8 @@ import { api } from './api'
 
 // Ignore answers to superseded searches. Poll only while the worker has
 // outstanding images, and never overlap two requests for the same resource.
-export function useResource<T>(path: string, poll?: (data: T) => boolean) {
-  const [result, setResult] = useState<{ path: string; data?: T; error?: string }>()
+export function useResource<T>(path: string, poll?: (data: T) => boolean, account?: string) {
+  const [result, setResult] = useState<{ path: string; account?: string; data?: T; error?: string }>()
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     if (!path) return
@@ -13,12 +13,13 @@ export function useResource<T>(path: string, poll?: (data: T) => boolean) {
     let timer: number | undefined
     async function read() {
       try {
-        const data = await api<T>(path, { signal, cache: 'no-store' })
+        const headers = account ? { 'X-Piano-Account': account } : undefined
+        const data = await api<T>(path, { signal, cache: 'no-store', headers })
         if (signal.aborted) return
-        setResult({ path, data })
+        setResult({ path, account, data })
         if (poll?.(data)) timer = window.setTimeout(() => void read(), 1500)
       } catch (e) {
-        if (!signal.aborted) setResult({ path, error: (e as Error).message })
+        if (!signal.aborted) setResult({ path, account, error: (e as Error).message })
       }
     }
     void read()
@@ -26,8 +27,8 @@ export function useResource<T>(path: string, poll?: (data: T) => boolean) {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [path, revision, poll])
-  const current = result?.path === path ? result : undefined
+  }, [path, revision, poll, account])
+  const current = result?.path === path && result.account === account ? result : undefined
   function refresh() {
     setResult(undefined)
     setRevision((n) => n + 1)

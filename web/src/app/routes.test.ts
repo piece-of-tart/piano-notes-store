@@ -1,14 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
-import { journalRoute, lookupScore, requiresAccount, scoreRoute } from './routes'
+import { journalRoute, lookupScore, requiresAccount, scoreRoute, staffLink } from './routes'
 
 describe('Навигация', () => {
-  it.each(['/studio', '/moderation', '/admin', '/checkout/order', '/orders'])(
+  it.each(['/studio', '/moderation', '/admin', '/admin/store', '/checkout/order', '/orders'])(
     'требует входа и не открывает карточки по GET на %s',
     (path) => {
       expect(requiresAccount(path)).toBe(true)
       expect(scoreRoute(path)).toBe(false)
     },
   )
+
+  it('разделяет управление магазином и модерацию', () => {
+    const user = { id: '42', email: 'user@example.org', name: 'Ирина' }
+    expect(staffLink({ ...user, role: 'admin' })?.path).toBe('/admin/store')
+    expect(staffLink({ ...user, role: 'moderator' })?.path).toBe('/moderation')
+    expect(staffLink({ ...user, role: 'buyer' })).toBeUndefined()
+  })
 
   it('распознаёт только статьи и главную страницу журнала', () => {
     expect(journalRoute('/journal/cover')).toBe(true)
