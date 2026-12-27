@@ -30,7 +30,17 @@ spec:
       initContainers:
         - name: prepare-key
           image: mongo:8.0.40
-          command: ["install", "-m", "400", "-o", "mongodb", "/input/keyfile", "/auth/keyfile"]
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+          command: ["sh", "-ec"]
+          args:
+            - |
+              until getent ahostsv4 mongo-0.mongo | awk '{print $1}' | grep -Fxq "$POD_IP"; do
+                sleep 2
+              done
+              install -m 400 -o mongodb /input/keyfile /auth/keyfile
           volumeMounts:
             - {name: secret, mountPath: /input, readOnly: true}
             - {name: auth, mountPath: /auth}
