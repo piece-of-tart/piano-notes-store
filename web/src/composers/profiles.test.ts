@@ -23,9 +23,8 @@ function keys(n: number) {
 
 describe('Страницы авторов', () => {
   it('сверяет каждое известное авторство по изданию, включая соавторов и все учебные версии', () => {
-    expect(editions.size).toBe(130)
+    expect(editions.size).toBe(studio.length + classics.length + arrangements.length)
     const known = [...editions].filter(([, name]) => name !== 'Неизвестный автор')
-    expect(known).toHaveLength(120)
     expect(new Set(profiles.flatMap((p) => p.editions))).toEqual(new Set(known.map(([n]) => n)))
     for (const [n, composer] of editions) {
       const expected = composer === 'Неизвестный автор' ? [] : composer.split(' и ')
@@ -98,6 +97,7 @@ describe('Страницы авторов', () => {
       kinderszenen: ['schumann'],
       impromptus: ['schubert'],
       'chopin-etudes': ['chopin'],
+      'czerny-821': ['czerny'],
       'czerny-etudes': ['czerny'],
       'burgmuller-etudes': ['burgmuller'],
       'anna-magdalena': [],

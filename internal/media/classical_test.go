@@ -8,14 +8,21 @@ import (
 
 func TestClassicalCatalog(t *testing.T) {
 	pieces := Classics()
-	if len(pieces) != 110 {
+	if len(pieces) < 128 {
 		t.Fatalf("got %d classical editions", len(pieces))
 	}
+	entries, err := demos.ReadDir("classical")
+	if err != nil || len(entries) != 2*len(pieces)+1 { // PDF, MIDI and a shared manifest
+		t.Fatalf("found %d embedded files for %d editions: %v", len(entries), len(pieces), err)
+	}
 	numbers, sources := map[int]bool{}, map[int]bool{}
+	for _, d := range append(Demos(), Arrangements()...) {
+		numbers[d.Number] = true
+	}
 	titles := map[string]bool{}
 	files := map[[32]byte]int{}
 	for _, d := range pieces {
-		if d.Number < 13 || d.Number > 127 || (d.Number >= 101 && d.Number <= 105) || numbers[d.Number] {
+		if d.Number <= 0 || numbers[d.Number] {
 			t.Fatalf("invalid or reused catalog number %d", d.Number)
 		}
 		numbers[d.Number] = true

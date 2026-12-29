@@ -62,6 +62,28 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   kinderszenen: ['Роберт Шуман', 354, 372, 504],
   impromptus: ['Франц Шуберт', 1192, 1551, 1193, 1552],
   'chopin-etudes': ['Фридерик Шопен', 914, 508, 926, 743],
+  'czerny-821': [
+    'Карл Черни',
+    2060,
+    2061,
+    2062,
+    2063,
+    2066,
+    2067,
+    2068,
+    2069,
+    2072,
+    2073,
+    2076,
+    2077,
+    2078,
+    2079,
+    2081,
+    2082,
+    2083,
+    2084,
+    2085,
+  ],
   'czerny-etudes': ['Карл Черни', 2146, 2147, 2148, 2149],
   'burgmuller-etudes': [
     'Фридрих Бургмюллер',
@@ -96,12 +118,13 @@ it('keeps stable links to all cycles and unique edition numbers in the source ca
     'childrens-album',
   ])
   expect(editions.size).toBe(catalog.length)
-  // The shelf resolves all of its program IDs in one public catalog request.
-  expect(new Set(cycles.flatMap((cycle) => cycle.editions)).size).toBeLessThanOrEqual(100)
 })
 
 it.each(cycles)('$key selects the published scores in musical order', (cycle) => {
   const [composer, ...ordered] = sources[cycle.key]
+  // One programme is played from a single result even when the shelf spans several requests.
+  expect(cycle.editions.length).toBeLessThanOrEqual(100)
+  expect(new Set(cycle.editions).size).toBe(cycle.editions.length)
   const scores = cycle.editions.map((id) => editions.get(id))
   expect(scores.map((score) => score?.mutopia)).toEqual(ordered)
   expect(scores.map((score) => score?.composer)).toEqual(

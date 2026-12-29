@@ -1,4 +1,5 @@
 import { demoId } from '../collections'
+import czerny from '../czerny.json' with { type: 'json' }
 import duets from './duets.json' with { type: 'json' }
 
 export interface Segment {
@@ -35,6 +36,7 @@ const verified = new Set(
     128,
     129,
     130,
+    ...czerny.map((s) => s.number),
   ].map(demoId),
 )
 export const supportsHands = (edition: string) => verified.has(edition)

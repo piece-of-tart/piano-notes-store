@@ -368,6 +368,9 @@ var demoIllustrations = map[int]int{
 	120: 14, 121: 19, 122: 23,
 	// Anna Magdalena's notebook, Handel's trio and Czerny's exercise.
 	123: 15, 124: 16, 125: 18, 126: 21, 127: 13,
+	131: 1, 132: 2, 133: 3, 134: 5, 135: 6, 136: 8,
+	137: 9, 138: 10, 139: 12, 140: 14, 141: 15, 142: 16,
+	143: 17, 144: 18, 145: 19, 146: 21, 147: 22, 148: 23,
 }
 
 func DemoCover(number int) int {

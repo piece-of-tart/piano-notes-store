@@ -72,3 +72,16 @@ export function post<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   })
 }
+
+// The catalogue accepts at most 100 exact edition IDs per request. A score
+// can occur in multiple cycles or have more than one credited composer.
+export async function publicEditions(ids: string[], signal: AbortSignal) {
+  const unique = [...new Set(ids)]
+  const scores: Score[] = []
+  for (let i = 0; i < unique.length; i += 100) {
+    const batch = unique.slice(i, i + 100)
+    const { items } = await api<Schema['Catalog']>('/scores?limit=100&ids=' + batch.join(','), { signal })
+    scores.push(...items)
+  }
+  return scores
+}

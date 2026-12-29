@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Library, Search, X } from 'lucide-react'
-import { api, clock, Cover, levels, type Schema, type Score } from '../shared'
+import { clock, Cover, levels, publicEditions, type Score } from '../shared'
 import type { Actions } from '../Catalog'
 import { PlayButton } from '../Playback'
 import { demoId } from '../collections'
@@ -130,22 +130,16 @@ function usePublicWorks(full: boolean, visible: boolean) {
     const controller = new AbortController()
     const { signal } = controller
     const authorIds = (full ? profiles : featured).flatMap((p) => p.editions.map(demoId))
-    const ids = [...new Set(full ? authorIds.concat(notebookIds) : authorIds)]
+    const ids = full ? authorIds.concat(notebookIds) : authorIds
     async function load() {
       const authorWorks = new Map<Profile, Set<string>>()
       const anonymous = new Set<string>()
-      for (let i = 0; i < ids.length; i += 100) {
-        const { items } = await api<Schema['Catalog']>(
-          '/scores?limit=100&ids=' + ids.slice(i, i + 100).join(','),
-          { signal },
-        )
-        for (const score of items) {
-          if (score.composer === 'Неизвестный автор') anonymous.add(score.id)
-          for (const author of authorsOf(score)) {
-            const works = authorWorks.get(author) ?? new Set<string>()
-            works.add(score.arrangements?.[0]?.id ?? score.id)
-            authorWorks.set(author, works)
-          }
+      for (const score of await publicEditions(ids, signal)) {
+        if (score.composer === 'Неизвестный автор') anonymous.add(score.id)
+        for (const author of authorsOf(score)) {
+          const works = authorWorks.get(author) ?? new Set<string>()
+          works.add(score.arrangements?.[0]?.id ?? score.id)
+          authorWorks.set(author, works)
         }
       }
       if (signal.aborted) return

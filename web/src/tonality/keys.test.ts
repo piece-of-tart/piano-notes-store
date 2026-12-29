@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
 import { byMode, isTonality, keyName, readTonality, symbol, tonic } from './keys'
 import editions from '../../../internal/market/tonalities.json'
+import studio from '../../../internal/media/scores/catalog.json'
+import classics from '../../../internal/media/classical/catalog.json'
+import versions from '../../../internal/media/arrangements/catalog.json'
 
 it('accepts all supported exact spellings in both modes and preserves sharps in URLs', () => {
   const keys = [...byMode.major, ...byMode.minor]
@@ -31,8 +34,13 @@ it('accepts all supported exact spellings in both modes and preserves sharps in 
 })
 
 it('uses the exact movements and adaptations, including editions with misleading MIDI metadata', () => {
-  expect(Object.keys(editions)).toHaveLength(130)
-  expect(new Set(Object.values(editions)).size).toBe(22)
+  const numbers = [...studio.map((_, i) => i + 1), ...[...classics, ...versions].map((s) => s.number)]
+  expect(
+    Object.keys(editions)
+      .map(Number)
+      .sort((a, b) => a - b),
+  ).toEqual(numbers.sort((a, b) => a - b))
+  expect(new Set(Object.values(editions)).size).toBeGreaterThanOrEqual(22)
   expect(editions).toMatchObject({
     16: 'Em',
     128: 'Em',

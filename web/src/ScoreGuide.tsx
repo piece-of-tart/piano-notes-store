@@ -5,6 +5,7 @@ import { demoId } from './collections'
 import cues from './lessonCues.json'
 import classics from '../../internal/media/classical/catalog.json'
 import miniatures from './miniatures.json'
+import czerny from './czerny.json'
 import preludes from './prelude.json'
 import schumann from './schumann.json'
 import themes from './instrument/themeCues.json'
@@ -297,6 +298,14 @@ const workshops = new Map(
   }),
 )
 
+// In Op. 821 the short bars and grace notes require individual cuts.
+const studies = new Map(
+  czerny.map(({ number, ...study }) => {
+    const { title, composer } = classics.find((e) => e.number === number)!
+    return [demoId(number), { ...study, title, composer, tip: study.steps[0].tip }]
+  }),
+)
+
 // The two Chopin scores have a pickup, different meters and changes of tempo.
 // Their absolute positions are checked against both recordings.
 const prelude = classics.find((e) => e.number === 16)!
@@ -349,7 +358,7 @@ export function ScoreGuide({
   p,
   tryTechnique,
 }: GuideProps & { tryTechnique?: (trial: Technique) => void }) {
-  const workshop = workshops.get(s.id) ?? preludeGuides.get(s.id) ?? scenes.get(s.id)
+  const workshop = workshops.get(s.id) ?? studies.get(s.id) ?? preludeGuides.get(s.id) ?? scenes.get(s.id)
   const guide = guides.get(s.id) ?? workshop
   if (!guide || guide.title !== s.title) return null
   const cue = lessonCues.get(s.id)

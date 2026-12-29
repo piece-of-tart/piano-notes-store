@@ -6,7 +6,7 @@ import (
 )
 
 func TestClassicalVoicing(t *testing.T) {
-	total, attacks := 0, 0
+	total, originalEditions, originalAttacks := 0, 0, 0
 	for _, d := range Classics() {
 		raw, err := parseMIDI(d.MIDI)
 		if err != nil {
@@ -26,6 +26,9 @@ func TestClassicalVoicing(t *testing.T) {
 			continue
 		}
 		total++
+		if d.Number <= 148 {
+			originalEditions++
+		}
 		if !slices.Equal(source, in.Full.Events) || !slices.Equal(preview, in.Preview.Events) ||
 			len(out.Full.Events) != len(source) || out.Full.DurationMs != raw.DurationMs ||
 			out.Preview.DurationMs != in.Preview.DurationMs ||
@@ -40,7 +43,9 @@ func TestClassicalVoicing(t *testing.T) {
 		for i, e := range out.Full.Events {
 			old := source[i]
 			if e.Type == "noteOn" {
-				attacks++
+				if d.Number <= 148 {
+					originalAttacks++
+				}
 				if original != 0 && original != old.Velocity {
 					t.Fatalf("%d: source now has its own dynamics", d.Number)
 				}
@@ -61,8 +66,11 @@ func TestClassicalVoicing(t *testing.T) {
 			t.Errorf("%d: %d attack levels and %d sample layers", d.Number, len(levels), len(layers))
 		}
 	}
-	if total != 60 || total != len(voicingProfiles) || attacks != 75962 {
-		t.Errorf("covered %d editions and %d attacks", total, attacks)
+	if total != len(voicingProfiles) {
+		t.Errorf("covered %d of %d profiles", total, len(voicingProfiles))
+	}
+	if originalEditions != 68 || originalAttacks != 77267 {
+		t.Errorf("through edition 148, covered %d editions and %d attacks", originalEditions, originalAttacks)
 	}
 }
 

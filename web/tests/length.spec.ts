@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test'
 
 test('Длина · минута без перелистывания сохраняется и сочетается с клавиатурой', async ({ page }) => {
+  const limits = { maxPrice: '0', maxPages: '1', maxDuration: '60', complete: 'true' }
+  const count = async (keys?: string) => {
+    const response = await page.request.get('/api/scores', {
+      params: { ...limits, ...(keys && { keys }), limit: 1 },
+    })
+    expect(response.ok()).toBe(true)
+    return (await response.json()).total as number
+  }
+  const short = await count()
+  const compact = await count('36-84')
+  expect(compact).toBeGreaterThan(0)
+  expect(compact).toBeLessThan(short)
   await page.goto('/')
   await page.getByLabel('Цена', { exact: true }).selectOption('0')
   const open = page.getByRole('button', { name: /^Длина/ })
@@ -13,12 +25,11 @@ test('Длина · минута без перелистывания сохра�
   await expect(dialog.getByRole('radio', { name: '1 мин' })).toBeChecked()
   await expect(dialog.getByRole('checkbox', { name: 'Без учебных фрагментов' })).toBeChecked()
   await dialog.getByRole('button', { name: 'Показать подходящие ноты' }).click()
-  await expect(results).toHaveText('35')
-  const limits = { maxPrice: '0', maxPages: '1', maxDuration: '60', complete: 'true' }
+  await expect(results).toHaveText(String(short))
   const filters = () => Object.fromEntries(new URL(page.url()).searchParams)
   expect(filters()).toMatchObject(limits)
   await page.reload()
-  await expect(results).toHaveText('35')
+  await expect(results).toHaveText(String(short))
   await open.press('Enter')
   await expect(preset).toHaveAttribute('aria-pressed', 'true')
   await dialog.getByRole('radio', { name: '1 мин' }).press('ArrowRight')
@@ -31,7 +42,7 @@ test('Длина · минута без перелистывания сохра�
   const keyboard = page.getByRole('dialog', { name: 'Подбор по клавишам' })
   await keyboard.getByLabel('Диапазон клавиатуры').selectOption('36-84')
   await keyboard.getByRole('button', { name: 'Показать подходящие ноты' }).click()
-  await expect(results).toHaveText('18')
+  await expect(results).toHaveText(String(compact))
   expect(filters()).toMatchObject({ ...limits, keys: '36-84' })
   await open.click()
   await dialog.getByRole('button', { name: 'Снять ограничения по длине' }).click()

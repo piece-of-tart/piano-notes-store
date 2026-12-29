@@ -12,11 +12,16 @@ import arrangements from '../internal/media/arrangements/catalog.json'
 
 const origin = process.env.PIANO_TEST_URL
 async function catalog(params: Record<string, string>) {
-  const response = await fetch(origin + '/api/scores?' + new URLSearchParams({ limit: '100', ...params }))
-  assert.equal(response.status, 200)
-  const { items, total }: Schema['Catalog'] = await response.json()
-  assert.equal(items.length, total, 'Seed no longer fits on one page per difficulty')
-  return items
+  const scores: Score[] = []
+  for (let page = 1; ; page++) {
+    const query = new URLSearchParams({ limit: '100', page: String(page), ...params })
+    const response = await fetch(origin + '/api/scores?' + query)
+    assert.equal(response.status, 200)
+    const { items, total }: Schema['Catalog'] = await response.json()
+    assert.equal(items.length, Math.min(100, total - scores.length), response.url)
+    scores.push(...items)
+    if (scores.length === total) return scores
+  }
 }
 
 test.runIf(origin)(

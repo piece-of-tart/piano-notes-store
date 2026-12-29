@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { ArrowRight, ChevronDown, Library } from 'lucide-react'
-import { api, clock, Cover, type Schema, type Score } from './shared'
+import { clock, Cover, publicEditions, type Score } from './shared'
 import { demoId, type Collection } from './collections'
 import { cycles } from './cycles'
 import { PlaySelection } from './Listening'
@@ -9,12 +9,12 @@ import './cycleShelf.css'
 
 type Go = (path: string) => void
 
-const ids = [...new Set(cycles.flatMap((c) => c.editions.map(demoId)))]
 const programs = cycles
   .map((cycle) => ({ cycle, editions: cycle.editions.map(demoId) }))
   .sort((a, b) => a.editions.length - b.editions.length)
 
-const featuredKeys = ['dance-steps', 'first-minuets', 'sonata-finales', 'joplin-rags']
+const ids = programs.flatMap((p) => p.editions)
+const featuredKeys = ['czerny-821', 'dance-steps', 'first-minuets', 'sonata-finales']
 const featuredFirst = [
   ...featuredKeys.flatMap((key) => cycles.filter((c) => c.key === key)),
   ...cycles.filter((c) => !featuredKeys.includes(c.key)),
@@ -106,8 +106,8 @@ export function CycleShelf({ go, featured = false }: { go: Go; featured?: boolea
     const controller = new AbortController()
     const { signal } = controller
     // Resolve only the public summaries. Do not list incomplete or retired sets.
-    void api<Schema['Catalog']>('/scores?limit=100&ids=' + ids.join(','), { signal })
-      .then(({ items }) => {
+    void publicEditions(ids, signal)
+      .then((items) => {
         if (!signal.aborted) setScores(new Map(items.map((s) => [s.id, s])))
       })
       .catch(() => {

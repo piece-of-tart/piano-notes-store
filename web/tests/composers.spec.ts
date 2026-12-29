@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
+import classics from '../../internal/media/classical/catalog.json' with { type: 'json' }
 
 const about = (page: Page) => page.getByRole('region', { name: 'Об авторе' })
 const directory = (page: Page) => page.getByRole('region', { name: 'Композиторы' })
@@ -206,17 +207,26 @@ test('Начало занятия · от первых восьми тактов
   })
   await page.goto('/composers?q=Czerny')
   const link = directory(page).getByRole('link', { name: /Карл Черни/ })
-  await expect(link).toContainText('5 пьес')
+  const count = classics.filter((s) => s.composer === 'Карл Черни').length
+  await expect(link).toContainText(count + ' пьес')
   expect(batches.some((batch) => batch.includes(demoId(127)))).toBe(true)
   expect(batches.every((batch) => batch.length <= 100 && batch.length === new Set(batch).size)).toBe(true)
   await link.press('Enter')
   await expect(page).toHaveURL('/?composer=czerny')
+  await expect(page.getByRole('link', { name: 'Восьмитактовые упражнения' })).toHaveAttribute(
+    'href',
+    '/?collection=czerny-821',
+  )
   await about(page)
     .getByRole('button', { name: /Открыть ноты.*821/ })
     .click()
   await expect(page).toHaveURL((url) => url.searchParams.get('score') === demoId(127))
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('link', { name: /Мелодические этюды/ })).toHaveCount(0)
+  await expect(dialog.getByRole('link', { name: /Восьмитактовые упражнения/ })).toHaveAttribute(
+    'href',
+    '/?collection=czerny-821',
+  )
   await page.goBack()
   await expect(dialog).toHaveCount(0)
   await page.getByRole('link', { name: 'Мелодические этюды' }).press('Enter')

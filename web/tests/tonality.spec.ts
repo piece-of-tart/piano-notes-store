@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
+import tonalities from '../../internal/market/tonalities.json' with { type: 'json' }
+import arrangements from '../../internal/media/arrangements/catalog.json' with { type: 'json' }
+
+// An arrangement may use a different key. Each matching family still has just one card.
+const originals = new Map(arrangements.map((a) => [a.number, a.base]))
+function countWorks(accept: (key: string) => boolean) {
+  const matching = Object.entries(tonalities).filter(([, key]) => accept(key))
+  return String(new Set(matching.map(([n]) => originals.get(Number(n)) ?? Number(n))).size)
+}
 
 test('Тональность · в одной пьесе меняются уровень и тональность, остальные фильтры сохранены', async ({
   page,
@@ -52,18 +61,21 @@ test('Тональность · весь лад, пагинация, диез в
   const picker = page.getByRole('dialog', { name: 'Тональность' })
   const results = page.locator('.storefront-head .count')
   await open.click()
-  await expect(picker.getByRole('button', { name: 'Мажор 78' })).toBeVisible()
-  await expect(picker.getByRole('button', { name: 'Минор 44' })).toBeVisible()
+  const major = countWorks((key) => !key.endsWith('m'))
+  const minor = countWorks((key) => key.endsWith('m'))
+  const sharp = countWorks((key) => key === 'C#m')
+  await expect(picker.getByRole('button', { name: 'Мажор ' + major })).toBeVisible()
+  await expect(picker.getByRole('button', { name: 'Минор ' + minor })).toBeVisible()
   expect(await picker.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
-  await picker.getByRole('button', { name: 'Минор 44' }).click()
-  await expect(results).toHaveText('44')
+  await picker.getByRole('button', { name: 'Минор ' + minor }).click()
+  await expect(results).toHaveText(minor)
   await expect(page).toHaveURL((url) => url.search === '?tonality=minor')
   await open.click()
   await picker.getByRole('button', { name: /До-диез минор · C#m/ }).click()
-  await expect(results).toHaveText('2')
+  await expect(results).toHaveText(sharp)
   await expect(page).toHaveURL(/tonality=C%23m/)
   await page.reload()
-  await expect(results).toHaveText('2')
+  await expect(results).toHaveText(sharp)
   await open.click()
   await expect(picker.getByRole('button', { name: /^До-диез минор/ })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')
@@ -73,9 +85,9 @@ test('Тональность · весь лад, пагинация, диез в
   await page.locator('article .title').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Си-бемоль минор', exact: true }).click()
   await expect(page).toHaveURL((url) => url.search === '?tonality=Bbm')
-  await expect(results).toHaveText('1')
+  await expect(results).toHaveText(countWorks((key) => key === 'Bbm'))
   await page.getByRole('button', { name: 'Сбросить фильтры' }).click()
-  await expect(results).toHaveText('122')
+  await expect(results).toHaveText(countWorks(() => true))
 })
 
 test('Тональность · нулевая выдача и выбор с учётом диапазона', async ({ page }) => {
