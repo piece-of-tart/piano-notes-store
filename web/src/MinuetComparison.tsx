@@ -23,6 +23,7 @@ const groups = [
   [
     opening(108, 'Моцарт · KV 2', 2, 6000, 72000),
     opening(123, 'Автор неизвестен · BWV Anh. 113', 4, 6000, 48000),
+    opening(157, 'Гендель · Менуэт I', 4, 3611, 20278),
   ],
   [
     opening(77, 'Гендель · Менуэт', 2, 4286, 60000),
@@ -84,7 +85,11 @@ export function MinuetComparison({ items, actions }: { items?: Score[]; actions:
               <Icon size={16} aria-hidden="true" fill="currentColor" />
               <span>
                 {label}
-                <small>{id === demoId(87) ? 'С затакта · 5 с' : 'Такты 1–' + bars}</small>
+                <small>
+                  {id === demoId(87) || id === demoId(157)
+                    ? 'С затакта · ' + Math.round(end / 1000) + ' с'
+                    : 'Такты 1–' + bars}
+                </small>
               </span>
             </button>
             <button

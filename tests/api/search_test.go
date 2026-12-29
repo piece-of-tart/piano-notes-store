@@ -51,6 +51,7 @@ func TestCatalogSearch(t *testing.T) {
 	exercises := classicalNumbers(classics, "Карл Черни", "соч. 821")
 	handel := classicalNumbers(classics, "Георг Фридрих Гендель", "")
 	sample := handelSample()
+	aylesford := []int{149, 150, 44, 151, 152, 29, 153, 154, 53, 125, 155, 77, 156, 157, 158, 159, 160, 161, 162}
 	for _, tc := range []struct {
 		query, filters string
 		want           []int
@@ -121,7 +122,7 @@ func TestCatalogSearch(t *testing.T) {
 		{"Менуэт соль мажор", "", []int{46, 87, 106, 124}},
 		{"Menuett G-Dur", "", []int{46, 87, 106, 124}},
 		{"Менуэт соль мажор", "&level=1", []int{106, 124}},
-		{"Менуэт фа мажор", "", []int{108, 123}},
+		{"Менуэт фа мажор", "", []int{108, 123, 157}},
 		{"Anonymous Minuet in F major", "", []int{123}},
 		{"Петцольд BWV Anh. 116", "", nil},
 		{"Бах BWV Anh. 113", "", nil},
@@ -138,7 +139,12 @@ func TestCatalogSearch(t *testing.T) {
 		{"Handel", "", handel},
 		{"Händel", "", handel},
 		{"Гендель", "", handel},
-		{"Handel Menuet I", sample, []int{53}},
+		{"Aylesford Pieces", "&maxPrice=0&complete=true", aylesford},
+		{"Эйлсфордские пьесы", "&composer=handel", aylesford},
+		{"Handel Menuet I", "", []int{53, 157}},
+		{"Handel Air mit Variationen", "", []int{159}},
+		{"Гендель Менуэт №2", "&tonality=Fm", []int{158}},
+		{"Гендель Увертюра", "&level=3", []int{149}},
 		{"Händel Menuet II Trio", sample, []int{125}},
 		{"Handel Minuet in D major", sample, []int{77, 125}},
 		{"Гендель Менуэт №2", sample, []int{125}},

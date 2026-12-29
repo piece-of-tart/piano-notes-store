@@ -20,8 +20,11 @@ const verified = new Set(
   [
     16,
     19,
+    29,
     34,
+    44,
     53,
+    77,
     101,
     102,
     103,
@@ -37,6 +40,7 @@ const verified = new Set(
     129,
     130,
     ...czerny.map((s) => s.number),
+    ...Array.from({ length: 14 }, (_, i) => 149 + i), // Aylesford, up/down staves
   ].map(demoId),
 )
 export const supportsHands = (edition: string) => verified.has(edition)

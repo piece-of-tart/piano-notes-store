@@ -90,6 +90,7 @@ describe('Страницы авторов', () => {
       'childrens-album': ['tchaikovsky'],
       'first-minuets': ['mozart', 'petzold'],
       'dance-steps': ['petzold', 'handel'],
+      aylesford: ['handel'],
       pathetique: ['beethoven'],
       'beethoven-op-49': ['beethoven'],
       'sonata-finales': ['beethoven', 'chopin'],

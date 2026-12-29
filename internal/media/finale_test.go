@@ -21,6 +21,11 @@ func TestClassicalTurns(t *testing.T) {
 		120: {4, [2]int{1460, 1023}, "7623bbcc69608c5e3dee9719bd81890ae8dd55088a6f51a25bd8234646bd6706", "a8ff24b340900baaa53e43ad575bc1857721706f0bd420425446f8b14e252420"},
 		121: {16, [2]int{3629, 3621}, "f01f2da924c8a3242f785bfd0c1529b04032fbee38fc7960de6ed7fab3bff407", "cba2978986da83870f6d4a84406a9ed923adebf865f19931d629fde204c388d8"},
 		122: {4, [2]int{904, 904}, "444ac71285ba0d38bdeb84e60eb01d08c9f971d629ba2b7f25a7769e632d2243", "5e6ac4bfa8fd44daf75dc09bc5097f97e0afd8e913a0aa7644b064644f4f61ce"},
+		149: {2, [2]int{330, 287}, "6a522327387af9228bf695a806ecef4a2a018813135696ed90c1e2ebfe86a3e3", "af5a13a038863a2c323e11bcb6c42377187c0d4382de1cdf42be19129a328f4b"},
+		153: {2, [2]int{472, 291}, "aecc1e7a39df2e10e769c4bc466e24ef100ad7208d1a1bb3fde15c988f158ef7", "e38616db5c600b23a8968b0e4c94c11a90bbc10e9e2a67d0af4aabdcf6807c44"},
+		155: {2, [2]int{547, 347}, "56921cddbc1d07d1464bb218aa14d3851dde77faea5754ed7f858854815e33a6", "f1b90f1d6bebacf7efea14b67aed06759d72f016d42a7a69825fd19c8760d4cf"},
+		159: {2, [2]int{327, 194}, "6af0f7d278282785a575869c87d37ee987fa50db36e9121c399bb4d89409a482", "37ecbf68509bf6d847ec25cd6f39fc9a5c0941cf99b67a5b3fa846b7a2e7fe3c"},
+		160: {2, [2]int{239, 154}, "bb78d07ded06a061c8412deecb5ca35d84d4264ce87fe81c6444f66b21b3e0c0", "09d3ec7aee2059580ada07aefa32738ac06cf88e7272048c2bb0868f2a70a608"},
 	}
 	data, err := os.ReadFile("../../web/src/reader/classicalTurns.json")
 	if err != nil {
@@ -78,7 +83,11 @@ func TestClassicalTurns(t *testing.T) {
 				onsets[e.AtMs] = true
 				levels[e.Velocity] = true
 				if n != 120 {
-					if old.Velocity != 127 {
+					wantVelocity := 127
+					if n >= 149 && n <= 160 {
+						wantVelocity = 90 // Schott, Aylesford Pieces
+					}
+					if old.Velocity != wantVelocity {
 						t.Fatalf("%d: source now has dynamics", n)
 					}
 					old.Velocity = e.Velocity

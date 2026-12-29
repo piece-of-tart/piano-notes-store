@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { demoId } from '../src/collections'
 import { cycles } from '../src/cycles'
+import classics from '../../internal/media/classical/catalog.json' with { type: 'json' }
+import { instrument, peak } from './audio'
 
 test('BWV 849 · прелюдия всегда звучит первой, поиск можно уточнить до фуги', async ({ page }) => {
   const query = page.getByRole('searchbox')
@@ -48,6 +50,29 @@ test('Сборники · очередь охватывает все 18 этюд
   await expect(queue).toHaveCount(18)
   await expect(queue.nth(1)).toContainText('Арабеска')
   await expect(queue.last()).toContainText('Беспокойство')
+})
+
+test('Гендель · Эйлсфордские пьесы по порядку и раздельное прослушивание партий', async ({ page }) => {
+  await instrument(page)
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('link', { name: /Эйлсфордские пьесы/ }).click()
+  await expect(page).toHaveURL('/?collection=aylesford')
+  const cards = page.getByRole('article')
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(19)
+  await expect(cards.first()).toContainText('Увертюра соль минор')
+  await expect(cards.last()).toContainText('Менуэт ля минор (Трио)')
+  await cards.last().getByRole('heading').getByRole('button').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Источник нот · Mutopia № 168')).toBeVisible()
+  const hands = dialog.getByRole('group', { name: 'Какую партию слушать' })
+  await hands.getByRole('button', { name: 'Левая' }).click()
+  await dialog.getByRole('button', { name: /Слушать/ }).click()
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
+  const right = hands.getByRole('button', { name: 'Правая' })
+  await right.click()
+  await expect(right).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
 })
 
 test('Черни · 19 бесплатных упражнений соч. 821 по порядку в каталоге и очереди', async ({ page }) => {
@@ -145,7 +170,11 @@ test('Танцы · из бесплатной классики к тетради
   await expect(cards.getByRole('link', { name: 'Кристиан Петцольд' })).toHaveCount(2)
   await cards.nth(5).getByRole('link', { name: 'Георг Фридрих Гендель' }).press('Enter')
   await expect(page).toHaveURL('/?composer=handel')
-  await expect(cards).toHaveCount(6)
+  await expect(cards).toHaveCount(classics.filter((s) => s.composer === 'Георг Фридрих Гендель').length)
+  await expect(page.getByRole('link', { name: 'Эйлсфордские пьесы' })).toHaveAttribute(
+    'href',
+    '/?collection=aylesford',
+  )
   await page.getByRole('link', { name: 'Шесть менуэтов и мюзет' }).click()
   await expect(page).toHaveURL('/?collection=dance-steps')
 })
@@ -235,6 +264,7 @@ test('Финалы сонат · от третьей части «Патетич
 test('Финалы сонат · с полки к Шопену и обратно в общий сборник', async ({ page }) => {
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   const program = shelf.getByRole('link', { name: /Финалы сонат/ })
   await expect(program).toContainText('5 частей')
   await program.click()
