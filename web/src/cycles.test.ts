@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { cycles } from './cycles'
+import { demoId } from './collections'
+import { supportsHands } from './player/practice'
 
 type Edition = {
   number: number
@@ -37,6 +39,28 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
     157,
     158,
     79,
+  ],
+  aylesford: [
+    handel,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
   ],
   pathetique: [beethoven, 299, 295, 296],
   'beethoven-op-49': [beethoven, 912, 913, 776, 777],
@@ -130,6 +154,12 @@ it.each(cycles)('$key selects the published scores in musical order', (cycle) =>
   expect(scores.map((score) => score?.composer)).toEqual(
     Array.isArray(composer) ? composer : ordered.map(() => composer),
   )
+})
+
+it('offers separate hands for all three difficulty levels of the Aylesford pieces', () => {
+  const { editions: ids } = cycles.find((c) => c.key === 'aylesford')!
+  expect(new Set(ids.map((n) => editions.get(n)!.level))).toEqual(new Set([1, 2, 3]))
+  expect(ids.every((n) => supportsHands(demoId(n)))).toBe(true)
 })
 
 it('orders the Joplin program by source year and credits Hayden', () => {

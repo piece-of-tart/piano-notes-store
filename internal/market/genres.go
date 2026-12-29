@@ -183,4 +183,18 @@ var demoGenres = map[int]string{
 	146: "study energetic classical",                  // Черни, соч. 821 № 17
 	147: "study energetic classical",                  // Черни, соч. 821 № 18
 	148: "study energetic classical",                  // Черни, соч. 821 № 19
+	149: "dramatic classical",                         // Гендель, Увертюра соль минор
+	150: "dance energetic classical",                  // Гендель, Антре соль минор
+	151: "energetic classical",                        // Гендель, Токката соль минор
+	152: "bright classical",                           // Гендель, Фуга соль мажор
+	153: "bright energetic classical",                 // Гендель, Концерт соль мажор
+	154: "prelude dramatic classical",                 // Гендель, Прелюдия ре минор
+	155: "energetic dramatic classical",               // Гендель, Аллегро ре минор
+	156: "lyrical bright classical",                   // Гендель, Ария си-бемоль мажор
+	157: "dance bright classical",                     // Гендель, Менуэт I фа мажор
+	158: "dance lyrical calm classical",               // Гендель, Менуэт II фа минор (Трио)
+	159: "lyrical classical",                          // Гендель, Ария с вариациями фа мажор
+	160: "dance calm classical",                       // Гендель, Аллеманда ля минор
+	161: "dance bright classical",                     // Гендель, Паспье ля мажор
+	162: "dance lyrical classical",                    // Гендель, Менуэт ля минор (Трио)
 }

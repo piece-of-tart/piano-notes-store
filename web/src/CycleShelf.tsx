@@ -14,7 +14,7 @@ const programs = cycles
   .sort((a, b) => a.editions.length - b.editions.length)
 
 const ids = programs.flatMap((p) => p.editions)
-const featuredKeys = ['czerny-821', 'dance-steps', 'first-minuets', 'sonata-finales']
+const featuredKeys = ['aylesford', 'czerny-821', 'dance-steps', 'first-minuets']
 const featuredFirst = [
   ...featuredKeys.flatMap((key) => cycles.filter((c) => c.key === key)),
   ...cycles.filter((c) => !featuredKeys.includes(c.key)),

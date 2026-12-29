@@ -40,6 +40,10 @@ var voicingProfiles = map[int]voicing{
 	// Черни, соч. 821 № 2 … Черни, соч. 821 № 19
 	2066: lyrical, 2068: lyrical, 2072: lyrical, 2076: allegro, 2077: allegro, 2079: allegro,
 	2082: allegro, 2083: allegro,
+	// Гендель, Увертюра соль минор … Гендель, Менуэт ля минор (Трио)
+	149: march, 150: dance, 152: allegro, 153: counterpoint, 155: allegro, 156: counterpoint,
+	160: allegro, 162: lyrical, 163: dance, 164: lyrical, 165: lyrical, 166: dance,
+	167: dance, 168: dance,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

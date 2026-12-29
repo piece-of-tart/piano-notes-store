@@ -69,7 +69,7 @@ test('Сравнение менуэтов · три группы пьес, вх�
     ['ре', 77, 125],
   ] as const) {
     await page.goto('/?q=' + encodeURIComponent('Менуэт ' + key + ' мажор'))
-    const count = key === 'соль' ? 4 : 2
+    const count = key === 'соль' ? 4 : key === 'фа' ? 3 : 2
     await expect(play).toHaveCount(count)
     await expect(page.getByRole('article')).toHaveCount(count)
     await play.first().press('Enter')
@@ -90,6 +90,12 @@ test('Сравнение менуэтов · три группы пьес, вх�
     await page.goBack()
     await expect(dialog).toHaveCount(0)
     await expect(play).toHaveCount(count)
+    if (key === 'фа') {
+      await comparison.getByRole('button', { name: /Послушать начало — Гендель/ }).click()
+      await expect.poll(() => heard.at(-1)).toBe('/api/media/' + demoId(157) + '/full.json')
+      await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
+      await stop.click()
+    }
     if (key === 'соль') {
       for (const [composer, number] of [
         ['Гайдн', 46],

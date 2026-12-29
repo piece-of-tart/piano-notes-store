@@ -1022,5 +1022,117 @@
     "level": 3,
     "mutopia": 2085,
     "source": "Edition Peters, Leipzig, [1888], № 6990–6993"
+  },
+  {
+    "number": 149,
+    "title": "Увертюра соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 149,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 150,
+    "title": "Антре соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 150,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 151,
+    "title": "Токката соль минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 152,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 152,
+    "title": "Фуга соль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 153,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 153,
+    "title": "Концерт соль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 155,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 154,
+    "title": "Прелюдия ре минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 156,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 155,
+    "title": "Аллегро ре минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 3,
+    "mutopia": 160,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 156,
+    "title": "Ария си-бемоль мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 162,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 157,
+    "title": "Менуэт I фа мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 163,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 158,
+    "title": "Менуэт II фа минор (Трио)",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 164,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 159,
+    "title": "Ария с вариациями фа мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 165,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 160,
+    "title": "Аллеманда ля минор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 166,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 161,
+    "title": "Паспье ля мажор",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 167,
+    "source": "Edition Schott 1930"
+  },
+  {
+    "number": 162,
+    "title": "Менуэт ля минор (Трио)",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 168,
+    "source": "Edition Schott 1930"
   }
 ]

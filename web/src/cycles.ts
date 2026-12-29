@@ -58,6 +58,15 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     editions: [106, 107, 123, 124, 53, 125, 126],
   },
   {
+    key: 'aylesford',
+    cover: 5,
+    title: 'Эйлсфордские пьесы',
+    caption: 'Г. Ф. Гендель · Schott, 1930',
+    description:
+      'Первые 19 пьес сборника. Сравните два соседних менуэта фа мажор и фа минор. Послушайте, как меняется бас, а затем сыграйте мелодию вместе с ним.',
+    editions: [149, 150, 44, 151, 152, 29, 153, 154, 53, 125, 155, 77, 156, 157, 158, 159, 160, 161, 162],
+  },
+  {
     key: 'pathetique',
     movements: true,
     cover: 3,
