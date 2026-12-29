@@ -328,7 +328,7 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
             const number = section.edition
             const score = !childhood && number && music.items?.find((item) => item.id === demoId(number))
             return (
-              <section key={section.heading}>
+              <section key={section.heading} aria-label={section.listen ? section.heading : undefined}>
                 <h2>{section.heading}</h2>
                 {section.text.map((text) => (
                   <p key={text}>{text}</p>
@@ -341,6 +341,9 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
                 )}
                 {(score || section.source) && (
                   <div className="story-references">
+                    {section.listen && score && score.owned && !score.price && (
+                      <PlayButton s={score} p={actions.p} />
+                    )}
                     {score && (
                       <Link
                         className="story-edition"
@@ -362,9 +365,9 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
               </section>
             )
           })}
-          {childhood && (
-            <Link className="story-edition" path="/?collection=kinderszenen" go={go}>
-              Три пьесы из «Детских сцен» <ArrowRight size={17} />
+          {story.collection && (
+            <Link className="story-edition" path={'/?collection=' + story.collection.key} go={go}>
+              {story.collection.label} <ArrowRight size={17} />
             </Link>
           )}
           {story.slug === 'chopin' && music.items && <PreludeLesson items={music.items} go={go} />}

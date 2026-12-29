@@ -72,6 +72,7 @@ const guides: Record<string, Pick<Profile, 'intro' | 'pick' | 'cover' | 'journal
   tchaikovsky: {
     pick: 14,
     cover: 16,
+    journal: '/journal/childrens-album',
     intro:
       'Напойте «Старинную французскую песенку» и отметьте, где хочется взять дыхание. Для контраста сыграйте «Марш деревянных солдатиков» коротким, чётким штрихом.',
   },

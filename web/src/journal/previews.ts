@@ -59,6 +59,12 @@ export const previews = {
     numbers: [34, 130, 19, 129],
     linkLabel: 'Практика',
   },
+  childrensAlbum: {
+    slug: 'childrens-album',
+    title: 'Где вдохнуть, где сделать шаг?',
+    numbers: [14, 26, 38],
+    linkLabel: 'Практика',
+  },
   petzold: {
     slug: 'petzold',
     title: 'Два менуэта Петцольда и один танцевальный шаг',
