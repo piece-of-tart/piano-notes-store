@@ -58,7 +58,7 @@ func TestCatalogTonalities(t *testing.T) {
 
 func TestCatalogTonalityWithGenreCounts(t *testing.T) {
 	guest := browser(t)
-	const query = "/api/scores?facets=true&tonalityFacets=true&composer=handel&genre=dance&tonality=D&withGenre="
+	query := "/api/scores?facets=true&tonalityFacets=true&composer=handel&genre=dance&tonality=D" + handelSample() + "&withGenre="
 	for _, tc := range []struct {
 		tag   string
 		total int

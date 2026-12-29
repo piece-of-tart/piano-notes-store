@@ -1,13 +1,57 @@
 package market
 
 import (
+	"encoding/json"
 	"maps"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 
 	"piano/contracts"
+	"piano/internal/media"
 )
+
+// New editions must be reachable through the catalog indexes even when the
+// PostgreSQL integration suite isn't running.
+func TestCatalogIndexes(t *testing.T) {
+	var composers []struct{ Key, Name string }
+	if err := json.Unmarshal(composerFile, &composers); err != nil {
+		t.Fatal(err)
+	}
+	credits := map[string][]string{}
+	for _, c := range composers {
+		for _, id := range composerEditions[c.Key] {
+			credits[id] = append(credits[id], c.Name)
+		}
+	}
+	var aliases map[string]string
+	if err := json.Unmarshal([]byte(workAliases), &aliases); err != nil {
+		t.Fatal(err)
+	}
+	classics := media.Classics()
+	for _, d := range classics {
+		if strings.TrimSpace(aliases[DemoScoreID(d.Number)]) == "" {
+			t.Errorf("missing search aliases for %d", d.Number)
+		}
+	}
+	editions := append(media.Demos(), classics...)
+	for _, d := range append(editions, media.Arrangements()...) {
+		if DemoTonality(d.Number) == "" {
+			t.Errorf("missing tonality for %d", d.Number)
+		}
+		names := credits[DemoScoreID(d.Number)]
+		want := strings.Split(d.Composer, " и ")
+		if d.Composer == "Неизвестный автор" {
+			want = nil
+		}
+		slices.Sort(names)
+		slices.Sort(want)
+		if !slices.Equal(names, want) {
+			t.Errorf("edition %d indexed under %v, want %v", d.Number, names, want)
+		}
+	}
+}
 
 func TestCatalogFilterArguments(t *testing.T) {
 	for _, tc := range []struct {

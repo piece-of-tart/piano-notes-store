@@ -165,4 +165,22 @@ var demoGenres = map[int]string{
 	125: "dance calm classical",                       // Гендель, Menuet II (Trio)
 	126: "dance bright energetic classical",           // Мюзет, BWV Anh. 126
 	127: "study energetic classical",                  // Черни, соч. 821 № 1
+	131: "study energetic classical",                  // Черни, соч. 821 № 2
+	132: "study energetic classical",                  // Черни, соч. 821 № 3
+	133: "study energetic classical",                  // Черни, соч. 821 № 4
+	134: "study lyrical classical",                    // Черни, соч. 821 № 5
+	135: "study lyrical classical",                    // Черни, соч. 821 № 6
+	136: "study lyrical classical",                    // Черни, соч. 821 № 7
+	137: "study energetic classical",                  // Черни, соч. 821 № 8
+	138: "study lyrical classical",                    // Черни, соч. 821 № 9
+	139: "study energetic classical",                  // Черни, соч. 821 № 10
+	140: "study energetic classical",                  // Черни, соч. 821 № 11
+	141: "study energetic classical",                  // Черни, соч. 821 № 12
+	142: "study energetic classical",                  // Черни, соч. 821 № 13
+	143: "study energetic classical",                  // Черни, соч. 821 № 14
+	144: "study energetic classical",                  // Черни, соч. 821 № 15
+	145: "study energetic classical",                  // Черни, соч. 821 № 16
+	146: "study energetic classical",                  // Черни, соч. 821 № 17
+	147: "study energetic classical",                  // Черни, соч. 821 № 18
+	148: "study energetic classical",                  // Черни, соч. 821 № 19
 }

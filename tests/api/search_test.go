@@ -6,14 +6,51 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"piano/internal/media"
 )
+
+// Compare all pages, including cycles that exceed the default page size.
+// Explicit selections also have to preserve the order supplied by the caller.
+func checkCatalogIDs(t *testing.T, guest client, path string, numbers []int) {
+	t.Helper()
+	var actual, want []string
+	for _, n := range numbers {
+		want = append(want, demoID(n))
+	}
+	const limit = 12
+	for page := 1; ; page++ {
+		got := request[catalog](t, guest, fmt.Sprintf("%s&limit=%d&page=%d", path, limit, page), nil)
+		count := min(limit, len(want)-len(actual))
+		if got.Total != len(want) || len(got.Items) != count {
+			t.Fatalf("%s, page %d: got %d of %d, want %d of %d", path, page, len(got.Items), got.Total, count, len(want))
+		}
+		for _, score := range got.Items {
+			actual = append(actual, score.ID)
+		}
+		if len(actual) == len(want) {
+			break
+		}
+	}
+	if !strings.Contains(path, "&sort=selection") {
+		slices.Sort(actual)
+		slices.Sort(want)
+	}
+	if !slices.Equal(actual, want) {
+		t.Errorf("%s: got IDs %v, want %v", path, actual, want)
+	}
+}
 
 // Use the editions seeded by the real CLI. A free-text query still returns one
 // row per work, unless the caller explicitly selects individual editions.
 func TestCatalogSearch(t *testing.T) {
 	guest := browser(t)
-	id := func(n int) string { return fmt.Sprintf("10000000-0000-4000-8000-%012d", n) }
+	id := demoID
 	notebook := []int{23, 32, 37, 50, 58, 63, 72, 106, 107, 123, 124, 126}
+	classics := media.Classics()
+	exercises := classicalNumbers(classics, "Карл Черни", "соч. 821")
+	handel := classicalNumbers(classics, "Георг Фридрих Гендель", "")
+	sample := handelSample()
 	for _, tc := range []struct {
 		query, filters string
 		want           []int
@@ -47,7 +84,7 @@ func TestCatalogSearch(t *testing.T) {
 		{"Moonlight Sonata", "", nil},
 		{"Лунная соната", "", nil},
 		{"Beethoven Лунный", "", nil},
-		{"Joplin", "", []int{22, 54, 88, 116, 117, 118, 119, 120}},
+		{"Joplin", "", classicalNumbers(classics, "Скотт Джоплин", "")},
 		{"Scott Hayden", "", []int{117}},
 		{"Джоплин Sunflower", "", []int{117}},
 		{"Ананасовый регтайм", "", []int{120}},
@@ -58,7 +95,7 @@ func TestCatalogSearch(t *testing.T) {
 		{"Maple Leaf", "", []int{54}},
 		{"Утешение", "", []int{88, 92}},
 		{"Утешение Joplin", "", []int{88}},
-		{"Bach", "", []int{21, 56, 68, 74, 86, 91, 96}},
+		{"Bach", "", classicalNumbers(classics, "Иоганн Себастьян Бах", "")},
 		{"ХТК 1", "", []int{21, 56, 68, 74, 86, 91, 96}},
 		{"WTC II", "", nil},
 		{"Григ сюита 1", "", []int{18, 49}},
@@ -97,17 +134,24 @@ func TestCatalogSearch(t *testing.T) {
 		{"Анна Магдалена Бах", "", notebook},
 		{"Анна Магдалена", "&composer=bach", nil},
 		{"Notebook for Anna Magdalena Bach", "&composer=petzold", []int{106, 107}},
-		{"Anonymous", "", []int{23, 32, 37, 50, 58, 63, 72, 123, 124, 126}},
-		{"Handel Menuet I", "", []int{53}},
-		{"Händel Menuet II Trio", "", []int{125}},
-		{"Handel Minuet in D major", "", []int{77, 125}},
-		{"Гендель Менуэт №2", "", []int{125}},
-		{"Гендель Менуэт ре мажор", "&level=1", []int{77}},
-		{"Гендель Менуэт ре мажор", "&level=2", []int{125}},
-		{"Гендель Менуэт ре мажор", "&arranged=true", nil},
+		{"Anonymous", "", classicalNumbers(classics, "Неизвестный автор", "")},
+		{"Handel", "", handel},
+		{"Händel", "", handel},
+		{"Гендель", "", handel},
+		{"Handel Menuet I", sample, []int{53}},
+		{"Händel Menuet II Trio", sample, []int{125}},
+		{"Handel Minuet in D major", sample, []int{77, 125}},
+		{"Гендель Менуэт №2", sample, []int{125}},
+		{"Гендель Менуэт ре мажор", sample + "&level=1", []int{77}},
+		{"Гендель Менуэт ре мажор", sample + "&level=2", []int{125}},
+		{"Гендель Менуэт ре мажор", sample + "&arranged=true", nil},
 		{"Czerny op821 no1", "", []int{127}},
-		{"Черни 8 тактов", "", []int{127}},
-		{"Черни соч. 821 № 2", "", nil},
+		{"Черни 8 тактов", "", exercises},
+		{"Czerny Op. 821", "&complete=true&maxPrice=0&maxPages=1", exercises},
+		{"Черни соч. 821 № 2", "", []int{131}},
+		{"Czerny Op821No12", "", []int{141}},
+		{"Восьмитактовое упражнение № 19", "&composer=czerny", []int{148}},
+		{"Черни соч. 821 № 161", "", nil},
 		{"Черни соч. 840 № 1", "", []int{40}},
 		{"черные Шопен", "", []int{65}},
 		{"Chopin op10 №12", "", []int{33}},
@@ -167,21 +211,7 @@ func TestCatalogSearch(t *testing.T) {
 	} {
 		t.Run(tc.query+tc.filters, func(t *testing.T) {
 			path := "/api/scores?q=" + url.QueryEscape(tc.query) + tc.filters
-			got := request[catalog](t, guest, path, nil)
-			var actual, want []string
-			for _, score := range got.Items {
-				actual = append(actual, score.ID)
-			}
-			for _, n := range tc.want {
-				want = append(want, id(n))
-			}
-			if !strings.Contains(tc.filters, "&sort=selection") {
-				slices.Sort(actual)
-				slices.Sort(want)
-			}
-			if got.Total != len(want) || !slices.Equal(actual, want) {
-				t.Errorf("got total %d and IDs %v, want %v", got.Total, actual, want)
-			}
+			checkCatalogIDs(t, guest, path, tc.want)
 		})
 	}
 }

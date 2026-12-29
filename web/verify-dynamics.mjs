@@ -6,14 +6,19 @@ import { join } from 'node:path'
 import { layers, recording, samplePath } from './src/player/keys.ts'
 import { parseTrack } from './src/player/track.ts'
 import { demoLibrary } from './verify-search.mjs'
+import catalog from '../internal/media/classical/catalog.json' with { type: 'json' }
+import studies from './src/czerny.json' with { type: 'json' }
 
 const baseURL = process.env.PIANO_TEST_URL ?? 'http://127.0.0.1:8080'
 const before = process.env.PIANO_BEFORE_DIR
-// Independent edition numbers for the 60 formerly constant performances.
+// The comparison snapshot predates the new exercises. Continue auditing all
+// published recordings even when that snapshot has no corresponding file.
+const lastInSnapshot = 127
+// Independent edition numbers for the formerly constant performances.
 const voiced = new Set([
   13, 14, 15, 20, 21, 22, 23, 24, 25, 29, 31, 32, 36, 37, 38, 39, 41, 42, 44, 46, 48, 50, 51, 54, 56, 57, 58,
   59, 60, 62, 63, 64, 65, 68, 70, 72, 73, 74, 76, 77, 78, 81, 82, 84, 86, 87, 90, 91, 93, 94, 96, 109, 110,
-  111, 112, 113, 114, 116, 117, 118,
+  111, 112, 113, 114, 116, 117, 118, 134, 136, 138, 140, 141, 143, 145, 146,
 ])
 
 // Use the player's selection at a fixed key to count layers independently
@@ -24,8 +29,11 @@ const layerCounts = new Map(layers.map((n) => [n, 0]))
 const perEdition = []
 const velocities = []
 let attacks = 0
+let snapshotAttacks = 0
+let snapshotVoiced = 0
 let changed = 0
 let oldLoudest = 0
+let newLoudest = 0
 
 function compare(number, part, track) {
   const file = join(before, number + '-' + part + '.json')
@@ -36,7 +44,7 @@ function compare(number, part, track) {
     assert.equal(levels.size === 1, voiced.has(number), file)
     oldLoudest += old.notes.filter((note) => layer(note.velocity) === layers.at(-1)).length
   }
-  // Allow only noteOn velocity edits in the 60 target editions, preserving
+  // Allow only noteOn velocity edits in the target editions, preserving
   // the exact event order, time, keys, channels, releases and controller data.
   if (voiced.has(number)) {
     assert.equal(track.events.length, original.events.length, file)
@@ -58,17 +66,31 @@ async function load({ id, number }, part) {
   const track = await response.json()
   const { notes } = parseTrack(track)
   assert.equal(notes.length, track.events.filter((e) => e.type === 'noteOn').length, response.url)
-  if (before) compare(number, part, track)
+  if (before && number <= lastInSnapshot) compare(number, part, track)
   return { ...track, notes }
 }
 
 const { editions } = await demoLibrary()
 const classics = editions.filter((e) => e.price === 0 && !e.base)
-assert.equal(classics.length, 110)
+assert.equal(classics.length, catalog.length)
 for (const edition of classics) {
   const { number } = edition
   const [full, preview] = await Promise.all([load(edition, 'full'), load(edition, 'preview')])
   assert.equal(full.durationMs, edition.durationMs, 'Duration of ' + number)
+  const study = studies.find((s) => s.number === number)
+  if (study) {
+    assert.equal(full.durationMs, study.durationMs, 'Practice duration of ' + number)
+    for (const { start, end, bars } of study.steps) {
+      const label = number + ' bars ' + bars
+      const passage = full.notes.filter((n) => n.start >= start && n.start < end)
+      assert.equal(passage[0]?.start, start, label)
+      assert.ok(
+        full.notes.some((n) => n.start === end),
+        label,
+      )
+      assert.deepEqual(new Set(passage.map((n) => n.channel)), new Set([0, 1]), label)
+    }
+  }
   assert.equal(preview.durationMs, Math.min(30000, Math.floor(full.durationMs / 4)), 'Preview of ' + number)
   const prefix = full.events.filter((e) => e.atMs < preview.durationMs)
   assert.deepEqual(preview.events.slice(0, prefix.length), prefix, 'Preview prefix of ' + number)
@@ -81,10 +103,15 @@ for (const edition of classics) {
   const unique = new Set(levels)
   assert.ok(unique.size > 1, 'Constant velocity in ' + number)
   attacks += levels.length
+  if (number <= lastInSnapshot) {
+    snapshotAttacks += levels.length
+    if (voiced.has(number)) snapshotVoiced += levels.length
+  }
   for (const v of levels) {
     const n = layer(v)
     assert.ok(layerCounts.has(n), 'Unknown Salamander layer in ' + number)
     layerCounts.set(n, layerCounts.get(n) + 1)
+    if (number <= lastInSnapshot && n === layers.at(-1)) newLoudest++
   }
   if (!voiced.has(number)) continue
   const count = new Set(levels.map(layer)).size
@@ -96,9 +123,9 @@ for (const edition of classics) {
   perEdition.push(count)
   velocities.push(...levels)
 }
-assert.equal(perEdition.length, 60)
-assert.equal(velocities.length, 75962)
-assert.equal(attacks, 120183)
+assert.equal(perEdition.length, voiced.size)
+assert.equal(snapshotVoiced, 75962)
+assert.equal(snapshotAttacks, 120183)
 velocities.sort((a, b) => a - b)
 const percentile = (p) => velocities[Math.floor((velocities.length - 1) * p)]
 console.log('Проверено полных записей и превью ' + classics.length + ', нажатий ' + attacks)
@@ -107,8 +134,9 @@ console.log('Обновлено изданий ' + perEdition.length + ', наж
 console.log('Слоёв на издание от ' + Math.min(...perEdition) + ' до ' + Math.max(...perEdition))
 console.log('Сила нажатия в обновлённых изданиях, P10 / P50 / P90', [0.1, 0.5, 0.9].map(percentile))
 if (before) {
+  const unchanged = classics.filter((s) => s.number <= lastInSnapshot && !voiced.has(s.number))
   console.log(
-    'Изменена только сила ' + changed + ' нажатий. Без изменений ' + (classics.length - perEdition.length),
+    'В исходном наборе изменена только сила ' + changed + ' нажатий. Без изменений ' + unchanged.length,
   )
-  console.log('Самый громкий слой до и после', oldLoudest, layerCounts.get(layers.at(-1)))
+  console.log('Самый громкий слой исходного набора до и после', oldLoudest, newLoudest)
 }

@@ -37,6 +37,9 @@ var voicingProfiles = map[int]voicing{
 	// Marches, Thunder and Lightning, Wedding Day and Joplin's rags.
 	1806: march, 1614: march, 610: march, 781: march,
 	263: ragtime, 23: ragtime, 335: ragtime, 465: ragtime, 275: ragtime,
+	// Черни, соч. 821 № 2 … Черни, соч. 821 № 19
+	2066: lyrical, 2068: lyrical, 2072: lyrical, 2076: allegro, 2077: allegro, 2079: allegro,
+	2082: allegro, 2083: allegro,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

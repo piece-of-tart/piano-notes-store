@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { demoId } from './collections'
+import { cycles } from './cycles'
+import czerny from './czerny.json'
+import { supportsHands, validSegment } from './player/practice'
 import { ScoreGuide } from './ScoreGuide'
 
 const scores = new URL('../../internal/media/scores/', import.meta.url)
@@ -12,7 +15,9 @@ const guidedClassics = (
     number: number
     title: string
   }[]
-).filter((s) => [16, 19, 34, 106, 107, 108, 123, 124, 125, 126, 127].includes(s.number))
+).filter((s) =>
+  [16, 19, 34, 106, 107, 108, 123, 124, 125, 126, 127, ...czerny.map((e) => e.number)].includes(s.number),
+)
 const adaptations: { number: number; title: string }[] = JSON.parse(
   readFileSync(new URL('catalog.json', versions), 'utf8'),
 )
@@ -22,7 +27,7 @@ it('matches the opening time signature and tempo of every bundled demo MIDI', ()
   expect(catalog).toHaveLength(12)
   const tips = new Set<string>()
   expect(adaptations).toHaveLength(8)
-  expect(guidedClassics).toHaveLength(11)
+  expect(guidedClassics).toHaveLength(11 + czerny.length)
   const editions = [
     ...catalog.map(({ title }, i) => ({ number: i + 1, title, dir: scores })),
     ...adaptations.map((s) => ({ ...s, dir: versions })),
@@ -44,6 +49,23 @@ it('matches the opening time signature and tempo of every bundled demo MIDI', ()
     tips.add(tip)
   }
   expect(tips.size).toBe(editions.length)
+})
+
+it('provides two distinct practice loops and separate hands for each new exercise in Op. 821', () => {
+  const cycle = cycles.find((c) => c.key === 'czerny-821')!
+  expect(cycle.editions).toEqual([127, ...czerny.map((e) => e.number)])
+  const tips = new Set<string>()
+  for (const study of czerny) {
+    expect(supportsHands(demoId(study.number))).toBe(true)
+    expect(study.steps).toHaveLength(2)
+    expect(study.steps[0].start).toBe(0)
+    expect(study.steps[0].end).toBeLessThan(study.steps[1].start)
+    for (const step of study.steps) {
+      expect(validSegment(step, study.durationMs)).toBe(true)
+      tips.add(step.tip)
+    }
+  }
+  expect(tips.size).toBe(2 * czerny.length)
 })
 
 it('does not attach demo guidance to another edition with the same title', () => {

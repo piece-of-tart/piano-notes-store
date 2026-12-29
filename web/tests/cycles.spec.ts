@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { demoId } from '../src/collections'
+import { cycles } from '../src/cycles'
 
 test('BWV 849 · прелюдия всегда звучит первой, поиск можно уточнить до фуги', async ({ page }) => {
   const query = page.getByRole('searchbox')
@@ -34,7 +35,7 @@ test('Сборники · очередь охватывает все 18 этюд
   const links = section.getByRole('link')
   await expect(links).toHaveCount(4)
   await section.getByRole('button', { name: /Все сборники/ }).click()
-  await expect(links).toHaveCount(16)
+  await expect(links).toHaveCount(cycles.length)
   await section.getByRole('link', { name: /Лёгкие этюды/ }).click()
   await expect(page).toHaveURL(/collection=burgmuller-etudes/)
   const results = page.getByRole('article')
@@ -47,6 +48,38 @@ test('Сборники · очередь охватывает все 18 этюд
   await expect(queue).toHaveCount(18)
   await expect(queue.nth(1)).toContainText('Арабеска')
   await expect(queue.last()).toContainText('Беспокойство')
+})
+
+test('Черни · 19 бесплатных упражнений соч. 821 по порядку в каталоге и очереди', async ({ page }) => {
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('link', { name: /Восьмитактовые упражнения/ }).click()
+  await expect(page).toHaveURL('/?collection=czerny-821')
+  const cards = page.getByRole('article')
+  const titles = Array.from({ length: 19 }, (_, i) => 'Восьмитактовое упражнение № ' + (i + 1) + ', соч. 821')
+  await expect(cards.locator('h3')).toHaveText(titles)
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(titles.length)
+  await expect(cards.getByText('1 стр.', { exact: true })).toHaveCount(titles.length)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog').getByRole('listitem')
+  await expect(queue).toHaveCount(titles.length)
+  await expect(queue).toContainText(titles)
+})
+
+test('Черни · повторы и партии рук в упражнении № 14 с размером 3/8', async ({ page }) => {
+  await page.goto('/?score=' + demoId(143))
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Источник нот · Mutopia № 2079')).toBeVisible()
+  await expect(dialog.getByText('3/8', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: /Включить повтор — такты 9–12/ }).click()
+  const position = dialog.getByLabel('Позиция', { exact: true })
+  await expect(position).toHaveAttribute('min', '6545')
+  await expect(position).toHaveAttribute('max', '9818')
+  const hand = dialog.getByRole('group', { name: 'Какую партию слушать' })
+  const left = hand.getByRole('button', { name: 'Левая', exact: true })
+  await left.click()
+  await expect(left).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('Из нот · переход к сюите сохраняет точную аранжировку в истории', async ({ page }) => {
