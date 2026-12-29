@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { demoId } from '../collections'
+import { cycles } from '../cycles'
 import { scene, stories } from './articles'
 import { connectsStory, featured, headlines, journalTitle, previews, storiesForScore } from './previews'
 
@@ -46,6 +47,20 @@ describe('Из нот в журнал', () => {
         expect(storiesForScore(id, path).map((s) => s.slug)).not.toContain(story.slug)
       }
     }
+  })
+
+  it('открывает сборник из статьи и сохраняет порядок упражнений в «Детском альбоме»', () => {
+    for (const story of stories) {
+      if (!story.collection) continue
+      const cycle = cycles.find((c) => c.key === story.collection?.key)
+      expect(cycle, story.slug).toBeDefined()
+      expect(story.collection.label.trim()).not.toBe('')
+    }
+    const album = stories.find((story) => story.slug === 'childrens-album')!
+    expect(album.collection?.key).toBe('childrens-album')
+    expect(album.art).toBe(cycles.find((c) => c.key === album.collection?.key)?.cover)
+    expect(album.sections.filter((s) => s.listen).map((s) => s.edition)).toEqual(album.numbers)
+    expect(album.numbers).toEqual([14, 26, 38])
   })
 
   it('показывает практику перед подборками и не переносит материал на соседний уровень', () => {

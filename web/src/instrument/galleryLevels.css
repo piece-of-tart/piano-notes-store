@@ -1,0 +1,227 @@
+dialog.wide:has(.gallery-levels) {
+  width: min(630px, 94vw);
+  background: var(--paper);
+}
+.gallery-levels header {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding-right: 34px;
+  overflow-wrap: anywhere;
+}
+.gallery-levels header .art {
+  flex: 0 0 94px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+.gallery-levels p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.gallery-levels header h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  margin: 2px 0 0;
+  text-wrap: pretty;
+}
+.gallery-levels > [role='status'],
+.levels-retry {
+  margin-top: 20px;
+}
+.levels-retry button {
+  margin-top: 12px;
+}
+.levels-ongoing {
+  max-width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.levels-ongoing span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.levels-ongoing svg {
+  flex: none;
+}
+.levels-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.levels-intro h3 {
+  font: 600 19px/1.3 var(--serif);
+  letter-spacing: -0.02em;
+}
+.levels-intro button:has(.lucide-volume-x) {
+  background: white;
+  color: #96253e;
+}
+.levels-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.levels-list > section {
+  display: flex;
+  position: relative;
+  gap: 14px;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.levels-list > section[data-active='true'] {
+  background: #e9f2eb;
+  border-color: #a9c5b6;
+}
+.levels-list > section > i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+}
+.level-play {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  background: #e6efe8;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.levels-list [data-active='true'] .level-play,
+.levels-list .level-play:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.level-summary > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+.level-summary .level {
+  font-weight: 750;
+}
+.level-summary small {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.level-summary p {
+  font-size: 13px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.level-summary p:first-of-type {
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.level-summary .level-warning {
+  color: #8a491a;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.level-warning svg {
+  flex: none;
+}
+.level-open {
+  margin-left: auto;
+  display: grid;
+  justify-items: end;
+  font-size: 13px;
+  font-weight: 650;
+}
+.level-open span {
+  white-space: nowrap;
+}
+.level-open button {
+  min-height: 40px;
+  gap: 5px;
+  margin-bottom: -5px;
+  font-size: 15px;
+}
+.gallery-levels .level-hint {
+  font: 500 16px/1.4 var(--serif);
+  color: var(--hover);
+  margin-top: 15px;
+  text-wrap: pretty;
+}
+@media (max-width: 560px) {
+  dialog.wide:has(.gallery-levels) .dialogBody {
+    padding: 20px 14px;
+  }
+  .gallery-levels header {
+    gap: 10px;
+    padding-right: 40px;
+  }
+  .gallery-levels header .art {
+    flex-basis: 64px;
+  }
+  .gallery-levels header h2 {
+    font-size: 20px;
+  }
+  .gallery-levels p {
+    font-size: 13px;
+  }
+  .levels-intro {
+    margin-top: 13px;
+    padding-top: 6px;
+  }
+  .levels-list {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .levels-list > section {
+    gap: 8px;
+    padding: 10px;
+  }
+  .level-summary .level {
+    font-size: 14px;
+  }
+  .level-open,
+  .level-summary p,
+  .level-summary small {
+    font-size: 12px;
+  }
+  .level-open button {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .gallery-levels .level-hint {
+    font-size: 15px;
+  }
+}
+@media (max-width: 390px) {
+  .gallery-levels header .art {
+    display: none;
+  }
+  .levels-list > section {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 2px 10px;
+    padding: 10px 12px 6px;
+  }
+  .level-open {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .level-open button {
+    margin-bottom: 0;
+    min-height: 36px;
+  }
+}

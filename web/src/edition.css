@@ -10,7 +10,9 @@
 }
 .variants-badge {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
+  gap: 4px;
+  min-height: 32px;
   top: 14px;
   left: 14px;
   display: inline-flex;
@@ -22,10 +24,20 @@
   background: #fffaf0f0;
   padding: 5px 10px;
   border-radius: 20px;
-  pointer-events: none;
+  white-space: nowrap;
 }
 .rows .variants-badge {
-  display: none;
+  position: relative;
+  inset: auto;
+  background: #e4efe8;
+}
+.variants-badge:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cover .variants-badge:focus-visible {
+  outline: 2px solid white;
+  box-shadow: 0 0 0 5px var(--accent);
 }
 .genre-choice > span {
   overflow: hidden;
@@ -206,11 +218,12 @@
   .top nav svg {
     display: none;
   }
-  .variants-badge {
-    top: 9px;
-    left: 8px;
+  .cover .variants-badge {
+    top: 8px;
+    left: 7px;
     font-size: 11px;
-    padding: 5px 8px;
+    padding: 4px 7px;
+    gap: 2px;
   }
   .storefront-head {
     position: relative;

@@ -78,7 +78,7 @@
   height: auto;
   object-fit: cover;
 }
-/* The notebook occupies one 16:9 panel of the existing illustration sheet. */
+/* Each collection cover occupies one 16:9 panel of the illustration sheet. */
 .story-plate {
   container-type: size;
   position: relative;
@@ -227,6 +227,10 @@
 }
 .story-edition:hover {
   background: #d4e5db;
+}
+.story-references:has(> .play) {
+  flex-wrap: nowrap;
+  gap: 10px;
 }
 .story-references svg {
   flex: none;

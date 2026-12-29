@@ -42,6 +42,12 @@ import { ComposerHero, Composers, Credit, profileFor, useGalleryReturn } from '.
 import type { Profile } from './composers/profiles'
 import './duration.css'
 
+const GalleryLevels = lazy(() =>
+  import('./instrument/GalleryLevels').catch(() => ({
+    default: () => <p role="alert">Не удалось открыть сравнение. Обновите страницу для повтора.</p>,
+  })),
+)
+
 const MoodPicker = lazy(() =>
   import('./mood/MoodPicker').catch(() => ({
     default: () => (
@@ -131,6 +137,7 @@ function CardTime({ label, ms, compact }: { label: string; ms: number; compact?:
 }
 
 function Card({
+  compare,
   s,
   actions,
   grid,
@@ -140,9 +147,21 @@ function Card({
   s: Score
   actions: Actions
   grid: boolean
+  compare: (score: Score) => void
   go: (path: string) => void
   profile?: Profile
 }) {
+  const variants = s.state === 'published' && s.arrangements && s.arrangements.length > 1 && (
+    <button
+      type="button"
+      className="variants-badge"
+      aria-haspopup="dialog"
+      aria-label={'Сравнить уровни — ' + s.title}
+      onClick={() => compare(s)}
+    >
+      {s.arrangements.length} уровня <ChevronDown size={14} aria-hidden />
+    </button>
+  )
   const excerpt = s.excerpt
   const current = actions.p.current(s)
   const preview = !s.owned && <CardTime label="Превью" ms={s.previewMs} />
@@ -161,7 +180,7 @@ function Card({
         ) : (
           <Cover n={s.cover} />
         )}
-        {s.arrangements && <span className="variants-badge">{s.arrangements.length} уровня</span>}
+        {grid && variants}
         <Favorite s={s} actions={actions} />
         <PlayButton s={s} p={actions.p} />
         {grid && <span className="duration">{preview || recording}</span>}
@@ -178,6 +197,7 @@ function Card({
         </span>
         <div className="properties">
           <Difficulty level={s.level} />
+          {!grid && variants}
           <span className="pages">
             <FileMusic size={15} />
             {s.pages} стр.
@@ -308,6 +328,7 @@ export function Catalog({
   )
   const [length, setLength] = useState<LengthLimits>(() => (catalog ? readLength(initial) : {}))
   const [tonality, setTonality] = useState(() => (catalog ? readTonality(initial) : ''))
+  const [comparison, compare] = useState<{ score: Score; epoch: string }>()
   const [moodOpen, showMood] = useState(false)
   const [choosingKey, showKeys] = useState(false)
   const [lengthOpen, showLength] = useState(false)
@@ -544,6 +565,21 @@ export function Catalog({
   const Heading = catalog ? 'h2' : 'h1'
   return (
     <>
+      {comparison && comparison.epoch === epoch && !checking && (
+        <Modal title="Сравнить уровни" close={() => compare(undefined)} wide>
+          <Suspense fallback={<p role="status">Открываем версии…</p>}>
+            <GalleryLevels
+              key={comparison.score.id}
+              score={comparison.score}
+              p={actions.p}
+              open={(score) => {
+                compare(undefined)
+                actions.open(score)
+              }}
+            />
+          </Suspense>
+        </Modal>
+      )}
       {moodOpen && catalog && !checking && (
         <Modal title="По настроению" close={() => showMood(false)} wide>
           <Suspense fallback={<p role="status">Подбираем музыку…</p>}>
@@ -1005,7 +1041,18 @@ export function Catalog({
         ) : (
           <div className={grid ? 'grid' : 'grid rows'} aria-busy={loading}>
             {data.items.map((s) => (
-              <Card key={s.id} s={s} actions={actions} grid={grid} profile={profile} go={go} />
+              <Card
+                key={s.id}
+                s={s}
+                actions={actions}
+                grid={grid}
+                profile={profile}
+                go={go}
+                compare={(score) => {
+                  if (actions.p.clipRange) actions.p.stop()
+                  compare({ score, epoch })
+                }}
+              />
             ))}
           </div>
         )}
