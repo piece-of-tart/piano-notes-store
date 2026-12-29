@@ -2,6 +2,7 @@ import { Piano, type Instrument } from './piano'
 import { parseTrack, rests, type Track, type Note } from './track'
 import {
   duetCue,
+  handChannels,
   handForEdition,
   speeds,
   validSegment,
@@ -39,6 +40,8 @@ const initial: Playback = {
   handRest: false,
   error: '',
 }
+
+const fullEdition = (url = '') => /^\/api\/media\/([^/]+)\/full\.json$/.exec(url)?.[1] ?? ''
 
 async function load(url: string, signal: AbortSignal) {
   const response = await fetch(url, { signal, cache: 'no-store' })
@@ -130,7 +133,7 @@ export class Transport {
     const resume = !practice && !reset
     if (resume && this.state.status === 'playing') return
     if (practice && (!validSegment(practice, 900_000) || !speeds.includes(practice.speed))) return
-    const edition = /^\/api\/media\/([^/]+)\/full\.json$/.exec(url)?.[1] ?? ''
+    const edition = fullEdition(url)
     if (clip?.audition) {
       if (
         !/^\/api\/media\/[a-zA-Z0-9-]{1,128}\/(?:preview|full)\.json$/.test(url) ||
@@ -218,7 +221,8 @@ export class Transport {
         }
         if (this.state.duet) {
           const channels = new Set(this.section.map((n) => n.channel))
-          if (channels.size !== 2 || !channels.has(0) || !channels.has(1)) {
+          const { right, left } = handChannels(edition)
+          if (channels.size !== 2 || !channels.has(right) || !channels.has(left)) {
             this.fail('Для дуэта нужны обе партии. Откройте полную запись менуэта.', this.clearSection())
             return
           }
@@ -267,7 +271,8 @@ export class Transport {
     // still advances the clock, even across a completely silent loop pass.
     const notes = this.section ?? this.track.notes
     const hand = this.state.duet?.hand ?? this.state.hand
-    this.activeNotes = hand === 'both' ? notes : notes.filter((n) => n.channel === (hand === 'right' ? 0 : 1))
+    const channels = handChannels(fullEdition(this.url))
+    this.activeNotes = hand === 'both' ? notes : notes.filter((n) => n.channel === channels[hand])
     if (hand !== 'both') this.gaps = rests(this.activeNotes, this.track.durationMs, this.state.loop)
     this.request = new AbortController()
     this.startClock(position)

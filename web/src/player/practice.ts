@@ -15,8 +15,10 @@ export const speeds = [0.5, 0.75, 1, 1.25, 1.5]
 export const shortest = 1000
 export const practiceChanged = 'pianoforma:practice'
 
-// Only these editions have been checked for the right=0, left=1 convention.
-const verified = new Set(
+// Map each reviewed edition to its upper and lower voice. MIDI channel 1
+// is the left hand in most exports but the right hand in the inventions.
+const standardChannels = { right: 0, left: 1 }
+const verified = new Map(
   [
     16,
     19,
@@ -41,9 +43,13 @@ const verified = new Set(
     130,
     ...czerny.map((s) => s.number),
     ...Array.from({ length: 14 }, (_, i) => 149 + i), // Aylesford, up/down staves
-  ].map(demoId),
+  ].map((n) => [demoId(n), standardChannels]),
 )
+for (const n of [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173]) {
+  verified.set(demoId(n), { right: 1, left: 2 })
+}
 export const supportsHands = (edition: string) => verified.has(edition)
+export const handChannels = (edition: string) => verified.get(edition) ?? standardChannels
 
 // Four bars of 3/4 at a fixed MIDI tempo. Compute each boundary from
 // the start of the recording, rounding only once (as in parseMIDI).

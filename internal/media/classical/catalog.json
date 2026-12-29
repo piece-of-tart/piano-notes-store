@@ -1134,5 +1134,93 @@
     "level": 2,
     "mutopia": 168,
     "source": "Edition Schott 1930"
+  },
+  {
+    "number": 163,
+    "title": "Инвенция № 2 до минор, BWV 773",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 58,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 164,
+    "title": "Инвенция № 3 ре мажор, BWV 774",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 70,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 165,
+    "title": "Инвенция № 4 ре минор, BWV 775",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 67,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 166,
+    "title": "Инвенция № 5 ми-бемоль мажор, BWV 776",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 55,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 167,
+    "title": "Инвенция № 7 ми минор, BWV 778",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 73,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 168,
+    "title": "Инвенция № 8 фа мажор, BWV 779",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 61,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 169,
+    "title": "Инвенция № 10 соль мажор, BWV 781",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 62,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 170,
+    "title": "Инвенция № 11 соль минор, BWV 782",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 71,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 171,
+    "title": "Инвенция № 13 ля минор, BWV 784",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 59,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 172,
+    "title": "Инвенция № 14 си-бемоль мажор, BWV 785",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 72,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 173,
+    "title": "Инвенция № 15 си минор, BWV 786",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 68,
+    "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
   }
 ]

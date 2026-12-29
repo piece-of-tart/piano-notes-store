@@ -86,6 +86,7 @@ describe('Страницы авторов', () => {
     const credits: Record<string, string[]> = {
       wtc: ['bach'],
       'bwv-849': ['bach'],
+      'bach-inventions': ['bach'],
       'peer-gynt': ['grieg'],
       'childrens-album': ['tchaikovsky'],
       'first-minuets': ['mozart', 'petzold'],

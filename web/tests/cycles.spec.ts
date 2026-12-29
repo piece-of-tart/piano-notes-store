@@ -52,6 +52,28 @@ test('Сборники · очередь охватывает все 18 этюд
   await expect(queue.last()).toContainText('Беспокойство')
 })
 
+test('Бах · 11 инвенций, в начале второй инвенции звучит только правая рука', async ({ page }) => {
+  await instrument(page)
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('link', { name: /Двухголосные инвенции/ }).click()
+  await expect(page).toHaveURL('/?collection=bach-inventions')
+  const cards = page.getByRole('article')
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(11)
+  await expect(cards.last()).toContainText('Инвенция № 15 си минор')
+  await cards
+    .first()
+    .getByRole('button', { name: /^Инвенция № 2 до минор/ })
+    .click()
+  const dialog = page.getByRole('dialog')
+  const hands = dialog.getByRole('group', { name: 'Какую партию слушать' })
+  await hands.getByRole('button', { name: 'Левая' }).click()
+  await dialog.getByRole('button', { name: /Слушать/ }).click()
+  await expect(dialog.getByText('Пауза левой руки')).toBeVisible()
+  await hands.getByRole('button', { name: 'Правая' }).click()
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
+})
+
 test('Гендель · Эйлсфордские пьесы по порядку и раздельное прослушивание партий', async ({ page }) => {
   await instrument(page)
   await page.goto('/?maxPrice=0')
@@ -137,6 +159,7 @@ test('Танцы · из бесплатной классики к тетради
   if (isMobile) await page.setViewportSize({ width: 320, height: 780 })
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   const program = shelf.getByRole('link', { name: /Шесть менуэтов и мюзет/ })
   await expect(program).toContainText('7 пьес')
   await program.press('Enter')

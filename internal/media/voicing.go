@@ -44,11 +44,18 @@ var voicingProfiles = map[int]voicing{
 	149: march, 150: dance, 152: allegro, 153: counterpoint, 155: allegro, 156: counterpoint,
 	160: allegro, 162: lyrical, 163: dance, 164: lyrical, 165: lyrical, 166: dance,
 	167: dance, 168: dance,
+	// Бах, инвенция № 2 … Бах, инвенция № 15
+	58: counterpoint, 70: counterpoint, 67: counterpoint, 55: counterpoint, 73: counterpoint, 61: counterpoint,
+	62: counterpoint, 71: counterpoint, 59: counterpoint, 72: counterpoint, 68: counterpoint,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.
 // These replace the profile centre and ending, retaining the local phrasing.
 var voicingCurves = map[int][]dynamic{
+	// Bach, Invention 15. Ease back for the entries on the second page
+	// (bar 14), then bring both voices forward into the final cadence.
+	68: {{0, 68}, {6857, 73}, {13714, 66}, {22857, 77}, {29714, 61},
+		{36571, 72}, {43429, 78}, {50286, 57}},
 	// Für Elise. Let the repeated bass build into the last return.
 	931: {{0, 55}, {5400, 66}, {10000, 54}, {16500, 70}, {24800, 53},
 		{31500, 68}, {41100, 75}, {49700, 56}, {55000, 65}, {60000, 54},

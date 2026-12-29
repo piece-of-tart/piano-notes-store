@@ -40,6 +40,15 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     editions: [26, 38, 14],
   },
   {
+    key: 'bach-inventions',
+    cover: 7,
+    title: 'Двухголосные инвенции',
+    caption: 'И. С. Бах · 11 из 15 инвенций',
+    description:
+      'В Инвенции № 2 тему начинает правая рука. Послушайте, как её подхватывает левая. В плеере можно включить каждый голос отдельно.',
+    editions: [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173],
+  },
+  {
     key: 'first-minuets',
     cover: 4,
     title: 'Первые менуэты',
