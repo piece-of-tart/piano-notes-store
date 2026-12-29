@@ -72,6 +72,26 @@ func TestCatalogArrangements(t *testing.T) {
 	check("q=study", 1, "medium")
 	check("ids=medium,main,easy&sort=selection", 3, "medium,main,easy")
 	check("ids=medium,main,easy&sort=selection&level=2", 1, "medium")
+
+	// A later arrangement and an unrelated piece share a release time.
+	// The undated edition must come last both within its family and by ID list.
+	if _, err := f.db.ExecContext(t.Context(), `
+		UPDATE scores SET published_at=CASE id
+			WHEN 'easy' THEN NULL
+			WHEN 'main' THEN TIMESTAMPTZ '2026-01-01 10:00+00'
+			ELSE TIMESTAMPTZ '2026-01-02 10:00+00' END`); err != nil {
+		t.Fatal(err)
+	}
+	check("sort=new", 2, "medium,other")
+	check("sort=new&limit=1&page=2", 2, "other")
+	check("sort=new&maxPrice=100", 2, "other,easy")
+	check("sort=new&ids=easy,main,other,medium", 4, "medium,other,main,easy")
+	check("sort=popular&arranged=true", 1, "main")
+	if _, err := f.db.ExecContext(t.Context(), `UPDATE scores SET published_at='2026-01-02 10:00+00' WHERE id='main'`); err != nil {
+		t.Fatal(err)
+	}
+	check("sort=new", 2, "main,other")
+
 	detail := func(id string) []contracts.Arrangement {
 		return decode[contracts.Score](t, f.request(t, "GET", "scores/"+id, "", nil, 200)).Arrangements
 	}
@@ -82,6 +102,7 @@ func TestCatalogArrangements(t *testing.T) {
 	f.request(t, "POST", "scores/main/unlist", `{"reason":"Переработка"}`, moderator, 200)
 	f.request(t, "GET", "scores/main", "", nil, 404)
 	check("sort=asc", 2, "easy,other")
+	check("sort=new", 2, "medium,other")
 	check("ids=main", 0, "")
 	if got := detail("medium"); !reflect.DeepEqual(got, versions[:2]) {
 		t.Fatalf("removed original still visible: %+v", got)
