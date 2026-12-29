@@ -244,6 +244,28 @@ test('Патетическая соната · из второй части от
   await expect(queue.getByRole('listitem').locator('b')).toHaveText(movements)
 })
 
+test('Моцарт · из Adagio к полной сонате KV 457 в порядке трёх частей', async ({ page }) => {
+  await page.goto('/?score=' + demoId(71))
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: /Соната до минор, KV 457/ })
+    .click()
+  await expect(page).toHaveURL('/?collection=mozart-kv457')
+  const titles = [
+    'Соната до минор, KV 457. I. Molto allegro',
+    'Соната до минор, KV 457. II. Adagio',
+    'Соната до минор, KV 457. III. Allegro assai',
+  ]
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText(titles)
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(3)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await expect(page.getByRole('region', { name: 'MIDI-плеер' })).toContainText(titles[0])
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
+})
+
 test('Регтаймы · из учебной версии доступны оригиналы в хронологическом порядке', async ({ page }) => {
   await page.goto('/?score=' + demoId(104))
   await page

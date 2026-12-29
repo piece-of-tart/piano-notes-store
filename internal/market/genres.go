@@ -213,4 +213,14 @@ var demoGenres = map[int]string{
 	176: "prelude study bright classical",             // Бах, BWV 928
 	177: "calm lyrical classical",                     // Бах, BWV 512
 	178: "prelude calm lyrical classical",             // Бах, BWV 691
+	179: "sonata bright energetic classical",          // Соната соль мажор, Hob. XVI:27. I. Allegro con brio
+	180: "sonata bright energetic classical",          // Соната соль мажор, Hob. XVI:27. III. Presto
+	181: "sonata bright lyrical classical",            // Соната ми-бемоль мажор, Hob. XVI:28. I. Allegro moderato
+	182: "sonata bright energetic classical",          // Соната ми-бемоль мажор, Hob. XVI:28. III. Presto
+	183: "sonata bright energetic classical",          // Сонатина, соч. 20 № 1. I. Allegro
+	184: "sonata bright energetic classical",          // Сонатина, соч. 20 № 1. III. Rondo. Allegro
+	185: "sonata dramatic energetic classical",        // Соната до минор, KV 457. I. Molto allegro
+	186: "sonata dramatic energetic classical",        // Соната до минор, KV 457. III. Allegro assai
+	187: "sonata bright energetic classical",          // Соната № 25. I. Presto alla tedesca
+	188: "sonata bright energetic classical",          // Соната № 25. III. Vivace
 }

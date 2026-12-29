@@ -133,6 +133,10 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   ],
   'anna-magdalena': [anonymous, 74, 77, 1013, 1014, 1016, 1612, 1613, 79, 1614, 1615],
   'bach-notebooks': ['Иоганн Себастьян Бах', 66, 69, 63, 1010, 1616],
+  'haydn-sonatas': ['Йозеф Гайдн', 185, 186, 187, 210, 211, 212],
+  'kuhlau-op-20': ['Фридрих Кулау', 232, 233, 234],
+  'mozart-kv457': ['Вольфганг Амадей Моцарт', 356, 357, 358],
+  'beethoven-op-79': [beethoven, 955, 956, 957],
 }
 
 it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {

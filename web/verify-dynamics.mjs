@@ -20,7 +20,7 @@ const voiced = new Set([
   59, 60, 62, 63, 64, 65, 68, 70, 72, 73, 74, 76, 77, 78, 81, 82, 84, 86, 87, 90, 91, 93, 94, 96, 109, 110,
   111, 112, 113, 114, 116, 117, 118, 134, 136, 138, 140, 141, 143, 145, 146, 149, 150, 151, 152, 153, 154,
   155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175,
-  176, 177, 178,
+  176, 177, 178, 179, 180, 181, 182, 187, 188,
 ])
 
 // Use the player's selection at a fixed key to count layers independently
@@ -79,6 +79,14 @@ for (const edition of classics) {
   const { number } = edition
   const [full, preview] = await Promise.all([load(edition, 'full'), load(edition, 'preview')])
   assert.equal(full.durationMs, edition.durationMs, 'Duration of ' + number)
+  if (number === 154) {
+    const unison = full.notes.filter((n) => n.start === 5769 && n.key === 57)
+    assert.deepEqual(
+      unison.map((n) => n.channel),
+      [0],
+      'Handel Prelude, bar 3',
+    )
+  }
   const study = studies.find((s) => s.number === number)
   if (study) {
     assert.equal(full.durationMs, study.durationMs, 'Practice duration of ' + number)

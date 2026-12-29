@@ -5,7 +5,7 @@ import { demoId } from './collections'
 import cues from './lessonCues.json'
 import classics from '../../internal/media/classical/catalog.json'
 import miniatures from './miniatures.json'
-import czerny from './czerny.json' with { type: 'json' }
+import { czerny } from './player/practice'
 import preludes from './prelude.json'
 import schumann from './schumann.json'
 import themes from './instrument/themeCues.json'

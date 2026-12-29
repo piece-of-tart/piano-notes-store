@@ -49,6 +49,8 @@ var voicingProfiles = map[int]voicing{
 	62: counterpoint, 71: counterpoint, 59: counterpoint, 72: counterpoint, 68: counterpoint,
 	// Бах, BWV 994 … Бах, BWV 691
 	66: dance, 69: counterpoint, 63: counterpoint, 1010: lyrical, 1616: counterpoint,
+	// Соната соль мажор, Hob. XVI:27. I. Allegro con brio … Соната № 25. III. Vivace
+	185: allegro, 187: allegro, 210: dance, 212: allegro, 955: allegro, 957: allegro,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

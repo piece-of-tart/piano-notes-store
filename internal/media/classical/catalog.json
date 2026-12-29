@@ -1262,5 +1262,85 @@
     "level": 2,
     "mutopia": 1616,
     "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894"
+  },
+  {
+    "number": 179,
+    "title": "Соната соль мажор, Hob. XVI:27. I. Allegro con brio",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 185,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 180,
+    "title": "Соната соль мажор, Hob. XVI:27. III. Presto",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 187,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 181,
+    "title": "Соната ми-бемоль мажор, Hob. XVI:28. I. Allegro moderato",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 210,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 182,
+    "title": "Соната ми-бемоль мажор, Hob. XVI:28. III. Presto",
+    "composer": "Йозеф Гайдн",
+    "level": 2,
+    "mutopia": 212,
+    "source": "C. F. Peters, 1880s"
+  },
+  {
+    "number": 183,
+    "title": "Сонатина, соч. 20 № 1. I. Allegro",
+    "composer": "Фридрих Кулау",
+    "level": 2,
+    "mutopia": 232,
+    "source": "B. Schott's Söhnen, 19th Century"
+  },
+  {
+    "number": 184,
+    "title": "Сонатина, соч. 20 № 1. III. Rondo. Allegro",
+    "composer": "Фридрих Кулау",
+    "level": 2,
+    "mutopia": 234,
+    "source": "B. Schott's Söhnen, 19th Century"
+  },
+  {
+    "number": 185,
+    "title": "Соната до минор, KV 457. I. Molto allegro",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 356,
+    "source": "Schirmer, 1918, and Breitkopf & Härtel, 1878"
+  },
+  {
+    "number": 186,
+    "title": "Соната до минор, KV 457. III. Allegro assai",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 358,
+    "source": "Schirmer, 1918, and Breitkopf & Härtel, 1878"
+  },
+  {
+    "number": 187,
+    "title": "Соната № 25. I. Presto alla tedesca",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 955,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 188,
+    "title": "Соната № 25. III. Vivace",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 957,
+    "source": "Breitkopf & Härtel (1862-1865)"
   }
 ]

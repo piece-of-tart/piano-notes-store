@@ -1,8 +1,8 @@
 # Бесплатная классика
 
-В каталоге 158 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
+В каталоге 168 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
 
-Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 98 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
+Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 104 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
 
 ## Как проверить издание
 
@@ -37,6 +37,10 @@
 | 163–173 | Бах, двухголосные инвенции № [2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=58), 3–5, 7, [8](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61), 10, 11, 13–[15](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=68) | [Bach-Gesellschaft, Bd. 3](https://katalog.slub-dresden.de/id/0-1089569882), Breitkopf & Härtel, Leipzig, 1853 |
 | 174–176 | Тетрадь Вильгельма Фридемана Баха. [Applicatio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=66) и прелюдии [BWV 926](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=69) и [BWV 928](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=63) | Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890 |
 | 177, 178 | Тетрадь Анны Магдалены Бах. [Хорал BWV 512](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1010) и [хоральная прелюдия BWV 691](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1616) | Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894 |
+| 179–182 | Гайдн, первые части и финалы сонат [Hob. XVI:27](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=185) и [Hob. XVI:28](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=210) | C. F. Peters, 1880-е |
+| 183, 184 | Кулау, сонатина соч. 20 № 1. [Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=232) и [рондо](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=234) | B. Schott’s Söhnen, XIX век |
+| 185, 186 | Моцарт, соната до минор, KV 457. [Molto allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=356) и [Allegro assai](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=358) | Schirmer, 1918 и Breitkopf & Härtel, 1878 |
+| 187, 188 | Бетховен, соната № 25. [Presto alla tedesca](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=955) и [Vivace](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=957) | Breitkopf & Härtel, 1862–1865 |
 
 В PDF № 123, 124 и 126 напечатано имя И. С. Баха. В [указателе IMSLP](https://imslp.org/wiki/List_of_works_by_Johann_Sebastian_Bach) авторство Баха для всех трёх номеров указано как сомнительное. Витрина даёт пояснение при раскрытии источника и показывает «Неизвестный автор». Дата и издатель сверены по [описанию тома 43.2](https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29).
 
@@ -83,6 +87,16 @@
 | 173 | 1, 14 | № 15. Перед новой фразой на втором листе плеер смягчает звучание. |
 | 175 | 1, 40 | Прелюдия ре минор. Две страницы подряд. |
 | 176 | 1, 15 | Прелюдия фа мажор. Две страницы подряд. |
+| 179 | 1, 58, 113 | Гайдн, Hob. XVI:27, I. |
+| 180 | 1, 73, 144 | Гайдн, Hob. XVI:27, III. Переход на второй лист по затакту. |
+| 181 | 1, 43, 80, 123 | Гайдн, Hob. XVI:28, I. |
+| 182 | 1, 74, 162 | Гайдн, Hob. XVI:28, III. |
+| 183 | 1, 47 | Кулау, соч. 20 № 1, I. |
+| 184 | 1, 40, 81, 124 | Кулау, соч. 20 № 1, III. |
+| 185 | 1, 23, 50, 76, 98, 123, 153, 177 | Моцарт, KV 457, I. |
+| 186 | 1, 37, 78, 118, 163, 200, 244, 289 | Моцарт, KV 457, III. На листе 7 учтены две четвертные паузы. |
+| 187 | 1, 30, 62, 98, 127, 163, 194 | Бетховен, соч. 79, I. На листе 7 переход к форшлагу. |
+| 188 | 1, 24, 51, 82, 109 | Бетховен, соч. 79, III. |
 
 [Тест](../finale_test.go) сверяет контрольные суммы, события и привязку переходов к атакам. При смене источника нужно заново сопоставить страницы, повторы и партии.
 

@@ -6,7 +6,14 @@ import { Transport } from './transport'
 import { layers, recording, rootKey } from './keys'
 import { calibrate, SampleBank } from './bank'
 import { demoId } from '../collections'
-import { duetExample, practiceChanged, practiceKey, readPractice, writePractice } from './practice'
+import {
+  duetExample,
+  notesForHand,
+  practiceChanged,
+  practiceKey,
+  readPractice,
+  writePractice,
+} from './practice'
 
 const preview = JSON.parse(
   readFileSync(new URL('../../../tests/fixtures/preview.json', import.meta.url), 'utf8'),
@@ -123,11 +130,24 @@ it('selects a hand before playback and on pause, preserves the clock and resets 
   expect(player.snapshot().hand).toBe('both')
 })
 
+it('includes the printed unison in both solo voices of the Handel prelude', () => {
+  const shared = { key: 57, start: 5769, end: 5913, velocity: 62, channel: 0 }
+  const adjacent = { ...shared, key: 60 }
+  const bass = { ...shared, channel: 1, key: 45 }
+  const notes = [shared, adjacent, bass]
+  expect(notesForHand(demoId(154), notes, 'left')).toEqual([shared, bass])
+  expect(notesForHand(demoId(154), notes, 'right')).toEqual([shared, adjacent])
+  expect(notesForHand(demoId(154), notes, 'both')).toBe(notes)
+  expect(notesForHand(demoId(155), notes, 'left')).toEqual([bass])
+})
+
 it('filters each hand by edition, even when channel 1 changes from upper to lower voice', async () => {
   const played = () => clock.strike.mock.calls.map(([n]) => n.channel)
   for (const [number, right, left] of [
     [163, 1, 2],
     [149, 0, 1],
+    [187, 1, 2],
+    [183, 0, 1],
   ]) {
     const url = fullURL(number)
     const events = parts.events.map((e) => ({ ...e, channel: e.channel === 0 ? right : left }))
