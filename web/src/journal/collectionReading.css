@@ -1,0 +1,39 @@
+.collection-reading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin-bottom: 14px;
+  padding-block: 6px;
+  color: var(--accent);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.collection-reading span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.collection-reading small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.collection-reading strong {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #9bb2a2;
+}
+.collection-reading:hover strong,
+.collection-reading:focus-visible strong {
+  text-decoration-color: currentColor;
+}
