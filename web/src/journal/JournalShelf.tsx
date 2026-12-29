@@ -46,6 +46,12 @@ export function Print({ story: s }: { story: Story | Teaser }) {
   )
 }
 export function Kicker({ story: s }: { story: Story | Teaser }) {
+  if (s.slug === 'childrens-album')
+    return (
+      <span className="story-kicker">
+        <strong>{s.category}</strong> · Чайковский
+      </span>
+    )
   if (s.slug === 'door')
     return (
       <span className="story-kicker">
