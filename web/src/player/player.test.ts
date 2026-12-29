@@ -123,6 +123,25 @@ it('selects a hand before playback and on pause, preserves the clock and resets 
   expect(player.snapshot().hand).toBe('both')
 })
 
+it('filters each hand by edition, even when channel 1 changes from upper to lower voice', async () => {
+  const played = () => clock.strike.mock.calls.map(([n]) => n.channel)
+  for (const [number, right, left] of [
+    [163, 1, 2],
+    [149, 0, 1],
+  ]) {
+    const url = fullURL(number)
+    const events = parts.events.map((e) => ({ ...e, channel: e.channel === 0 ? right : left }))
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ ...parts, events }))
+    clock.strike.mockClear()
+    await player.play(url, { start: 0, end: 2000, speed: 1, hand: 'left' })
+    expect(played()).toEqual([left])
+    player.setHand(url, 'right')
+    expect(played()).toEqual([left, right])
+    player.setHand(url, 'both')
+    expect(played()).toEqual([left, right, right, left])
+  }
+})
+
 it('applies the latest hand during MIDI, sample and device loading without stale restarts', async () => {
   let release!: () => void
   const delayed = () =>

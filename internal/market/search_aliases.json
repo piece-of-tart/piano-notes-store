@@ -140,5 +140,16 @@
   "159": ["Georg Friedrich Händel", "George Frideric Handel", "Haendel", "Air", "Air with Variations in F major", "Aylesford Pieces", "Эйлсфордские пьесы", "Air mit Variationen"],
   "160": ["Georg Friedrich Händel", "George Frideric Handel", "Haendel", "Allemande", "Allemande in A minor", "Aylesford Pieces", "Эйлсфордские пьесы"],
   "161": ["Georg Friedrich Händel", "George Frideric Handel", "Haendel", "Passepied (et Menuet)", "Passepied in A major", "Aylesford Pieces", "Эйлсфордские пьесы", "Пасспье"],
-  "162": ["Georg Friedrich Händel", "George Frideric Handel", "Haendel", "Menuet (Trio)", "Minuet in A minor", "Aylesford Pieces", "Эйлсфордские пьесы", "Трио"]
+  "162": ["Georg Friedrich Händel", "George Frideric Handel", "Haendel", "Menuet (Trio)", "Minuet in A minor", "Aylesford Pieces", "Эйлсфордские пьесы", "Трио"],
+  "163": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 2", "Two-Part Invention No. 2", "Двухголосная инвенция № 2", "Двухголосные инвенции", "Inventions", "BWV 773"],
+  "164": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 3", "Two-Part Invention No. 3", "Двухголосная инвенция № 3", "Двухголосные инвенции", "Inventions", "BWV 774"],
+  "165": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 4", "Two-Part Invention No. 4", "Двухголосная инвенция № 4", "Двухголосные инвенции", "Inventions", "BWV 775"],
+  "166": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 5", "Two-Part Invention No. 5", "Двухголосная инвенция № 5", "Двухголосные инвенции", "Inventions", "BWV 776"],
+  "167": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 7", "Two-Part Invention No. 7", "Двухголосная инвенция № 7", "Двухголосные инвенции", "Inventions", "BWV 778"],
+  "168": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 8", "Two-Part Invention No. 8", "Двухголосная инвенция № 8", "Двухголосные инвенции", "Inventions", "BWV 779"],
+  "169": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 10", "Two-Part Invention No. 10", "Двухголосная инвенция № 10", "Двухголосные инвенции", "Inventions", "BWV 781"],
+  "170": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 11", "Two-Part Invention No. 11", "Двухголосная инвенция № 11", "Двухголосные инвенции", "Inventions", "BWV 782"],
+  "171": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 13", "Two-Part Invention No. 13", "Двухголосная инвенция № 13", "Двухголосные инвенции", "Inventions", "BWV 784"],
+  "172": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 14", "Two-Part Invention No. 14", "Двухголосная инвенция № 14", "Двухголосные инвенции", "Inventions", "BWV 785"],
+  "173": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 15", "Two-Part Invention No. 15", "Двухголосная инвенция № 15", "Двухголосные инвенции", "Inventions", "BWV 786"]
 }

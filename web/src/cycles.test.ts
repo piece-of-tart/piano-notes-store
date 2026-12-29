@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { cycles } from './cycles'
 import { demoId } from './collections'
-import { supportsHands } from './player/practice'
+import { handChannels, supportsHands } from './player/practice'
 
 type Edition = {
   number: number
@@ -27,6 +27,7 @@ const beethoven = 'Людвиг ван Бетховен'
 const sources: Record<string, [composer: string | string[], ...mutopia: number[]]> = {
   wtc: ['Иоганн Себастьян Бах', 550, 561, 562, 596, 1496, 538, 1791],
   'bwv-849': ['Иоганн Себастьян Бах', 562, 596],
+  'bach-inventions': ['Иоганн Себастьян Бах', 58, 70, 67, 55, 73, 61, 62, 71, 59, 72, 68],
   'peer-gynt': ['Эдвард Григ', 246, 1888],
   'childrens-album': ['Пётр Чайковский', 2032, 1806, 2080],
   'first-minuets': [['Вольфганг Амадей Моцарт', petzold, petzold], 1770, 75, 76],
@@ -154,6 +155,14 @@ it.each(cycles)('$key selects the published scores in musical order', (cycle) =>
   expect(scores.map((score) => score?.composer)).toEqual(
     Array.isArray(composer) ? composer : ordered.map(() => composer),
   )
+})
+
+it('uses upper voice 1 and lower voice 2 throughout the two-part inventions', () => {
+  const inventions = cycles.find((c) => c.key === 'bach-inventions')!
+  for (const id of inventions.editions.map(demoId)) {
+    expect(supportsHands(id)).toBe(true)
+    expect(handChannels(id)).toEqual({ right: 1, left: 2 })
+  }
 })
 
 it('offers separate hands for all three difficulty levels of the Aylesford pieces', () => {

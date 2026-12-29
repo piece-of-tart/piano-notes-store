@@ -197,4 +197,15 @@ var demoGenres = map[int]string{
 	160: "dance calm classical",                       // Гендель, Аллеманда ля минор
 	161: "dance bright classical",                     // Гендель, Паспье ля мажор
 	162: "dance lyrical classical",                    // Гендель, Менуэт ля минор (Трио)
+	163: "study lyrical classical",                    // Бах, инвенция № 2
+	164: "study bright classical",                     // Бах, инвенция № 3
+	165: "study dramatic classical",                   // Бах, инвенция № 4
+	166: "study energetic classical",                  // Бах, инвенция № 5
+	167: "study lyrical classical",                    // Бах, инвенция № 7
+	168: "study energetic classical",                  // Бах, инвенция № 8
+	169: "study bright classical",                     // Бах, инвенция № 10
+	170: "study lyrical classical",                    // Бах, инвенция № 11
+	171: "study energetic classical",                  // Бах, инвенция № 13
+	172: "study lyrical classical",                    // Бах, инвенция № 14
+	173: "study energetic classical",                  // Бах, инвенция № 15
 }
