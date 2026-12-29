@@ -227,4 +227,12 @@ var demoGenres = map[int]string{
 	190: "dance calm lyrical classical",               // Шуберт, D 935 № 2
 	191: "lyrical bright classical",                   // Шуберт, D 935 № 3
 	192: "dramatic energetic classical",               // Шуберт, D 935 № 4
+	193: "study lyrical classical",                    // Черни, соч. 840 № 5
+	194: "study lyrical classical",                    // Черни, соч. 840 № 6
+	195: "study energetic classical",                  // Черни, соч. 840 № 7
+	196: "study energetic classical",                  // Черни, соч. 840 № 8
+	197: "study lyrical classical",                    // Черни, соч. 840 № 9
+	198: "study lyrical classical",                    // Черни, соч. 840 № 10
+	199: "study dramatic classical",                   // Шопен, соч. 10 № 9
+	200: "study energetic classical",                  // Шопен, соч. 25 № 2
 }

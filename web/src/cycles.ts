@@ -136,10 +136,10 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     key: 'chopin-etudes',
     cover: 19,
     title: 'Этюды Шопена',
-    caption: 'Ф. Шопен · соч. 10',
+    caption: 'Ф. Шопен · соч. 10 и 25',
     description:
-      'Этюды до мажор (№ 1) и ля минор (№ 2), «Чёрные клавиши» (№ 5) и «Революционный этюд» (№ 12).',
-    editions: [59, 115, 65, 33],
+      'Пять этюдов из соч. 10 и один из соч. 25. Сравните два этюда фа минор — № 9 из первого сборника и № 2 из второго.',
+    editions: [59, 115, 65, 199, 33, 200],
   },
   {
     key: 'czerny-821',
@@ -156,8 +156,8 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     title: 'Мелодические этюды',
     caption: 'К. Черни · соч. 840',
     description:
-      'Первые четыре этюда из пятидесяти. Сравните подвижное Andantino con moto в № 3 и быстрое Allegro vivace в № 4.',
-    editions: [40, 52, 67, 83],
+      'Первые десять этюдов из пятидесяти. Сравните подвижное Andantino con moto в № 3 и быстрое Allegro vivace в № 4.',
+    editions: [40, 52, 67, 83, 193, 194, 195, 196, 197, 198],
   },
   {
     key: 'burgmuller-etudes',

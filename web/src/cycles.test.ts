@@ -89,7 +89,7 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   ],
   kinderszenen: ['Роберт Шуман', 354, 372, 504],
   impromptus: ['Франц Шуберт', 1192, 1551, 1193, 1552],
-  'chopin-etudes': ['Фридерик Шопен', 914, 508, 926, 743],
+  'chopin-etudes': ['Фридерик Шопен', 914, 508, 926, 484, 743, 757],
   'czerny-821': [
     'Карл Черни',
     2060,
@@ -112,7 +112,7 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
     2084,
     2085,
   ],
-  'czerny-etudes': ['Карл Черни', 2146, 2147, 2148, 2149],
+  'czerny-etudes': ['Карл Черни', 2146, 2147, 2148, 2149, 2150, 2151, 2152, 2153, 2154, 2177],
   'burgmuller-etudes': [
     'Фридрих Бургмюллер',
     202,
@@ -179,6 +179,13 @@ it('keeps the distinct hand channels of BWV 928 in the Bach family notebooks', (
   for (const n of notebooks.editions) {
     expect(supportsHands(demoId(n))).toBe(true)
     expect(handChannels(demoId(n))).toEqual(n === 176 ? { right: 0, left: 1 } : { right: 1, left: 2 })
+  }
+})
+
+it('offers separate hands for the additional Czerny and Chopin études', () => {
+  for (const n of [193, 194, 195, 196, 197, 198, 199, 200]) {
+    expect(supportsHands(demoId(n))).toBe(true)
+    expect(handChannels(demoId(n))).toEqual({ right: 0, left: 1 })
   }
 })
 

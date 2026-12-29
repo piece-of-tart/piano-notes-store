@@ -295,7 +295,7 @@ function EditionForm({
               <Cover n={cover} />
             </div>
             <div className="studio-choices">
-              {Array.from({ length: 24 }, (_, i) => (
+              {Array.from({ length: 36 }, (_, i) => (
                 <label key={i} className={cover === i + 1 ? 'studio-chosen' : ''}>
                   <input
                     type="radio"

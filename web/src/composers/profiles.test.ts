@@ -54,7 +54,7 @@ describe('Страницы авторов', () => {
     expect(profiles.find((p) => p.key === 'handel')?.pick).toBe(125)
     expect(profiles.find((p) => p.key === 'czerny')?.pick).toBe(127)
     const studies = cycles.find((c) => c.key === 'czerny-etudes')!
-    expect(studies.editions).toEqual([40, 52, 67, 83])
+    expect(studies.editions).toEqual([40, 52, 67, 83, 193, 194, 195, 196, 197, 198])
   })
 
   it('в указателе шесть портретов и 22 разные обложки для остальных авторов', () => {

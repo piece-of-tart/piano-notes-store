@@ -221,6 +221,16 @@ test('Начало занятия · от первых восьми тактов
   expect(batches.every((batch) => batch.length <= 100 && batch.length === new Set(batch).size)).toBe(true)
   await link.press('Enter')
   await expect(page).toHaveURL('/?composer=czerny')
+  const cards = page.getByRole('article')
+  await expect(cards).toHaveCount(count)
+  const covers = await cards.locator('.cover > .art').evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const style = getComputedStyle(tile.firstElementChild ?? tile)
+      return style.backgroundImage + style.backgroundPosition
+    }),
+  )
+  expect(new Set(covers).size).toBe(count)
+  expect(covers.some((cover) => cover.includes('/covers.webp'))).toBe(true)
   await expect(page.getByRole('link', { name: 'Восьмитактовые упражнения' })).toHaveAttribute(
     'href',
     '/?collection=czerny-821',
@@ -239,9 +249,9 @@ test('Начало занятия · от первых восьми тактов
   await expect(dialog).toHaveCount(0)
   await page.getByRole('link', { name: 'Мелодические этюды' }).press('Enter')
   await expect(page).toHaveURL('/?collection=czerny-etudes')
-  const cards = page.getByRole('article')
-  await expect(cards).toHaveCount(4)
-  await expect(cards.filter({ hasText: 'соч. 840' })).toHaveCount(4)
+  await expect(cards.locator('h3')).toHaveText(
+    Array.from({ length: 10 }, (_, i) => 'Мелодический этюд № ' + (i + 1) + ', соч. 840'),
+  )
 })
 
 test('Композиторы · с чего начать у Марии Ланской, гостю доступно только превью', async ({ page }) => {

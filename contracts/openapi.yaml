@@ -86,7 +86,7 @@ components:
           items: { $ref: '#/components/schemas/Arrangement' }
         level: { type: integer, minimum: 1, maximum: 3 }
         price: { type: integer, minimum: 0, maximum: 100000000, description: RUB kopecks. Zero means free access while published. }
-        cover: { type: integer, minimum: 1, maximum: 24 }
+        cover: { type: integer, minimum: 1, maximum: 36 }
         pages: { type: integer }
         durationMs: { type: integer }
         keyboard: { $ref: '#/components/schemas/Keyboard' }
@@ -315,7 +315,7 @@ components:
             - { const: [''] }
         level: { type: integer }
         price: { type: integer, minimum: 1, maximum: 100000000 }
-        cover: { type: integer, minimum: 1, maximum: 24 }
+        cover: { type: integer, minimum: 1, maximum: 36 }
         rights: { const: true }
         workId: { type: string }
         arrangementOf: { type: string, description: Published work ID of the same seller to add a separate arrangement. For new works only. }

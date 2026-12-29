@@ -50,16 +50,17 @@ CREATE TABLE IF NOT EXISTS scores (
         (pages > 0 AND duration_ms > 0 AND preview_ms BETWEEN 1 AND duration_ms))
 );
 -- Replace the original constraints once, without rescanning all scores on
--- every API and worker startup. Older databases allowed only the first 12 covers.
+-- every API and worker startup. Older databases allowed 12 or 24 covers.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='scores'::regclass AND conname='scores_price_range') THEN
         ALTER TABLE scores DROP CONSTRAINT IF EXISTS scores_price_check,
             ADD CONSTRAINT scores_price_range CHECK (price BETWEEN 0 AND 100000000);
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='scores'::regclass AND conname='scores_cover_range') THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='scores'::regclass AND conname='scores_cover_1_36') THEN
         ALTER TABLE scores DROP CONSTRAINT IF EXISTS scores_cover_check,
-            ADD CONSTRAINT scores_cover_range CHECK (cover BETWEEN 1 AND 24);
+            DROP CONSTRAINT IF EXISTS scores_cover_range,
+            ADD CONSTRAINT scores_cover_1_36 CHECK (cover BETWEEN 1 AND 36);
     END IF;
 END;
 $$;

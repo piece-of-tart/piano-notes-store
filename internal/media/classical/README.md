@@ -1,8 +1,8 @@
 # Бесплатная классика
 
-В каталоге 172 издания для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
+В каталоге 180 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
 
-Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 108 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
+Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 109 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
 
 ## Как проверить издание
 
@@ -42,6 +42,8 @@
 | 185, 186 | Моцарт, соната до минор, KV 457. [Molto allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=356) и [Allegro assai](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=358) | Schirmer, 1918 и Breitkopf & Härtel, 1878 |
 | 187, 188 | Бетховен, соната № 25. [Presto alla tedesca](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=955) и [Vivace](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=957) | Breitkopf & Härtel, 1862–1865 |
 | 189–192 | Шуберт, D 935, соч. 142. Экспромты [№ 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1194), [№ 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1195), [№ 3](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1721) и [№ 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1689) | Breitkopf & Härtel, 1888 |
+| 193–198 | Черни, Мелодические этюды, соч. 840, от [№ 5](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2150) до [№ 10](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2177) | Schott, Mainz, [1855], № 13253 |
+| 199, 200 | Шопен, два этюда фа минор. [Соч. 10 № 9](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=484) и [соч. 25 № 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=757) | Peters, ред. Шольца, 1900 |
 
 В PDF № 123, 124 и 126 напечатано имя И. С. Баха. В [указателе IMSLP](https://imslp.org/wiki/List_of_works_by_Johann_Sebastian_Bach) авторство Баха для всех трёх номеров указано как сомнительное. Витрина даёт пояснение при раскрытии источника и показывает «Неизвестный автор». Дата и издатель сверены по [описанию тома 43.2](https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29).
 
@@ -50,6 +52,8 @@
 В обоих менуэтах BWV Anh. 114 и 115 в PDF сохранено имя Баха и указана атрибуция Петцольду. Витрина следует атрибуции [Нидерландского баховского общества](https://www.bachvereniging.nl/en/bwv/bwv-114-115-anhang). Начальную сложность подтверждают оценки Henle для [менуэтов Петцольда](https://www.henle.de/us/Notebook-for-Anna-Magdalena-Bach/HN-1349) и [KV 2 Моцарта](https://www.henle.de/en/Easy-Piano-Pieces-Classical-and-Romantic-Period-Volume-I/HN-134).
 
 В заголовке PDF № 178 перед номером 691 стоит «Anh.». В каталоге использован номер [BWV 691 из справочника Нидерландского баховского общества](https://www.bachvereniging.nl/en/bwv/bwv-691). Исходный PDF сохранён без правок.
+
+Для этюда Шопена соч. 25 № 2 в архиве A4 выбрана версия `a4-PS-chopin-25-02-i-a4.pdf` с указаниями аппликатуры и педали. MIDI взят из той же карточки.
 
 ## Упражнения Черни
 

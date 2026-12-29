@@ -353,13 +353,36 @@ test('Финалы сонат · с полки к Шопену и обратно
   const cards = page.getByRole('article')
   await cards.getByRole('link', { name: 'Фридерик Шопен' }).click()
   await expect(page).toHaveURL('/?composer=chopin')
-  await expect(cards).toHaveCount(8)
+  await expect(cards).toHaveCount(classics.filter((s) => s.composer === 'Фридерик Шопен').length)
   const returnLink = page.getByRole('link', { name: 'Финалы сонат' })
   await returnLink.press('Enter')
   await expect(page).toHaveURL('/?collection=sonata-finales')
   await expect(cards).toHaveCount(5)
   await page.goBack()
   await expect(returnLink).toBeFocused()
+})
+
+test('Шопен · этюды идут по опусам, два этюда фа минор открываются отдельно', async ({ page }) => {
+  await page.goto('/?collection=chopin-etudes')
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([
+    /соч\. 10 № 1$/,
+    /соч\. 10 № 2$/,
+    /соч\. 10 № 5$/,
+    'Этюд фа минор, соч. 10 № 9',
+    /соч\. 10 № 12$/,
+    'Этюд фа минор, соч. 25 № 2',
+  ])
+  for (const [index, n] of [
+    [3, 199],
+    [5, 200],
+  ]) {
+    await cards.nth(index).getByRole('heading').getByRole('button').click()
+    await expect(page).toHaveURL((url) => url.searchParams.get('score') === demoId(n))
+    await expect(page.getByRole('dialog').getByRole('group', { name: 'Какую партию слушать' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
 })
 
 test('В поиске все части сонаты играют по порядку, фильтр не добавляет пропущенные части', async ({
