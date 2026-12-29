@@ -159,3 +159,52 @@ test('Галерея · у каждой учебной версии сведен
     await page.keyboard.press('Escape')
   }
 })
+
+test('Сравнение · после покупки в другой вкладке тот же уровень получает полную запись', async ({ page }) => {
+  await instrument(page)
+  let owned = false
+  const files: string[] = []
+  const preview = path(18).replace('full.json', 'preview.json')
+  // Simulate a seller edition with the public demo's full track and a sample
+  // from the paid demo catalog. Neither the order nor the media are modified.
+  await page.route(
+    (url) => url.pathname === '/api/scores',
+    async (route) => {
+      const response = await route.fetch()
+      const data: Schema['Catalog'] = await response.json()
+      for (const s of data.items) {
+        for (const a of s.arrangements ?? []) {
+          if (a.id === demoId(18)) a.price = 35000
+        }
+        if (s.id === demoId(18)) Object.assign(s, { price: 35000, previewMs: 12000, owned })
+      }
+      await route.fulfill({ response, json: data })
+    },
+  )
+  await page.route('**' + preview, async (route) => {
+    const sample = new URL(preview.replace(demoId(18), demoId(1)), route.request().url())
+    await route.fulfill({ response: await route.fetch({ url: sample.href }) })
+  })
+  page.on('request', (req) => {
+    const pathname = new URL(req.url()).pathname
+    if (pathname.startsWith('/api/media/')) files.push(pathname)
+  })
+  await page.goto('/?genre=horror&arranged=true&level=3')
+  await trigger(page).click()
+  const hard = dialog(page).getByRole('region', { name: 'Сложный' })
+  const play = hard.getByRole('button', { name: /Слушать начало/ })
+  await expect(hard).toContainText('Превью 0:12')
+  await play.click()
+  await listen(page)
+  expect(files).toEqual([preview])
+  owned = true
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(hard).toContainText('Доступно')
+  await expect(hard).not.toContainText('Превью')
+  await silent(page)
+  await play.click()
+  await listen(page)
+  expect(files).toEqual([preview, path(18)])
+  await page.keyboard.press('Escape')
+  await silent(page)
+})

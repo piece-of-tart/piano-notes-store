@@ -49,6 +49,22 @@ export default function GalleryLevels({ score, p, open }: Props) {
     return () => request.abort()
   }, [ids, account, attempt])
 
+  // A checkout in another tab can change access without changing the account.
+  const paid = items?.some((item) => item.price > 0) ?? score.arrangements?.some((a) => a.price > 0)
+  useEffect(() => {
+    if (!paid) return
+    const refresh = () => {
+      if (started.current) {
+        stop()
+        started.current = false
+      }
+      setItems(undefined)
+      retry((n) => n + 1)
+    }
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [paid, stop])
+
   const versions = galleryVersions(score, items ?? [])
   const selected = versions.find((row) => row.score.id === (picked ?? score.id)) ?? versions[0]
   const aligned = !!selected?.theme
