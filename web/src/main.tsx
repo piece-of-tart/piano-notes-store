@@ -111,8 +111,9 @@ function App() {
   const storefront =
     path === '/composers' || path === '/' || path === '/favorites' || path === '/practice' || journal
   const sales = useSalesStatus(storefront || path === '/library' || path === '/requests')
-  const [user, setUser] = useState<User | null>(null)
-  const p = usePlayback(user?.id)
+  const [session, setUser] = useState<User | null>()
+  const user = session ?? null
+  const p = usePlayback(user?.id, session !== undefined)
   const [checking, setChecking] = useState(true)
   const [link, setLink] = useState(linkedScore)
   const technique: Technique | undefined = history.state?.technique
@@ -312,7 +313,11 @@ function App() {
       const { signal } = controller
       try {
         const actual = await api<User | null>('/me', { signal })
-        if (signal.aborted || (actual?.id === user?.id && actual?.role === user?.role)) return
+        if (signal.aborted) return
+        if (actual?.id === user?.id && actual?.role === user?.role) {
+          if (session === undefined) setUser(actual)
+          return
+        }
         // Another tab logged out, changed account, or lost its staff session.
         history.replaceState({ entry: Date.now() }, '', '/')
         change()
@@ -327,7 +332,7 @@ function App() {
       controller?.abort()
       window.removeEventListener('focus', checkSession)
     }
-  }, [checking, login, user, change])
+  }, [checking, login, user, session, change])
   const staff = user?.role === 'seller' || user?.role === 'moderator'
   const studio = user?.role === 'seller' ? '/studio' : '/moderation'
   const staffLabel = user?.role === 'seller' ? 'Кабинет продавца' : 'Модерация'

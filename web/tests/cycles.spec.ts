@@ -67,6 +67,7 @@ test('Бах · 11 инвенций, в начале второй инвенци
   await instrument(page)
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   await shelf.getByRole('link', { name: /Двухголосные инвенции/ }).click()
   await expect(page).toHaveURL('/?collection=bach-inventions')
   const cards = page.getByRole('article')
@@ -89,6 +90,7 @@ test('Гендель · Эйлсфордские пьесы по порядку 
   await instrument(page)
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   await shelf.getByRole('link', { name: /Эйлсфордские пьесы/ }).click()
   await expect(page).toHaveURL('/?collection=aylesford')
   const cards = page.getByRole('article')
@@ -111,6 +113,7 @@ test('Гендель · Эйлсфордские пьесы по порядку 
 test('Черни · 19 бесплатных упражнений соч. 821 по порядку в каталоге и очереди', async ({ page }) => {
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   await shelf.getByRole('link', { name: /Восьмитактовые упражнения/ }).click()
   await expect(page).toHaveURL('/?collection=czerny-821')
   const cards = page.getByRole('article')

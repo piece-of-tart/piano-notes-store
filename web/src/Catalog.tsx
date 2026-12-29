@@ -14,6 +14,7 @@ import {
   Music2,
   FileMusic,
   Headphones,
+  History,
   ReceiptText,
 } from 'lucide-react'
 import { api, Cover, levels, price, clock, type Score, type Schema } from './shared'
@@ -22,6 +23,7 @@ import { GallerySample } from './GallerySample'
 import { genres, genreGroups, isGenre, cues, type Genre } from './genres'
 import { ResumePractice } from './player/PracticePanel'
 import { StudyShortcut, StudyProgress } from './study/Study'
+import { CollectionReading } from './journal/CollectionReading'
 import { JournalShelf } from './journal/JournalShelf'
 import { CollectionShelf, CollectionHero, PlaySelection, type Queue } from './Listening'
 import { collections, demoId } from './collections'
@@ -41,6 +43,12 @@ import { FirstPiece } from './firstPiece/FirstPiece'
 import { ComposerHero, Composers, Credit, profileFor, useGalleryReturn } from './composers/Composers'
 import type { Profile } from './composers/profiles'
 import './duration.css'
+
+const Recent = lazy(() =>
+  import('./recent/Recent').catch(() => ({
+    default: () => <p role="alert">Не удалось открыть историю. Обновите страницу для повтора.</p>,
+  })),
+)
 
 const GalleryLevels = lazy(() =>
   import('./instrument/GalleryLevels').catch(() => ({
@@ -228,7 +236,7 @@ function Card({
 
 type Result = Schema['Catalog']
 // Only advertise selections available in the current storefront.
-function CatalogIntro({ go }: { go: (path: string) => void }) {
+function CatalogIntro({ go, latest }: { go: (path: string) => void; latest: boolean }) {
   const [free, setFree] = useState(false)
   const [variants, setVariants] = useState(false)
   useEffect(() => {
@@ -247,10 +255,12 @@ function CatalogIntro({ go }: { go: (path: string) => void }) {
     probe('arranged=true', setVariants)
     return () => controller.abort()
   }, [])
-  function shortcut(path: string, title: string) {
+  function shortcut(path: string, title: string, compact?: string) {
     return (
       <a
         className="link"
+        aria-label={title}
+        aria-current={path === '/?sort=new' && latest ? 'page' : undefined}
         href={path}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
@@ -258,16 +268,23 @@ function CatalogIntro({ go }: { go: (path: string) => void }) {
           go(path)
         }}
       >
-        {title}
+        {compact ? (
+          <>
+            <span className="full-label">{title}</span>
+            <span className="short-label">{compact}</span>
+          </>
+        ) : (
+          title
+        )}
       </a>
     )
   }
   if (!free && !variants) return <p>Слушайте фрагменты и выбирайте ноты в PDF и MIDI</p>
   return (
     <p className="catalog-shortcuts">
-      {free && shortcut('/?maxPrice=0', 'Бесплатная классика')}
-      {free && variants && <span aria-hidden="true"> · </span>}
-      {variants && shortcut('/?arranged=true', 'Пьесы по уровням')}
+      {free && shortcut('/?maxPrice=0', 'Бесплатная классика', 'Бесплатно')}
+      {variants && shortcut('/?arranged=true', 'Пьесы по уровням', 'По уровням')}
+      {shortcut('/?sort=new', 'Новинки')}
     </p>
   )
 }
@@ -329,6 +346,7 @@ export function Catalog({
   const [length, setLength] = useState<LengthLimits>(() => (catalog ? readLength(initial) : {}))
   const [tonality, setTonality] = useState(() => (catalog ? readTonality(initial) : ''))
   const [comparison, compare] = useState<{ score: Score; epoch: string }>()
+  const [historyEpoch, showHistory] = useState<string>()
   const [moodOpen, showMood] = useState(false)
   const [choosingKey, showKeys] = useState(false)
   const [lengthOpen, showLength] = useState(false)
@@ -541,6 +559,7 @@ export function Catalog({
       })
     return () => controller.abort()
   }, [catalog, catalogQuery, library, ids, synced, genre, epoch, retry])
+  const latest = catalog && !collection && !profile && sort === 'new'
   const matchingCycle =
     catalog && !collection && q && !loading && !err && data && data.total === data.items.length
       ? commonCycle(data.items)
@@ -548,6 +567,7 @@ export function Catalog({
   const program = matchingCycle && data && inProgramOrder(matchingCycle, data.items)
   const freeShelf =
     catalog &&
+    !latest &&
     !collection &&
     !profile &&
     page === 1 &&
@@ -565,6 +585,13 @@ export function Catalog({
   const Heading = catalog ? 'h2' : 'h1'
   return (
     <>
+      {historyEpoch === epoch && !checking && (
+        <Modal title="Недавно слушали" close={() => showHistory(undefined)} wide>
+          <Suspense fallback={<p role="status">Открываем историю…</p>}>
+            <Recent actions={actions} close={() => showHistory(undefined)} />
+          </Suspense>
+        </Modal>
+      )}
       {comparison && comparison.epoch === epoch && !checking && (
         <Modal title="Сравнить уровни" close={() => compare(undefined)} wide>
           <Suspense fallback={<p role="status">Открываем версии…</p>}>
@@ -656,7 +683,7 @@ export function Catalog({
         <section className="hero wrap">
           <div className="wrap">
             <h1>Ноты для фортепиано</h1>
-            <CatalogIntro go={go} />
+            <CatalogIntro go={go} latest={latest && !filters && page === 1} />
             <form
               className="search"
               role="search"
@@ -698,7 +725,7 @@ export function Catalog({
           </div>
         </section>
       )}
-      {catalog && !collection && !profile && !filters && page === 1 && (
+      {catalog && !collection && !profile && !filters && !latest && page === 1 && (
         <>
           {!checking && <StudyShortcut key={actions.p.userId ?? 'guest'} actions={actions} />}
           <CollectionShelf go={go} />
@@ -717,6 +744,23 @@ export function Catalog({
                 items={data.items}
                 title={collection?.title || profile?.name || q || heading}
               />
+            )}
+            {!library && (
+              <button
+                type="button"
+                className="recent-trigger"
+                disabled={checking || !actions.p.historyReady}
+                title="Недавно слушали"
+                aria-label="Недавно слушали"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  if (actions.p.clipRange) actions.p.stop()
+                  showHistory(epoch)
+                }}
+              >
+                <History size={19} aria-hidden />
+                <span>Недавно слушали</span>
+              </button>
             )}
           </div>
           <div className="options">
@@ -856,6 +900,9 @@ export function Catalog({
             <TonalityButton active={tonality} open={() => showKeys(true)} />
           </div>
         )}
+        {latest && page === 1 && !loading && !err && !!data?.items.length && (
+          <p className="latest-note">Для каждой пьесы показано последнее издание, подходящее по фильтрам.</p>
+        )}
         {mode === '/favorites' && !checking && !err && data?.items.length ? (
           <Suspense fallback={null}>
             <Program key={epoch} items={data.items} actions={actions} />
@@ -942,6 +989,9 @@ export function Catalog({
         )}
         {collection && !checking && !filters && !loading && !err && data && (
           <StudyProgress collection={collection} items={data.items} actions={actions} />
+        )}
+        {collection && !checking && !loading && !err && data && (
+          <CollectionReading items={data.items} go={go} />
         )}
         {catalog && (
           <MinuetComparison

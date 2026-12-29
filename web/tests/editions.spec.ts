@@ -202,6 +202,7 @@ test('Менуэты · полные ноты, партии, издатель и
   await page.goto('/?maxPrice=0')
   const shelf = page.getByRole('region', { name: 'Новое в классике' })
   await expect(shelf.getByRole('link')).toHaveCount(4)
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
   await shelf.getByRole('link', { name: /Первые менуэты/ }).click()
   await page.getByRole('button', { name: 'Менуэт соль мажор, BWV Anh. 114', exact: true }).click()
   const dialog = page.getByRole('dialog')

@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from 'react'
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react'
 import {
   Play,
   Pause,
@@ -17,13 +17,32 @@ import { PracticePanel } from './player/PracticePanel'
 import { Hands } from './player/Hands'
 import { shortest, speeds, validSegment, type Practice } from './player/practice'
 import { mediaUrl, Cover, clock, levels, price, type Score } from './shared'
+import { historyKey, rememberPlay, syncList } from './recent/listening'
 import './previewEnd.css'
 
-export function usePlayback(userId?: string) {
+export function usePlayback(userId?: string, historyReady = true) {
   const { playClip, playAudition, ...p } = usePlayer()
   const [selected, setTrack] = useState<Score>()
   // The transport can stop itself at the end of a scene.
   const track = p.status === 'idle' ? undefined : selected
+  // Admit each explicit start once, after samples load and the session is
+  // known. Buffering, seeking and resuming cannot undo a deletion.
+  const pending = useRef<string | undefined>(undefined)
+  const cancelHistory = useCallback((ids?: string[]) => {
+    if (!ids || (pending.current && ids.includes(pending.current))) pending.current = undefined
+  }, [])
+  useEffect(() => {
+    window.addEventListener('storage', syncList)
+    return () => window.removeEventListener('storage', syncList)
+  }, [])
+  const heard =
+    p.status === 'playing' && !p.clipRange && !p.loop && track?.state === 'published' ? track.id : undefined
+  useEffect(() => {
+    if (historyReady && heard && pending.current === heard) {
+      pending.current = undefined
+      rememberPlay(historyKey(userId), heard)
+    }
+  }, [heard, userId, historyReady])
   const playing = p.status === 'playing' || p.status === 'loading'
   // An audition may use the very same media as the sheet on screen. Keep
   // the excerpt clock out of its page follower, practice and feedback tools.
@@ -32,27 +51,32 @@ export function usePlayback(userId?: string) {
   const currentClip = (s: Score) => !!p.clipRange && matches(s)
   const start = (s: Score) => {
     p.stop()
+    pending.current = s.id
     setTrack(s)
     void p.play(mediaUrl(s, s.owned ? 'full.json' : 'preview.json'))
   }
   const practice = (s: Score, segment: Practice) => {
     if (!s.owned) return
+    pending.current = undefined
     setTrack(s)
     void p.play(mediaUrl(s, 'full.json'), segment)
   }
   const startAt = (s: Score, ms: number, source?: 'page') => {
     if (!s.owned || !Number.isInteger(ms) || ms < 0 || ms >= s.durationMs) return
+    pending.current = s.id
     setTrack(s)
     void p.playFrom(mediaUrl(s, 'full.json'), ms, source)
   }
   const clip = (s: Score, start: number, end: number) => {
     if (!s.owned || !validSegment({ start, end }, s.durationMs)) return
+    pending.current = undefined
     setTrack(s)
     void playClip(mediaUrl(s, 'full.json'), start, end)
   }
   const audition = (s: Score) => {
     const end = auditionLength(s)
     if (!validSegment({ start: 0, end }, s.owned ? s.durationMs : s.previewMs)) return
+    pending.current = undefined
     setTrack(s)
     void playAudition(mediaUrl(s, s.owned ? 'full.json' : 'preview.json'), end)
   }
@@ -61,11 +85,13 @@ export function usePlayback(userId?: string) {
       p.pause()
       return
     }
+    if (!current(s) || p.status !== 'paused') pending.current = s.id
     setTrack(s)
     void p.play(mediaUrl(s, s.owned ? 'full.json' : 'preview.json'))
   }
   const stopTransport = p.stop
   const stop = useCallback(() => {
+    pending.current = undefined
     stopTransport()
     setTrack(undefined)
   }, [stopTransport])
@@ -83,12 +109,14 @@ export function usePlayback(userId?: string) {
     audition,
     practice,
     userId,
+    historyReady,
+    cancelHistory,
   }
 }
 export const auditionLength = (s: Score) => Math.min(12_000, s.owned ? s.durationMs : s.previewMs)
 export type Playback = ReturnType<typeof usePlayback>
 
-export function PlayButton({ s, p }: { s: Score; p: Playback }) {
+export function PlayButton({ s, p, title = s.title }: { s: Score; p: Playback; title?: string }) {
   const current = !p.clipRange && p.current(s)
   const playing = current && p.playing
   const label = playing ? 'Пауза' : current && p.status === 'error' ? 'Повторить' : 'Слушать'
@@ -97,7 +125,7 @@ export function PlayButton({ s, p }: { s: Score; p: Playback }) {
       type="button"
       className="play"
       title={label}
-      aria-label={label + ' — ' + s.title}
+      aria-label={label + ' — ' + title}
       onClick={() => p.toggle(s)}
     >
       {current && p.status === 'loading' ? (

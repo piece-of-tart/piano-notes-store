@@ -201,7 +201,7 @@ export interface paths {
                     maxPrice?: number;
                     /** @description Limit search to the published editions in this list. Omit missing editions and duplicates. */
                     ids?: string[];
-                    /** @description Use selection with ids to preserve the supplied order. */
+                    /** @description Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested. */
                     sort?: "popular" | "new" | "asc" | "desc" | "selection";
                     page?: number;
                     limit?: number;
