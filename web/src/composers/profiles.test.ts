@@ -103,6 +103,7 @@ describe('Страницы авторов', () => {
       'czerny-etudes': ['czerny'],
       'burgmuller-etudes': ['burgmuller'],
       'anna-magdalena': [],
+      'bach-notebooks': ['bach'],
     }
     expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
     for (const cycle of cycles) {

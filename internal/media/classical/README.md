@@ -1,8 +1,8 @@
 # Бесплатная классика
 
-В каталоге 153 издания для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
+В каталоге 158 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
 
-Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 93 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
+Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 98 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
 
 ## Как проверить издание
 
@@ -35,12 +35,16 @@
 | 131–148 | Черни, соч. 821, от [№ 2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2061) до [№ 19](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2085) | Edition Peters, Leipzig, [1888], № 6990–6993 |
 | 149–162 | Гендель, «Эйлсфордские пьесы», от [Увертюры](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=149) до [Менуэта ля минор](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=168), кроме уже изданных № 29, 44, 53, 77 и 125 | Edition Schott, 1930 |
 | 163–173 | Бах, двухголосные инвенции № [2](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=58), 3–5, 7, [8](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61), 10, 11, 13–[15](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=68) | [Bach-Gesellschaft, Bd. 3](https://katalog.slub-dresden.de/id/0-1089569882), Breitkopf & Härtel, Leipzig, 1853 |
+| 174–176 | Тетрадь Вильгельма Фридемана Баха. [Applicatio](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=66) и прелюдии [BWV 926](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=69) и [BWV 928](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=63) | Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890 |
+| 177, 178 | Тетрадь Анны Магдалены Бах. [Хорал BWV 512](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1010) и [хоральная прелюдия BWV 691](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1616) | Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894 |
 
 В PDF № 123, 124 и 126 напечатано имя И. С. Баха. В [указателе IMSLP](https://imslp.org/wiki/List_of_works_by_Johann_Sebastian_Bach) авторство Баха для всех трёх номеров указано как сомнительное. Витрина даёт пояснение при раскрытии источника и показывает «Неизвестный автор». Дата и издатель сверены по [описанию тома 43.2](https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29).
 
 Гендель, № 125, образует пару с [Менуэтом I ре минор, № 53](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=157). У [ещё одного менуэта ре мажор, № 77](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=161) другие начало и длина. В каталоге сохранены три самостоятельные пьесы.
 
 В обоих менуэтах BWV Anh. 114 и 115 в PDF сохранено имя Баха и указана атрибуция Петцольду. Витрина следует атрибуции [Нидерландского баховского общества](https://www.bachvereniging.nl/en/bwv/bwv-114-115-anhang). Начальную сложность подтверждают оценки Henle для [менуэтов Петцольда](https://www.henle.de/us/Notebook-for-Anna-Magdalena-Bach/HN-1349) и [KV 2 Моцарта](https://www.henle.de/en/Easy-Piano-Pieces-Classical-and-Romantic-Period-Volume-I/HN-134).
+
+В заголовке PDF № 178 перед номером 691 стоит «Anh.». В каталоге использован номер [BWV 691 из справочника Нидерландского баховского общества](https://www.bachvereniging.nl/en/bwv/bwv-691). Исходный PDF сохранён без правок.
 
 ## Упражнения Черни
 
@@ -77,6 +81,8 @@
 | 171 | 1, 14 | № 13. Две страницы подряд. |
 | 172 | 1, 7, 14 | № 14. Три страницы подряд. |
 | 173 | 1, 14 | № 15. Перед новой фразой на втором листе плеер смягчает звучание. |
+| 175 | 1, 40 | Прелюдия ре минор. Две страницы подряд. |
+| 176 | 1, 15 | Прелюдия фа мажор. Две страницы подряд. |
 
 [Тест](../finale_test.go) сверяет контрольные суммы, события и привязку переходов к атакам. При смене источника нужно заново сопоставить страницы, повторы и партии.
 

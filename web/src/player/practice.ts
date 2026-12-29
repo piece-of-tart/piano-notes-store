@@ -43,9 +43,10 @@ const verified = new Map(
     130,
     ...czerny.map((s) => s.number),
     ...Array.from({ length: 14 }, (_, i) => 149 + i), // Aylesford, up/down staves
+    176, // BWV 928 uses channels 0 and 1, unlike the other notebook editions.
   ].map((n) => [demoId(n), standardChannels]),
 )
-for (const n of [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173]) {
+for (const n of [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178]) {
   verified.set(demoId(n), { right: 1, left: 2 })
 }
 export const supportsHands = (edition: string) => verified.has(edition)

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { demoId } from './collections'
 import { cycles } from './cycles'
-import czerny from './czerny.json'
+import czerny from './czerny.json' with { type: 'json' }
 import { supportsHands, validSegment } from './player/practice'
 import { ScoreGuide } from './ScoreGuide'
 

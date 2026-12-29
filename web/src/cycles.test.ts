@@ -132,6 +132,7 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
     230,
   ],
   'anna-magdalena': [anonymous, 74, 77, 1013, 1014, 1016, 1612, 1613, 79, 1614, 1615],
+  'bach-notebooks': ['Иоганн Себастьян Бах', 66, 69, 63, 1010, 1616],
 }
 
 it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {
@@ -162,6 +163,14 @@ it('uses upper voice 1 and lower voice 2 throughout the two-part inventions', ()
   for (const id of inventions.editions.map(demoId)) {
     expect(supportsHands(id)).toBe(true)
     expect(handChannels(id)).toEqual({ right: 1, left: 2 })
+  }
+})
+
+it('keeps the distinct hand channels of BWV 928 in the Bach family notebooks', () => {
+  const notebooks = cycles.find((c) => c.key === 'bach-notebooks')!
+  for (const n of notebooks.editions) {
+    expect(supportsHands(demoId(n))).toBe(true)
+    expect(handChannels(demoId(n))).toEqual(n === 176 ? { right: 0, left: 1 } : { right: 1, left: 2 })
   }
 })
 

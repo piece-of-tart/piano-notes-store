@@ -1222,5 +1222,45 @@
     "level": 2,
     "mutopia": 68,
     "source": "Bach-Gesellschaft, Bd. 3, Breitkopf & Härtel, Leipzig, 1853, ред. К. Ф. Беккера"
+  },
+  {
+    "number": 174,
+    "title": "Аппликатура до мажор, BWV 994",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 66,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 175,
+    "title": "Маленькая прелюдия ре минор, BWV 926",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 69,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 176,
+    "title": "Маленькая прелюдия фа мажор, BWV 928",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 63,
+    "source": "Bach-Gesellschaft, Bd. 36, Breitkopf & Härtel, Leipzig, 1890"
+  },
+  {
+    "number": 177,
+    "title": "Хорал «Будь спокоен», BWV 512",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 1,
+    "mutopia": 1010,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894"
+  },
+  {
+    "number": 178,
+    "title": "Хоральная прелюдия «Кто Богу доверяет», BWV 691",
+    "composer": "Иоганн Себастьян Бах",
+    "level": 2,
+    "mutopia": 1616,
+    "source": "Bach-Gesellschaft, Bd. 43.2, Breitkopf & Härtel, Leipzig, 1894"
   }
 ]

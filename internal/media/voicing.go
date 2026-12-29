@@ -47,6 +47,8 @@ var voicingProfiles = map[int]voicing{
 	// Бах, инвенция № 2 … Бах, инвенция № 15
 	58: counterpoint, 70: counterpoint, 67: counterpoint, 55: counterpoint, 73: counterpoint, 61: counterpoint,
 	62: counterpoint, 71: counterpoint, 59: counterpoint, 72: counterpoint, 68: counterpoint,
+	// Бах, BWV 994 … Бах, BWV 691
+	66: dance, 69: counterpoint, 63: counterpoint, 1010: lyrical, 1616: counterpoint,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

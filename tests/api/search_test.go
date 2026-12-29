@@ -46,7 +46,7 @@ func checkCatalogIDs(t *testing.T, guest client, path string, numbers []int) {
 func TestCatalogSearch(t *testing.T) {
 	guest := browser(t)
 	id := demoID
-	notebook := []int{23, 32, 37, 50, 58, 63, 72, 106, 107, 123, 124, 126}
+	notebook := []int{23, 32, 37, 50, 58, 63, 72, 106, 107, 123, 124, 126, 177, 178}
 	classics := media.Classics()
 	exercises := classicalNumbers(classics, "Карл Черни", "соч. 821")
 	handel := classicalNumbers(classics, "Георг Фридрих Гендель", "")
@@ -108,7 +108,7 @@ func TestCatalogSearch(t *testing.T) {
 		{"Бах C♯ major", "&tonality=Db", nil},
 		{"Бах ре минор", "&tonality=major", nil},
 		{"до♯ минор Бах", "", []int{74, 86}},
-		{"Бах прелюдия ре минор", "", []int{56}},
+		{"Бах прелюдия ре минор", "", []int{56, 175}},
 		{"BWV847", "", []int{21}},
 		{"Бах Двухголосные инвенции", "&maxPrice=0&complete=true", []int{163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173}},
 		{"Bach Invention No. 8", "&tonality=F", []int{168}},
@@ -139,7 +139,11 @@ func TestCatalogSearch(t *testing.T) {
 		{"Анна Магдалена", "", notebook},
 		{"Anna Magdalena", "", notebook},
 		{"Анна Магдалена Бах", "", notebook},
-		{"Анна Магдалена", "&composer=bach", nil},
+		{"Анна Магдалена", "&composer=bach", []int{177, 178}},
+		{"Wilhelm Friedemann Bach", "&maxPrice=0", []int{174, 175, 176}},
+		{"Тетрадь Вильгельма Фридемана", "&level=1", []int{174, 175}},
+		{"BWV 691", "", []int{178}},
+		{"Gib dich zufrieden", "", []int{177}},
 		{"Notebook for Anna Magdalena Bach", "&composer=petzold", []int{106, 107}},
 		{"Anonymous", "", classicalNumbers(classics, "Неизвестный автор", "")},
 		{"Handel", "", handel},

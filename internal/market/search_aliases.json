@@ -151,5 +151,10 @@
   "170": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 11", "Two-Part Invention No. 11", "Двухголосная инвенция № 11", "Двухголосные инвенции", "Inventions", "BWV 782"],
   "171": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 13", "Two-Part Invention No. 13", "Двухголосная инвенция № 13", "Двухголосные инвенции", "Inventions", "BWV 784"],
   "172": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 14", "Two-Part Invention No. 14", "Двухголосная инвенция № 14", "Двухголосные инвенции", "Inventions", "BWV 785"],
-  "173": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 15", "Two-Part Invention No. 15", "Двухголосная инвенция № 15", "Двухголосные инвенции", "Inventions", "BWV 786"]
+  "173": ["Johann Sebastian Bach", "J. S. Bach", "Invention No. 15", "Two-Part Invention No. 15", "Двухголосная инвенция № 15", "Двухголосные инвенции", "Inventions", "BWV 786"],
+  "174": ["Johann Sebastian Bach", "BWV 994", "Applicatio in C major", "Аппликатура Баха", "Тетрадь Вильгельма Фридемана Баха", "Wilhelm Friedemann Bach", "Klavierbüchlein für Wilhelm Friedemann Bach"],
+  "175": ["Johann Sebastian Bach", "BWV 926", "Praeludium 2", "Little Prelude in D minor", "Малые прелюдии", "Тетрадь Вильгельма Фридемана Баха", "Wilhelm Friedemann Bach", "Klavierbüchlein für Wilhelm Friedemann Bach"],
+  "176": ["Johann Sebastian Bach", "BWV 928", "Praeludium 10", "Little Prelude in F major", "Малые прелюдии", "Тетрадь Вильгельма Фридемана Баха", "Wilhelm Friedemann Bach", "Klavierbüchlein für Wilhelm Friedemann Bach"],
+  "177": ["Johann Sebastian Bach", "BWV 512", "Gib dich zufrieden und sei stille", "Chorale in E minor", "Будь доволен и спокоен", "Нотная тетрадь Анны Магдалены", "Анна Магдалена", "Anna Magdalena Notebook"],
+  "178": ["Johann Sebastian Bach", "BWV 691", "Wer nur den lieben Gott lässt walten", "Wer nur den lieben Gott läßt walten", "Chorale prelude in A minor", "Нотная тетрадь Анны Магдалены", "Анна Магдалена", "Anna Magdalena Notebook"]
 }

@@ -208,4 +208,9 @@ var demoGenres = map[int]string{
 	171: "study energetic classical",                  // Бах, инвенция № 13
 	172: "study lyrical classical",                    // Бах, инвенция № 14
 	173: "study energetic classical",                  // Бах, инвенция № 15
+	174: "study bright classical",                     // Бах, BWV 994
+	175: "prelude study energetic classical",          // Бах, BWV 926
+	176: "prelude study bright classical",             // Бах, BWV 928
+	177: "calm lyrical classical",                     // Бах, BWV 512
+	178: "prelude calm lyrical classical",             // Бах, BWV 691
 }

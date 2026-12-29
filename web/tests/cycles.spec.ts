@@ -52,6 +52,17 @@ test('Сборники · очередь охватывает все 18 этюд
   await expect(queue.last()).toContainText('Беспокойство')
 })
 
+test('Бах · от тетради Вильгельма Фридемана к пяти пьесам из семейных тетрадей', async ({ page }) => {
+  await page.goto('/?q=' + encodeURIComponent('Вильгельма Фридемана'))
+  const cards = page.getByRole('article')
+  await expect(cards).toHaveCount(3)
+  for (const bwv of [994, 926, 928]) await expect(cards.filter({ hasText: 'BWV ' + bwv })).toHaveCount(1)
+  await page.getByRole('link', { name: /Из семейных тетрадей Баха/ }).click()
+  await expect(page).toHaveURL('/?collection=bach-notebooks')
+  await expect(cards.locator('h3')).toHaveText([/BWV 994$/, /BWV 926$/, /BWV 928$/, /BWV 512$/, /BWV 691$/])
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(5)
+})
+
 test('Бах · 11 инвенций, в начале второй инвенции звучит только правая рука', async ({ page }) => {
   await instrument(page)
   await page.goto('/?maxPrice=0')
