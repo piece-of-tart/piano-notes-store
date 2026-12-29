@@ -22,7 +22,7 @@ export const clock = (ms: number) =>
 export const mediaUrl = (s: Score, key: string) => '/api/media/' + s.id + '/' + key
 
 export function Cover({ n }: { n: number }) {
-  if (n > 12) {
+  if (n > 12 && n <= 24) {
     const index = n - 13
     return (
       <span className="art cycle-art" aria-hidden="true">
@@ -32,11 +32,12 @@ export function Cover({ n }: { n: number }) {
       </span>
     )
   }
-  const pos = n - 1
+  const extra = n >= 25
+  const pos = n - (extra ? 25 : 1)
   return (
     <span
       aria-hidden="true"
-      className="art"
+      className={extra ? 'art cover-art' : 'art'}
       style={{ backgroundPosition: ((pos % 4) * 100) / 3 + '% ' + Math.floor(pos / 4) * 50 + '%' }}
     />
   )

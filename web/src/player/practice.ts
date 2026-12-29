@@ -1,6 +1,9 @@
 import { demoId } from '../collections'
 import czerny from '../czerny.json' with { type: 'json' }
 import duets from './duets.json' with { type: 'json' }
+import type { Note } from './track'
+
+export { czerny }
 
 export interface Segment {
   start: number
@@ -26,7 +29,9 @@ const verified = new Map(
     34,
     44,
     53,
+    66,
     77,
+    90,
     101,
     102,
     103,
@@ -44,13 +49,27 @@ const verified = new Map(
     ...czerny.map((s) => s.number),
     ...Array.from({ length: 14 }, (_, i) => 149 + i), // Aylesford, up/down staves
     176, // BWV 928 uses channels 0 and 1, unlike the other notebook editions.
+    179, // Haydn Hob. XVI:27, first movement
+    182, // Haydn Hob. XVI:28, finale
+    183,
+    184,
   ].map((n) => [demoId(n), standardChannels]),
 )
-for (const n of [163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178]) {
+for (const n of [93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188]) {
   verified.set(demoId(n), { right: 1, left: 2 })
 }
 export const supportsHands = (edition: string) => verified.has(edition)
 export const handChannels = (edition: string) => verified.get(edition) ?? standardChannels
+
+// Handel's Prelude, bar 3. Both stems share the same A, recorded only once.
+// Include it in either solo part without doubling it in the full performance.
+const handelPrelude = demoId(154)
+export function notesForHand(edition: string, notes: Note[], hand: Hand) {
+  if (hand === 'both') return notes
+  const channel = handChannels(edition)[hand]
+  const unison = edition === handelPrelude && hand === 'left'
+  return notes.filter((n) => n.channel === channel || (unison && n.start === 5769 && n.key === 57))
+}
 
 // Four bars of 3/4 at a fixed MIDI tempo. Compute each boundary from
 // the start of the recording, rounding only once (as in parseMIDI).

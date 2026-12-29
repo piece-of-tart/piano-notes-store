@@ -4,6 +4,7 @@ import {
   duetCue,
   handChannels,
   handForEdition,
+  notesForHand,
   speeds,
   validSegment,
   type Duet,
@@ -271,8 +272,7 @@ export class Transport {
     // still advances the clock, even across a completely silent loop pass.
     const notes = this.section ?? this.track.notes
     const hand = this.state.duet?.hand ?? this.state.hand
-    const channels = handChannels(fullEdition(this.url))
-    this.activeNotes = hand === 'both' ? notes : notes.filter((n) => n.channel === channels[hand])
+    this.activeNotes = notesForHand(fullEdition(this.url), notes, hand)
     if (hand !== 'both') this.gaps = rests(this.activeNotes, this.track.durationMs, this.state.loop)
     this.request = new AbortController()
     this.startClock(position)

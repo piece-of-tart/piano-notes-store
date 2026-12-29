@@ -41,6 +41,20 @@ func TestClassicalTurns(t *testing.T) {
 		173: {2, 127, map[int]int{1: 262, 2: 215}, "3fdf7b44076b3306f41154da2f0920f15eb167c9379c617190bb9960d94fe1c4", "4b629b29d815d9f253600836a2801444780f20718b74892c502a044da6f85a88"},
 		175: {2, 127, map[int]int{1: 272, 2: 142}, "9cc5f1c500605dd84bb1ea6a66aeafd069c832c6aa60ec3be6e0f87ca08e59d5", "f054a135b9ca9925938c5c46606e56b8adeffcd88b60094995c7823304435b15"},
 		176: {2, 90, map[int]int{0: 406, 1: 247}, "c5539149c91d68669e834aa26028ea5bce32cc3b7b3eb625a990ad9560c636a1", "f83c5ee49e0c38c0307fffd2294e39f8f38b63325466383706cd886592ea8ce3"},
+		179: {3, 90, map[int]int{0: 646, 1: 829}, "087b318c4f5c026191f67271b6bd18541dcb2e6a22f2a2f2799b2a3eb123fe2e", "2f1eb6005ff4d15b39791df25612c574b02c9dd40865781c8919cd946f3e1e24"},
+		180: {3, 90, map[int]int{0: 749, 1: 462}, "966247d3ef29b612d6a964d86cbad1d66926faa8dd9f9c87aaf53cc3499ab9cb", "b3f34ef3d12dac32d9fa549680b2f6625641f744fc2559945907fdd7935caeac"},
+		181: {4, 90, map[int]int{0: 1017, 1: 673}, "d824ecfdd9bcfe118f6f34b2dcc5258a8a8b4a1ad1b2c7250bf174d8001a158c", "f6c6c558f669e80318ff39faf8061825e2ea3b346d2a32be74d5d2de00427e99"},
+		182: {3, 90, map[int]int{0: 657, 1: 461}, "20b0936f22a099f262956ca34d5b92b3e9ab4f3fb5fcf89ece57977c6de57247", "b34a5c54a5dbc467656b2f03af29efefb735fc6b1bc3f6147723edea1505049b"},
+		183: {2, 0, map[int]int{0: 666, 1: 403}, "6033bb3864cf2a965a970df678d80fab2f0c8e87a732054524c0353299ce7a7c", "d105169497a3bf92ee134c65c78eef1e5e7192fa53f2e9fedd4115681fa5a692"},
+		184: {4, 0, map[int]int{0: 978, 1: 769}, "d2abed07bc7a269f4230624e285fe1954cf06d0bdc060c9f360a9a2ca4f1de8a", "7d93b5766f58d7e2f526135d6504eb65bfd1f9922dcf2dd020a01d6022f7329f"},
+		185: {8, 0, map[int]int{0: 1045, 1: 1115}, "7ec91e85df16ded206b1ef4d8e7b1f2a4c1e4ef71aeab862b46c337d729a9ed0", "2361be7e5ad570164438b972f81a818ae80f5d3d0422ca5fe9f82682ab9b896e"},
+		186: {8, 0, map[int]int{0: 1062, 1: 1106}, "a99f21e735b95a222fa4455edcfbb9428485385d97d782fef9373c0e89c897d6", "8854cb50a05e37043c3c7256c0b196f29cd8d3b3ac78a8ed636e749aa1f8e1bb"},
+		187: {7, 127, map[int]int{1: 1109, 2: 966}, "250feb82dc4965569c1a8bb6a64e2201abb84a668457a984bbb817c9dc5333d7", "59e09a0eaa1c049b871f4cec47ea945dacc3d0a038217abfc36fa02e9ac693df"},
+		188: {5, 127, map[int]int{1: 543, 2: 725}, "b80821ca17ae94f4548a29013f8a5263079bb29af26f294a227a67fd3b1cc060", "c6b7daa1f65cdf62b1a78eb60c2c0484a4ddc22a3216553b70cffc8ab2aac5fb"},
+		189: {22, 127, map[int]int{1: 261, 2: 3448, 3: 713, 4: 1845}, "128a4333e8ed8952919fde56e139812ed1c67a99abdf7e38d29a5e131aa11fb1", "81a793066aca5732fadcca654ac6d92f0037cdf531102016d87e2a8e7a462afa"},
+		190: {6, 127, map[int]int{1: 1703, 2: 1031}, "fa348013740258da2b57bbbf7dc00ec70a69849bc62723afaf71bff6e6eea03b", "e4d05090dcc84046317f175fc75c85c59f3327f1966e163b0750dfa766fd49e9"},
+		191: {10, 127, map[int]int{1: 3243, 2: 3137}, "f1e33fdceea69a282920f310c00080f687b25ef99432b477ab2828aa357d86cd", "112b07b84dcf1396e2f9cc50e03b6371dff68e76aa22da235e8875f6ce1ad3a4"},
+		192: {14, 127, map[int]int{1: 2654, 3: 1824}, "94986e3b9b297c7cc6ae65fbe6eef9fca4c966dab5dd50b6917ece0de54ab588", "4f61e34b78fb2d3e0f91830769b914147c71aee379466ccaad4dd7228925177a"},
 	}
 	data, err := os.ReadFile("../../web/src/reader/classicalTurns.json")
 	if err != nil {
@@ -104,7 +118,7 @@ func TestClassicalTurns(t *testing.T) {
 				t.Fatalf("%d: changed source event %+v to %+v", n, old, e)
 			}
 		}
-		if !maps.Equal(counts, want.attacks) || len(levels) < 12 {
+		if !maps.Equal(counts, want.attacks) || want.velocity != 0 && len(levels) < 12 {
 			t.Errorf("%d: attacks %v, %d dynamics", n, counts, len(levels))
 		}
 		seen := map[int]bool{}

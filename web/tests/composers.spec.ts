@@ -4,6 +4,7 @@ import classics from '../../internal/media/classical/catalog.json' with { type: 
 
 const about = (page: Page) => page.getByRole('region', { name: 'Об авторе' })
 const directory = (page: Page) => page.getByRole('region', { name: 'Композиторы' })
+const beethovenWorks = classics.filter((s) => s.composer === 'Людвиг ван Бетховен').length
 
 test('Композиторы · из галереи в справочник, 18 этюдов на одной странице и возврат к поиску', async ({
   page,
@@ -12,7 +13,7 @@ test('Композиторы · из галереи в справочник, 18 
   const authors = directory(page)
   await expect(page.getByRole('article')).toHaveCount(12)
   await authors.scrollIntoViewIfNeeded()
-  await expect(authors.getByRole('link', { name: /Бетховен/ })).toContainText('11 пьес')
+  await expect(authors.getByRole('link', { name: /Бетховен/ })).toContainText(beethovenWorks + ' пьес')
   const all = authors.getByRole('link', { name: 'Все авторы' })
   await all.press('Enter')
   await expect(page).toHaveURL(/\/composers$/)
@@ -131,7 +132,9 @@ test('Композиторы · из списка к Бетховену, уче�
 }) => {
   await page.goto('/?q=Beethoven&maxPrice=0&view=list')
   const cards = page.getByRole('article')
-  await expect(cards).toHaveCount(11)
+  const firstPage = Math.min(12, beethovenWorks)
+  await expect(cards).toHaveCount(firstPage)
+  await expect(page.locator('.storefront-head .count')).toHaveText(String(beethovenWorks))
   const link = cards.nth(7).getByRole('link', { name: 'Людвиг ван Бетховен' })
   await page.evaluate(() => document.fonts.ready)
   await link.focus()
@@ -141,6 +144,11 @@ test('Композиторы · из списка к Бетховену, уче�
   await link.press('Enter')
   await expect(page).toHaveURL(/composer=beethoven/)
   await expect(about(page).getByRole('heading')).toHaveText('Людвиг ван Бетховен')
+  await expect(cards).toHaveCount(beethovenWorks)
+  await expect(page.getByRole('link', { name: 'Соната № 25, соч. 79' })).toHaveAttribute(
+    'href',
+    '/?collection=beethoven-op-79',
+  )
   await expect(page.getByRole('link', { name: 'Патетическая соната' })).toHaveAttribute(
     'href',
     '/?collection=pathetique',
@@ -159,7 +167,7 @@ test('Композиторы · из списка к Бетховену, уче�
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByLabel('Сложность', { exact: true })).toHaveValue('1')
   await page.goBack()
-  await expect(cards).toHaveCount(11)
+  await expect(cards).toHaveCount(firstPage)
   await expect(link).toBeFocused()
   await expect(page.getByRole('searchbox')).toHaveValue('Beethoven')
   await expect(page.getByLabel('Цена', { exact: true })).toHaveValue('0')

@@ -104,6 +104,11 @@ describe('Страницы авторов', () => {
       'burgmuller-etudes': ['burgmuller'],
       'anna-magdalena': [],
       'bach-notebooks': ['bach'],
+      'haydn-sonatas': ['haydn'],
+      'kuhlau-op-20': ['kuhlau'],
+      'mozart-kv457': ['mozart'],
+      'beethoven-op-79': ['beethoven'],
+      'schubert-d935': ['schubert'],
     }
     expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
     for (const cycle of cycles) {
