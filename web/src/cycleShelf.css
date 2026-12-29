@@ -162,6 +162,10 @@
   }
 }
 
+/* covers.webp uses the same four columns and three rows as prints.webp. */
+.art.cover-art {
+  background-image: url('/covers.webp');
+}
 .art.cycle-art {
   overflow: hidden;
   background-image: none;

@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { cycles } from './cycles'
+import { Cover } from './shared'
 import { demoId } from './collections'
 import { handChannels, supportsHands } from './player/practice'
 
@@ -137,6 +140,7 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   'kuhlau-op-20': ['Фридрих Кулау', 232, 233, 234],
   'mozart-kv457': ['Вольфганг Амадей Моцарт', 356, 357, 358],
   'beethoven-op-79': [beethoven, 955, 956, 957],
+  'schubert-d935': ['Франц Шуберт', 1194, 1195, 1721, 1689],
 }
 
 it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {
@@ -225,5 +229,19 @@ it('plays the BWV 849 prelude before its separate fugue in both selections', () 
 
 it('uses a distinct illustration for every collection', () => {
   expect(new Set(cycles.map((cycle) => cycle.cover)).size).toBe(cycles.length)
-  expect(cycles.every((c) => Number.isInteger(c.cover) && c.cover >= 1 && c.cover <= 24)).toBe(true)
+  expect(cycles.every((c) => Number.isInteger(c.cover) && c.cover >= 1 && c.cover <= 36)).toBe(true)
+})
+
+it('uses all twelve 4 × 3 cover positions for covers 25–36 and preserves both earlier sheets', () => {
+  const cover = (n: number) => renderToStaticMarkup(createElement(Cover, { n }))
+  const positions = new Set<string>()
+  for (let i = 1; i <= 12; i++) {
+    expect(cover(i)).toContain('class="art"')
+    expect(cover(i + 12)).toContain('class="art cycle-art"')
+    expect(cover(i + 24)).toBe(cover(i).replace('class="art"', 'class="art cover-art"'))
+    positions.add(cover(i + 24))
+  }
+  expect(positions.size).toBe(12)
+  expect(cover(25)).toContain('background-position:0% 0%')
+  expect(cover(36)).toContain('background-position:100% 100%')
 })

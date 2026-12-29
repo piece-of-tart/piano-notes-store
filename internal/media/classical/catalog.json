@@ -1342,5 +1342,37 @@
     "level": 3,
     "mutopia": 957,
     "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 189,
+    "title": "Экспромт фа минор, D 935 № 1",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1194,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 190,
+    "title": "Экспромт ля-бемоль мажор, D 935 № 2",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1195,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 191,
+    "title": "Экспромт си-бемоль мажор, D 935 № 3",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1721,
+    "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 192,
+    "title": "Экспромт фа минор, D 935 № 4",
+    "composer": "Франц Шуберт",
+    "level": 3,
+    "mutopia": 1689,
+    "source": "Breitkopf & Härtel, 1888"
   }
 ]

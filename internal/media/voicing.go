@@ -51,6 +51,8 @@ var voicingProfiles = map[int]voicing{
 	66: dance, 69: counterpoint, 63: counterpoint, 1010: lyrical, 1616: counterpoint,
 	// Соната соль мажор, Hob. XVI:27. I. Allegro con brio … Соната № 25. III. Vivace
 	185: allegro, 187: allegro, 210: dance, 212: allegro, 955: allegro, 957: allegro,
+	// Шуберт, D 935 № 1 … Шуберт, D 935 № 4
+	1194: allegro, 1195: lyrical, 1721: lyrical, 1689: allegro,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.
@@ -180,8 +182,8 @@ func voiceClassical(mutopia int, result Result) Result {
 	if velocity == 0 {
 		return result
 	}
-	// In the two four-channel Schubert impromptus, 1 and 2 share the upper staff.
-	if mutopia == 1192 || mutopia == 1552 {
+	// In the four-channel Schubert impromptus, 1 and 2 share the upper staff.
+	if mutopia == 1192 || mutopia == 1194 || mutopia == 1552 {
 		treble = 2
 	}
 	events := slices.Clone(result.Full.Events)

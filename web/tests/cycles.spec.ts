@@ -266,6 +266,32 @@ test('Моцарт · из Adagio к полной сонате KV 457 в пор�
   await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
 })
 
+test('Шуберт · два цикла экспромтов и перелистывание второго экспромта D 935', async ({ page }) => {
+  await page.goto('/?composer=schubert')
+  await expect(page.getByRole('link', { name: 'Четыре экспромта', exact: true })).toHaveAttribute(
+    'href',
+    '/?collection=impromptus',
+  )
+  await page.getByRole('link', { name: 'Четыре экспромта, D 935' }).click()
+  await expect(page).toHaveURL('/?collection=schubert-d935')
+  const cover = page.locator('.cycle-hero > .art')
+  await expect(cover).toHaveCSS('background-image', /\/covers\.webp/)
+  await expect(cover).toHaveCSS('background-size', '400% 300%')
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([/D 935 № 1$/, /D 935 № 2$/, /D 935 № 3$/, /D 935 № 4$/])
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(4)
+  await cards.nth(1).getByRole('heading').getByRole('button').click()
+  const reader = page.getByRole('region', { name: 'Просмотр нот' })
+  await expect(reader.getByRole('img', { name: 'Страница 1 из 6' })).toBeVisible({ timeout: 15000 })
+  await expect(reader.getByRole('button', { name: 'Листать за музыкой' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await reader.getByRole('button', { name: 'Следующая страница' }).click()
+  await expect(reader.getByRole('img', { name: 'Страница 2 из 6' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Какую партию слушать' })).toHaveCount(0)
+})
+
 test('Регтаймы · из учебной версии доступны оригиналы в хронологическом порядке', async ({ page }) => {
   await page.goto('/?score=' + demoId(104))
   await page

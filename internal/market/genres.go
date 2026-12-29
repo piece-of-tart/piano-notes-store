@@ -223,4 +223,8 @@ var demoGenres = map[int]string{
 	186: "sonata dramatic energetic classical",        // Соната до минор, KV 457. III. Allegro assai
 	187: "sonata bright energetic classical",          // Соната № 25. I. Presto alla tedesca
 	188: "sonata bright energetic classical",          // Соната № 25. III. Vivace
+	189: "dramatic lyrical classical",                 // Шуберт, D 935 № 1
+	190: "dance calm lyrical classical",               // Шуберт, D 935 № 2
+	191: "lyrical bright classical",                   // Шуберт, D 935 № 3
+	192: "dramatic energetic classical",               // Шуберт, D 935 № 4
 }
