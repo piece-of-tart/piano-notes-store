@@ -1,0 +1,133 @@
+import { demoId } from '../collections'
+import duets from './duets.json' with { type: 'json' }
+
+export interface Segment {
+  start: number
+  end: number
+}
+
+export type Hand = 'both' | 'left' | 'right'
+export type DuetCue = Segment & { first: number; label: string; speed: number; beats: number[] }
+export type Duet = { hand: Exclude<Hand, 'both'>; stage: 'listen' | 'ready' | 'play'; cue: DuetCue }
+export type Practice = Segment & { speed: number; hand?: Hand; example?: boolean | 'shared' | 'duet' }
+export const speeds = [0.5, 0.75, 1, 1.25, 1.5]
+export const shortest = 1000
+export const practiceChanged = 'pianoforma:practice'
+
+// Only these editions have been checked for the right=0, left=1 convention.
+const verified = new Set(
+  [
+    16,
+    19,
+    34,
+    53,
+    101,
+    102,
+    103,
+    104,
+    105,
+    ...duets.map((d) => d.number),
+    120,
+    122,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+  ].map(demoId),
+)
+export const supportsHands = (edition: string) => verified.has(edition)
+
+// Four bars of 3/4 at a fixed MIDI tempo. Compute each boundary from
+// the start of the recording, rounding only once (as in parseMIDI).
+export const duetCues = new Map<string, DuetCue[]>(
+  duets.map(({ number, bpm, speed, firstBars }) => {
+    const micros = Math.round(60_000_000 / bpm)
+    const at = (beat: number) => Math.round((beat * micros) / 1000)
+    return [
+      demoId(number),
+      firstBars.map((first) => {
+        const offset = (first - 1) * 3
+        const beats = Array.from({ length: 12 }, (_, i) => at(offset + i))
+        return {
+          first,
+          label: first + '–' + (first + 3),
+          speed,
+          beats,
+          start: beats[0],
+          end: at(offset + 12),
+        }
+      }),
+    ]
+  }),
+)
+
+export function duetCue(edition: string, segment: Segment) {
+  return duetCues.get(edition)?.find((c) => c.start === segment.start && c.end === segment.end)
+}
+
+// The hand belongs to the player, so 'left' lets the learner play the melody.
+export function duetExample(edition: string, hand: Duet['hand'] = 'left', speed?: number, first = 1) {
+  const phrase = duetCues.get(edition)?.find((c) => c.first === first)
+  if (!phrase || (hand !== 'left' && hand !== 'right')) return
+  const tempo = speed ?? phrase.speed
+  if (!speeds.includes(tempo)) return
+  return { start: phrase.start, end: phrase.end, speed: tempo, example: 'duet', hand } as const
+}
+
+export function handForEdition(edition: string, value: unknown): Hand | undefined {
+  if (!supportsHands(edition)) return
+  return value === 'left' || value === 'right' ? value : 'both'
+}
+
+function storedHand(key: string, value: unknown) {
+  return handForEdition(key.slice(key.lastIndexOf('.') + 1), value)
+}
+
+export function practiceKey(userId: string, edition: string) {
+  return 'pianoforma.practice.' + userId + '.' + edition
+}
+
+export function writePractice(key: string, value?: Practice) {
+  if (value?.example) return
+  if (value) {
+    const { start, end, speed } = value
+    const hand = storedHand(key, value.hand)
+    localStorage.setItem(key, JSON.stringify({ start, end, speed, hand, updatedAt: Date.now() }))
+  } else localStorage.removeItem(key)
+  // The native storage event only reaches other tabs.
+  window.dispatchEvent(new Event(practiceChanged))
+}
+
+export function validSegment(segment: Segment, duration: number) {
+  const { start, end } = segment
+  return (
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 0 &&
+    end <= duration &&
+    end - start >= shortest
+  )
+}
+
+export function readPractice(
+  key: string,
+  duration: number,
+  snapshot?: string | null,
+): (Practice & { updatedAt?: number }) | undefined {
+  try {
+    const saved = JSON.parse((snapshot === undefined ? localStorage.getItem(key) : snapshot) ?? 'null')
+    if (saved && !saved.example && validSegment(saved, duration) && speeds.includes(saved.speed)) {
+      return {
+        start: saved.start,
+        end: saved.end,
+        speed: saved.speed,
+        hand: storedHand(key, saved.hand),
+        updatedAt: Number.isSafeInteger(saved.updatedAt) ? saved.updatedAt : undefined,
+      }
+    }
+  } catch {
+    // The local bookmark is optional, including in private browsing.
+  }
+}

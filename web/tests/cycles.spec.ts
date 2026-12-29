@@ -1,0 +1,234 @@
+import { test, expect } from '@playwright/test'
+import { demoId } from '../src/collections'
+
+test('BWV 849 · прелюдия всегда звучит первой, поиск можно уточнить до фуги', async ({ page }) => {
+  const query = page.getByRole('searchbox')
+  const results = page.getByRole('article')
+  const prelude = 'Прелюдия до-диез минор, BWV 849'
+  const fugue = 'Фуга до-диез минор, BWV 849'
+  await page.goto('/?q=BWV849')
+  await expect(results).toHaveCount(2)
+  const listen = page.getByRole('button', { name: 'Слушать обе части' })
+  const start = page.waitForResponse('**/api/media/' + demoId(86) + '/full.json')
+  await listen.click()
+  expect((await start).ok()).toBe(true)
+  const player = page.getByRole('region', { name: 'MIDI-плеер' })
+  await expect(player).toContainText(prelude)
+  await player.getByLabel('Следующая пьеса').click()
+  await expect(player).toContainText(fugue)
+  await query.fill('Фуга BWV 849')
+  await expect(results).toHaveCount(1)
+  await expect(listen).toHaveCount(0)
+  await expect(results).toContainText(fugue)
+  await page.getByRole('link', { name: /Прелюдия и фуга до-диез минор/ }).click()
+  await expect(page).toHaveURL(/collection=bwv-849/)
+  await expect(results.locator('h3')).toHaveText([prelude, fugue])
+  await page.goBack()
+  await expect(query).toHaveValue('Фуга BWV 849')
+  await expect(results).toHaveCount(1)
+})
+
+test('Сборники · очередь охватывает все 18 этюдов и учитывает порядок в сборнике', async ({ page }) => {
+  await page.goto('/')
+  const section = page.getByRole('region', { name: 'Циклы и сборники' })
+  const links = section.getByRole('link')
+  await expect(links).toHaveCount(4)
+  await section.getByRole('button', { name: /Все сборники/ }).click()
+  await expect(links).toHaveCount(16)
+  await section.getByRole('link', { name: /Лёгкие этюды/ }).click()
+  await expect(page).toHaveURL(/collection=burgmuller-etudes/)
+  const results = page.getByRole('article')
+  await expect(results).toHaveCount(18)
+  await expect(results.first()).toContainText('Искренность')
+  await expect(results.last()).toContainText('Беспокойство')
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog').getByRole('listitem')
+  await expect(queue).toHaveCount(18)
+  await expect(queue.nth(1)).toContainText('Арабеска')
+  await expect(queue.last()).toContainText('Беспокойство')
+})
+
+test('Из нот · переход к сюите сохраняет точную аранжировку в истории', async ({ page }) => {
+  await page.goto('/?score=' + demoId(103))
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('link', { name: /Пер Гюнт/ }).click()
+  await expect(page).toHaveURL(/collection=peer-gynt/)
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await page.goBack()
+  await expect(dialog.getByRole('button', { name: 'Средний', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test('Первые менуэты · все три пьесы подходят для 49 клавиш и занимают по странице', async ({ page }) => {
+  await page.goto('/?collection=first-minuets&keys=36-84')
+  await expect(page.getByRole('heading', { name: 'Первые менуэты' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Убрать фильтр — 49 клавиш/ })).toBeVisible()
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([
+    'Менуэт фа мажор, KV 2',
+    'Менуэт соль мажор, BWV Anh. 114',
+    'Менуэт соль минор, BWV Anh. 115',
+  ])
+  await expect(cards.getByText('1 стр.', { exact: true })).toHaveCount(3)
+})
+
+test('Танцы · из бесплатной классики к тетради и обратно к нужному менуэту', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 780 })
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  const program = shelf.getByRole('link', { name: /Шесть менуэтов и мюзет/ })
+  await expect(program).toContainText('7 пьес')
+  await program.press('Enter')
+  await expect(page).toHaveURL('/?collection=dance-steps')
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([
+    /BWV Anh\. 114$/,
+    /BWV Anh\. 115$/,
+    /BWV Anh\. 113$/,
+    /BWV Anh\. 116$/,
+    'Менуэт ре минор',
+    'Менуэт II ре мажор (Трио)',
+    /BWV Anh\. 126$/,
+  ])
+  await expect(cards.getByText('1 стр.', { exact: true })).toHaveCount(7)
+  await expect(cards.nth(2).getByRole('link')).toHaveCount(0)
+  await cards.nth(2).getByRole('heading').getByRole('button').press('Enter')
+  await expect(page).toHaveURL((url) => url.searchParams.get('score') === demoId(123))
+  const dialog = page.getByRole('dialog')
+  const related = dialog.getByRole('navigation', { name: 'В сборниках' })
+  await expect(related.getByRole('link')).toHaveCount(1)
+  await related.getByRole('link', { name: /Из тетради Анны Магдалены/ }).press('Enter')
+  await expect(page).toHaveURL('/?collection=anna-magdalena')
+  await expect(cards).toHaveCount(10)
+  await expect(cards.first()).toContainText('BWV Anh. 113')
+  await expect(cards.nth(7)).toContainText('BWV Anh. 126')
+  await page.goBack()
+  await expect(dialog).toContainText('BWV Anh. 113')
+  await page.goBack()
+  await expect(cards).toHaveCount(7)
+  await expect(cards.getByRole('link', { name: 'Кристиан Петцольд' })).toHaveCount(2)
+  await cards.nth(5).getByRole('link', { name: 'Георг Фридрих Гендель' }).press('Enter')
+  await expect(page).toHaveURL('/?composer=handel')
+  await expect(cards).toHaveCount(6)
+  await page.getByRole('link', { name: 'Шесть менуэтов и мюзет' }).click()
+  await expect(page).toHaveURL('/?collection=dance-steps')
+})
+
+test('Танцы · на 49 клавишах доступны первые пять менуэтов и мюзет', async ({ page }) => {
+  await page.goto('/?collection=dance-steps&keys=36-84')
+  const cards = page.getByRole('article')
+  await expect(cards).toHaveCount(6)
+  await expect(cards.filter({ hasText: 'Трио' })).toHaveCount(0)
+  await expect(cards.last()).toContainText('Мюзет ре мажор, BWV Anh. 126')
+  await page.getByLabel('Сложность', { exact: true }).selectOption('1')
+  await expect(cards).toHaveCount(5)
+  await expect(cards.last()).toContainText('Менуэт ре минор')
+})
+
+test('Патетическая соната · из второй части открывается очередь от вступления до рондо', async ({ page }) => {
+  await page.goto('/?score=' + demoId(36))
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: /Патетическая соната/ })
+    .click()
+  await expect(page).toHaveURL(/collection=pathetique/)
+  const movements = [
+    'Патетическая соната. I. Grave — Allegro molto e con brio',
+    'Патетическая соната. II. Adagio cantabile',
+    'Патетическая соната. III. Rondo',
+  ]
+  await expect(page.getByRole('article').locator('h3')).toHaveText(movements)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await expect(page.getByRole('region', { name: 'MIDI-плеер' })).toContainText(movements[0])
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(movements)
+})
+
+test('Регтаймы · из учебной версии доступны оригиналы в хронологическом порядке', async ({ page }) => {
+  await page.goto('/?score=' + demoId(104))
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: /Регтаймы Джоплина/ })
+    .click()
+  await expect(page).toHaveURL(/collection=joplin-rags/)
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([
+    'Регтайм «Кленовый лист»',
+    'Peacherine Rag',
+    'Sun Flower Slow Drag',
+    'Артист эстрады (The Entertainer)',
+    'Search-Light Rag',
+    'Sugar Cane',
+    'Pineapple Rag',
+    'Утешение (Solace)',
+  ])
+  await expect(cards.nth(2)).toContainText('Скотт Джоплин и Скотт Хейден')
+  await cards.nth(3).getByRole('heading').getByRole('button').click()
+  await expect(page).toHaveURL(new RegExp(demoId(22)))
+})
+
+test('Финалы сонат · от третьей части «Патетической» к пяти финалам и обратно', async ({ page }) => {
+  const movements = [
+    'Соната № 19. II. Rondo. Allegro',
+    'Соната № 20. II. В темпе менуэта',
+    'Патетическая соната. III. Rondo',
+    '«Аппассионата», соч. 57. III. Allegro ma non troppo — Presto',
+    'Соната № 2, соч. 35. IV. Финал. Presto',
+  ]
+  const cards = page.getByRole('article')
+  const related = page.getByRole('dialog').getByRole('navigation', { name: 'В сборниках' })
+  await page.goto('/?collection=pathetique')
+  await cards.getByRole('button', { name: movements[2], exact: true }).click()
+  await expect(related.getByRole('link')).toHaveCount(1)
+  await related.getByRole('link', { name: /Финалы сонат/ }).press('Enter')
+  await expect(page).toHaveURL('/?collection=sonata-finales')
+  await expect(cards.locator('h3')).toHaveText(movements)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(movements)
+  await page.keyboard.press('Escape')
+  await cards.getByRole('button', { name: movements[2], exact: true }).click()
+  await expect(related.getByRole('link')).toHaveCount(1)
+  await related.getByRole('link', { name: /Патетическая соната/ }).click()
+  await expect(page).toHaveURL('/?collection=pathetique')
+  await expect(cards).toHaveCount(3)
+})
+
+test('Финалы сонат · с полки к Шопену и обратно в общий сборник', async ({ page }) => {
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  const program = shelf.getByRole('link', { name: /Финалы сонат/ })
+  await expect(program).toContainText('5 частей')
+  await program.click()
+  const cards = page.getByRole('article')
+  await cards.getByRole('link', { name: 'Фридерик Шопен' }).click()
+  await expect(page).toHaveURL('/?composer=chopin')
+  await expect(cards).toHaveCount(8)
+  const returnLink = page.getByRole('link', { name: 'Финалы сонат' })
+  await returnLink.press('Enter')
+  await expect(page).toHaveURL('/?collection=sonata-finales')
+  await expect(cards).toHaveCount(5)
+  await page.goBack()
+  await expect(returnLink).toBeFocused()
+})
+
+test('В поиске все части сонаты играют по порядку, фильтр не добавляет пропущенные части', async ({
+  page,
+}) => {
+  await page.goto('/?q=Патетическая')
+  const ordered = page.getByRole('button', { name: 'Слушать по порядку' })
+  await ordered.click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog').getByRole('listitem')
+  await expect(queue.locator('b')).toHaveText([/I\. Grave/, /II\. Adagio/, /III\. Rondo/])
+  await page.keyboard.press('Escape')
+  await page.getByLabel('Жанр', { exact: true }).selectOption('dramatic')
+  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(ordered).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Слушать подряд' })).toBeVisible()
+})

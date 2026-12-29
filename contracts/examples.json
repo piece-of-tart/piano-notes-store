@@ -1,0 +1,44 @@
+{
+  "SalesStatus": {"paused":false},
+  "FavoriteChange": {"action":"add","scoreIds":["10000000-0000-4000-8000-000000000001"]},
+  "PieceRequest": {"id":"a31a4ac7-21e0-4844-9c75-77d42242feb1","title":"Утренний туман","artist":"Иван Лисов","level":1},
+  "RequestEdition": {"id":"10000000-0000-4000-8000-000000000101","title":"К Элизе, WoO 59","composer":"Людвиг ван Бетховен","level":1,"excerpt":true,"pages":1,"price":0},
+  "RequestMatch": {
+    "request":{"id":"b36deafb-0a11-4140-a866-7ba96a46b944","title":"К Элизе, WoO 59","artist":"Людвиг ван Бетховен","level":1},
+    "status":"excerpt","total":1,
+    "editions":[{"id":"10000000-0000-4000-8000-000000000101","title":"К Элизе, WoO 59","composer":"Людвиг ван Бетховен","level":1,"excerpt":true,"pages":1,"price":0}]
+  },
+  "PieceRequestChange": {"action":"add","title":"Утренний туман","artist":"Иван Лисов","level":1},
+  "RequestedPiece": {"title":"Утренний туман","artist":"Иван Лисов","level":1,"count":3},
+  "CorrectionInput": {"key":"lesson-001","kind":"mismatch","page":2,"positionMs":62500,"bar":26,"hand":"left"},
+  "CorrectionDecision": {"status":"confirmed"},
+  "Correction": {
+    "id":"a31a4ac7-21e0-4844-9c75-77d42242feb1","scoreId":"10000000-0000-4000-8000-000000000103",
+    "title":"В пещере горного короля","composer":"Эдвард Григ","arranger":"Полная учебная версия · Марш с постепенным ускорением",
+    "level":2,"kind":"mismatch","page":2,"positionMs":62500,"bar":26,"hand":"left",
+    "status":"pending","createdAt":"2026-12-15T00:00:00Z"
+  },
+  "ReviewChange": {"action":"save","review":{"rating":4,"difficulty":"asListed"}},
+  "ReviewSummary": {"count":0,"average":0,"easier":0,"asListed":0,"harder":0,"canReview":false,"mine":null},
+  "Credentials": {"email":"buyer@piano.test","password":"piano-demo"},
+  "Publication": {"title":"Тема для начинающих","composer":"Автор","arranger":"Мария Ланская","excerpt":true,"tonality":"Am","price":15000,"level":1,"cover":2,"rights":true},
+  "User": {"id":"buyer-id","name":"Слушатель","email":"buyer@piano.test","role":"buyer"},
+  "Keyboard": {"low":35,"high":85},
+  "Arrangement": {
+    "id":"10000000-0000-4000-8000-000000000103",
+    "level":2,"original":false,"arranger":"Полная учебная версия · Марш с постепенным ускорением",
+    "price":0,"pages":4,"durationMs":191106,"tonality":"Bm","keyboard":{"low":35,"high":85}
+  },
+  "Score": {
+    "id":"10000000-0000-4000-8000-000000000001",
+    "workId":"10000000-0000-4000-8000-000000000001",
+    "title":"Лунная дорожка","arranger":"","composer":"Анна Ветрова",
+    "genres":["calm","lyrical"],"tonality":"Am",
+    "level":2,"price":29000,"cover":1,"pages":2,"durationMs":101053,"previewMs":25263,
+    "state":"published","reason":"","owned":false,"history":[]
+  },
+  "Purchase":{"scoreId":"10000000-0000-4000-8000-000000000001","key":"key-001"},
+  "Order":{"id":"order-id","scoreId":"10000000-0000-4000-8000-000000000001","title":"Лунная дорожка","composer":"Анна Ветрова","arranger":"","level":2,"pages":2,"amount":29000,"currency":"RUB","status":"pending","createdAt":"2026-12-15T00:00:00Z","paymentUrl":"/checkout/order-id"},
+  "Webhook":{"eventId":"test-event","orderId":"order-id","amount":29000,"currency":"RUB","status":"paid"},
+  "Error":{"error":"Нет доступа к этому изданию"}
+}

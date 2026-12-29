@@ -1,0 +1,65 @@
+/* Keep the title hit area and transport controls above the illustration. */
+.gallery-sample {
+  display: block;
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+.gallery-leaf {
+  position: absolute;
+  inset: 7% 55px 60px 5%;
+  visibility: hidden;
+  padding: 2px;
+  border-radius: 3px;
+  background: #fffcf3;
+  box-shadow:
+    0 2px 0 #e8dfce,
+    0 5px 16px #2c201d40;
+}
+.gallery-leaf[data-visible='true'] {
+  visibility: visible;
+}
+.gallery-leaf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.rows .gallery-sample {
+  height: 100%;
+}
+.rows .gallery-leaf {
+  inset: 15% 6% 15% 68px;
+}
+@media (max-width: 700px) {
+  .gallery-leaf {
+    inset: 6% 45px 49px 5%;
+  }
+  /* The list puts pause in the middle on phones. Use the space above it
+     without moving the button or increasing the row height. */
+  .rows .gallery-sample {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    height: auto;
+  }
+  .rows .gallery-leaf {
+    inset: 5px 5% calc(50% + 24px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-leaf[data-visible='true'] {
+    animation: unfold-sample 320ms ease-out both;
+  }
+  @keyframes unfold-sample {
+    from {
+      opacity: 0;
+      transform: translateY(9%) rotate(-2deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

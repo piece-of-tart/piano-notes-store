@@ -1,0 +1,82 @@
+[
+  {
+    "number": 101,
+    "base": 13,
+    "excerpt": true,
+    "level": 1,
+    "title": "К Элизе, WoO 59",
+    "composer": "Людвиг ван Бетховен",
+    "arranger": "Учебный фрагмент · Главная тема с опорными басами",
+    "source": "Breitkopf & Härtel, 1888 · Mutopia № 931"
+  },
+  {
+    "number": 102,
+    "base": 18,
+    "excerpt": true,
+    "level": 1,
+    "title": "В пещере горного короля",
+    "composer": "Эдвард Григ",
+    "arranger": "Учебный фрагмент · Тема в ля миноре",
+    "source": "The University Society, 1918 · Mutopia № 1888"
+  },
+  {
+    "number": 103,
+    "base": 18,
+    "excerpt": false,
+    "level": 2,
+    "title": "В пещере горного короля",
+    "composer": "Эдвард Григ",
+    "arranger": "Полная учебная версия · Марш с постепенным ускорением",
+    "source": "The University Society, 1918 · Mutopia № 1888"
+  },
+  {
+    "number": 104,
+    "base": 22,
+    "excerpt": true,
+    "level": 1,
+    "title": "Артист эстрады (The Entertainer)",
+    "composer": "Скотт Джоплин",
+    "arranger": "Учебный фрагмент · Первая тема с простым басом",
+    "source": "Reproduction of original edition (1902) · Mutopia № 263"
+  },
+  {
+    "number": 105,
+    "base": 22,
+    "excerpt": true,
+    "level": 2,
+    "title": "Артист эстрады (The Entertainer)",
+    "composer": "Скотт Джоплин",
+    "arranger": "Учебный фрагмент · Вступление и две темы с синкопами",
+    "source": "Reproduction of original edition (1902) · Mutopia № 263"
+  },
+  {
+    "number": 128,
+    "base": 16,
+    "excerpt": false,
+    "level": 1,
+    "title": "Прелюдия ми минор, соч. 28 № 4",
+    "composer": "Фридерик Шопен",
+    "arranger": "Полная учебная версия · Мелодия и певучий бас",
+    "source": "Peters, 1879 · Mutopia № 468"
+  },
+  {
+    "number": 129,
+    "base": 19,
+    "excerpt": false,
+    "level": 1,
+    "title": "Грёзы, соч. 15 № 7",
+    "composer": "Роберт Шуман",
+    "arranger": "Полная учебная версия · Мелодия над долгими басами",
+    "source": "Leichte Stucke, 1900 · Mutopia № 504"
+  },
+  {
+    "number": 130,
+    "base": 34,
+    "excerpt": false,
+    "level": 1,
+    "title": "О чужих странах и людях, соч. 15 № 1",
+    "composer": "Роберт Шуман",
+    "arranger": "Полная учебная версия · Ровные восьмые без триолей",
+    "source": "Leichte Stucke, 1900 · Mutopia № 354"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  { "number": 106, "bpm": 140, "speed": 0.5, "firstBars": [1, 5, 3] },
+  { "number": 107, "bpm": 140, "speed": 0.5, "firstBars": [1, 5, 3] },
+  { "number": 108, "bpm": 60, "speed": 0.75, "firstBars": [1, 5, 3] },
+  { "number": 123, "bpm": 120, "speed": 0.5, "firstBars": [1, 5, 3] },
+  { "number": 124, "bpm": 125, "speed": 0.5, "firstBars": [1, 5, 3] }
+]

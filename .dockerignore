@@ -1,0 +1,23 @@
+# Build only from code and bundled examples. Never include the local store,
+# dumps, Go binaries or environment files in the Docker build context.
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!contracts/
+!contracts/**
+!internal/
+!internal/**
+!tests/
+!tests/fixtures/
+!tests/fixtures/**
+!web/
+!web/**
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+**/.env*
+**/*.log
+**/__pycache__/

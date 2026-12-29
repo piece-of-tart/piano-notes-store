@@ -1,0 +1,256 @@
+dialog.wide:has(.mood-picker) {
+  width: min(660px, 94vw);
+  background: var(--paper);
+}
+.mood-picker > p,
+.mood-keep p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mood-picker > p[role] {
+  margin-top: 18px;
+}
+.mood-keep button {
+  margin: 10px 8px 0 0;
+}
+.mood-keep button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: #e4efe8;
+}
+.mood-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 21px 0;
+}
+.mood-grid button {
+  flex: 1 1 28%;
+  min-width: 0;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.mood-picture {
+  display: grid;
+  align-content: center;
+  height: clamp(60px, 17vw, 77px);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: var(--tint);
+}
+.mood-picture .art {
+  transition: transform 200ms ease;
+}
+.mood-grid button[aria-pressed='true'] {
+  color: var(--accent);
+}
+.mood-grid [aria-pressed='true'] .mood-picture {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mood-grid button:focus-visible {
+  outline-offset: 6px;
+}
+.mood-picture svg {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 23px;
+  height: 23px;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 3px;
+  border-radius: 50%;
+  border: 1.5px solid white;
+  stroke-width: 3;
+}
+.mood-grid button > span:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 3px 0;
+  gap: 4px;
+}
+.mood-grid small,
+.mood-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.mood-sample {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #e6efe8;
+  color: var(--hover);
+}
+.mood-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.mood-track h3 {
+  font: 600 21px/1.26 var(--serif);
+  letter-spacing: -0.02em;
+}
+.mood-sample p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.mood-play {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.mood-play:hover {
+  background: var(--hover);
+}
+.mood-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px -5px 0 0;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.mood-time progress {
+  width: 100%;
+  min-width: 0;
+  height: 4px;
+  appearance: none;
+  background: #c1d6ca;
+  border: none;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.mood-time progress::-webkit-progress-bar {
+  background: #c1d6ca;
+}
+.mood-time progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.mood-time progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.mood-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.mood-footer .link {
+  min-height: 44px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mood-grid button:hover .art {
+    transform: scale(1.05);
+  }
+}
+@media (max-width: 540px), (max-height: 740px) {
+  dialog.wide:has(.mood-picker) .dialogBody {
+    padding: 22px 16px 16px;
+  }
+  .mood-picker h2 {
+    font-size: 26px;
+  }
+  .mood-grid {
+    gap: 12px 10px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .mood-grid button > span:last-child {
+    justify-content: center;
+    padding: 7px 0 0;
+  }
+  .mood-grid small {
+    font-size: 11px;
+  }
+  .mood-sample {
+    padding: 14px;
+  }
+  .mood-track {
+    gap: 10px;
+  }
+  .mood-track h3 {
+    font-size: 18px;
+  }
+  .mood-sample p,
+  .mood-picker > p {
+    font-size: 13px;
+  }
+  .mood-time {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .mood-footer {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .mood-footer .primary {
+    padding-inline: 12px;
+  }
+}
+/* Fill short rows. Four choices are easier to scan in two equal pairs. */
+.mood-grid:has(> :nth-child(4):last-child) button {
+  flex-basis: 45%;
+}
+.mood-grid:has(> :only-child) .mood-picture {
+  height: clamp(86px, 20vw, 120px);
+}
+@media (max-width: 390px) {
+  .mood-grid button {
+    flex-basis: 45%;
+  }
+  .mood-picture {
+    height: clamp(44px, 13.5vw, 53px);
+  }
+  .mood-footer {
+    font-size: 13px;
+    flex-wrap: wrap-reverse;
+  }
+  .mood-footer .primary {
+    padding-inline: 8px;
+  }
+  .mood-footer .link svg {
+    display: none;
+  }
+}
+
+.mood-time button:has(.lucide-volume-x) {
+  color: #96253e;
+  background: #fff;
+}
+@media (max-width: 540px) {
+  .mood-grid:has(> :nth-child(3):last-child) button {
+    flex-basis: 28%;
+  }
+  .mood-grid:has(> :nth-child(3):last-child) button > span:last-child {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+  .mood-grid:has(> :nth-child(3):last-child) .mood-picture {
+    height: clamp(50px, 16vw, 77px);
+  }
+}
+@media (max-width: 390px) and (max-height: 690px) {
+  .mood-grid {
+    margin: 12px 0;
+    gap: 8px 10px;
+  }
+  .mood-sample {
+    padding: 10px;
+  }
+  .mood-footer {
+    margin-top: 6px;
+  }
+}

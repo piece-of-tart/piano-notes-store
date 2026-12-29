@@ -1,0 +1,64 @@
+piano-course-20261230-2f53
+2026-12-30T02:11:25+03:00
+
+$ docker compose --profile app ps -a
+service  state    health   exitCode
+api      running  healthy  0
+db       running  healthy  0
+seed     exited            0
+storage  running  healthy  0
+worker   running           0
+
+$ curl -fsS http://127.0.0.1:48082/ready
+{"ok":true}
+
+$ curl -fsS http://127.0.0.1:48082/metrics
+piano_queued_jobs 0
+piano_payment_errors 0
+piano_sales_paused 0
+piano_overdue_orders 0
+piano_oldest_pending_seconds 0
+
+GET /api/scores?q=BWV849
+Фуга до-диез минор, BWV 849
+Прелюдия до-диез минор, BWV 849
+
+GET /api/scores?sort=duration&limit=5
+{"error":"Неизвестный порядок сортировки"}
+HTTP 400
+
+$ docker compose --profile app exec -T api piano sales pause
+{"paused":true}
+db / storage / seed
+db  0559c5e89eac
+storage  01029d9562e2
+seed  772dfb5aac93
+
+$ curl -fsS http://127.0.0.1:48082/api/sales-status
+{"paused":true}
+piano_sales_paused 1
+{"total":122}
+GET /api/media/10000000-0000-4000-8000-000000000001/preview.png
+95dc1abcb9b5ba0383554a283519af52ef0127dad3445957bfd3fff30d5f1938  -
+
+$ docker compose --profile app stop api worker
+$ docker compose --profile app up -d --force-recreate --no-deps --wait db storage
+$ docker compose --profile app up -d --no-deps --wait api worker
+
+Docker: address already in use (127.0.0.1:48082). Retried after TIME-WAIT.
+$ docker compose --profile app up -d --no-deps --wait api worker
+db / storage / seed
+db  492c275a61da
+storage  e39e64b15744
+seed  772dfb5aac93
+
+$ curl -fsS http://127.0.0.1:48082/api/sales-status
+{"paused":true}
+piano_sales_paused 1
+{"total":122}
+GET /api/media/10000000-0000-4000-8000-000000000001/preview.png
+95dc1abcb9b5ba0383554a283519af52ef0127dad3445957bfd3fff30d5f1938  -
+
+$ docker compose --profile app exec -T api piano sales resume
+{"paused":false}
+piano_sales_paused 0

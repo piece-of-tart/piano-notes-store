@@ -1,0 +1,220 @@
+.correction-control {
+  display: flex;
+  justify-content: center;
+  height: 40px;
+  border-top: 1px solid var(--line);
+  background: #fafaf7;
+  color: var(--accent);
+}
+.correction-control button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  outline-offset: -3px;
+}
+.correction-control button + button {
+  border-left: 1px solid var(--line);
+}
+.correction-control button:hover {
+  background: var(--tint);
+}
+@container (width < 300px) {
+  .correction-control button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+dialog.correction-dialog {
+  width: min(460px, 94vw);
+  padding: clamp(16px, 4vw, 26px);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+.correction-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.correction-title h2 {
+  font-size: clamp(21px, 5vw, 26px);
+  outline: none;
+}
+.correction-title .icon {
+  background: var(--tint);
+}
+.correction-edition {
+  padding: 12px 14px;
+  margin-block: 14px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  line-height: 1.5;
+}
+.correction-edition b {
+  font-size: 16px;
+}
+.correction-edition p,
+.correction-dialog fieldset p:not(.error),
+.correction-history p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.correction-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+.correction-dialog label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  font-weight: 650;
+}
+.correction-dialog .field {
+  min-width: 0;
+  padding: 10px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.correction-dialog .field::placeholder {
+  font-size: 13px;
+}
+.correction-numbers {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 12px;
+}
+.correction-dialog .correction-time,
+.correction-sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  padding: 12px;
+  border-radius: 10px;
+  background: #e7efeb;
+}
+.correction-time input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.correction-history {
+  padding: 0;
+  list-style: none;
+  margin-block: 6px 12px;
+}
+.correction-history li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+}
+.correction-history span {
+  display: block;
+  font-weight: 650;
+  color: var(--accent);
+  margin-top: 5px;
+}
+.correction-dialog > .secondary {
+  margin-top: 14px;
+  width: 100%;
+}
+
+.correction-pages {
+  scroll-margin-top: 85px;
+}
+.correction-paging {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.correction-queue {
+  padding-top: 28px;
+  font-size: 14px;
+}
+.correction-queue > p {
+  max-width: 76ch;
+  padding-bottom: 14px;
+}
+.correction-row {
+  border-top: 1px solid var(--line);
+  padding-block: 22px;
+}
+.correction-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  align-items: center;
+}
+.correction-summary h3 {
+  font: 500 21px/1.3 var(--serif);
+  margin-top: 4px;
+}
+.correction-summary small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.correction-status {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--tint);
+}
+.correction-status.pending {
+  color: #825223;
+  background: #fcf0d7;
+}
+.correction-status.confirmed {
+  color: var(--accent);
+  background: #e7efeb;
+}
+.correction-summary button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.correction-inspection {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.correction-inspection button {
+  padding-inline: 14px;
+}
+.correction-inspection .error {
+  flex-basis: 100%;
+}
+@media (max-width: 790px) {
+  .correction-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .correction-summary > div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 560px) {
+  .correction-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .correction-inspection,
+  .correction-inspection .studio-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,402 @@
+.author-link {
+  position: relative;
+  z-index: 2;
+  text-decoration: underline;
+  text-decoration-color: #41655c55;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.author-link:hover,
+.composer-tile:hover,
+.composer-choice:hover strong {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.author-link:focus-visible {
+  outline-offset: -1px;
+}
+.composer-shelf {
+  border-top: 1px solid var(--line);
+  padding-block: 34px 42px;
+}
+.composer-shelf .composer-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  min-height: 160px;
+}
+.composer-tile {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.composer-tile b,
+.composer-tile small {
+  display: block;
+}
+.composer-tile b {
+  font: 600 clamp(17px, 1.35vw, 22px)/1.25 var(--serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.composer-tile small {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.composer-tile > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.composer-shelf .composer-tile {
+  flex-direction: column;
+  text-align: center;
+}
+.composer-portrait,
+.composer-print {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  flex: none;
+  position: relative;
+  align-self: center;
+  isolation: isolate;
+}
+.composer-portrait > span,
+.composer-print .art {
+  position: absolute;
+  inset: -1%;
+  width: 102%;
+  height: 102%;
+  transition: transform 0.35s;
+}
+.composer-portrait > span {
+  background-image: url('/composers.webp');
+  background-size: 300% 200%;
+}
+.composer-print .art {
+  width: 153%;
+  left: -26.5%;
+}
+.composer-tile:hover .composer-portrait > span {
+  transform: scale(1.05);
+}
+.composer-shelf .composer-portrait {
+  border-radius: 50%;
+  width: 84%;
+  max-width: 164px;
+}
+.directory {
+  padding-block: 26px 52px;
+}
+.directory-intro {
+  display: grid;
+  grid-template-columns: 1fr minmax(270px, 36%);
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.directory-intro .link {
+  grid-column: 1/-1;
+  justify-self: start;
+  min-height: 36px;
+  font-size: 14px;
+}
+.directory-intro h1 {
+  font-size: clamp(34px, 4.2vw, 52px);
+}
+.directory .composer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.directory .composer-tile {
+  padding-block: 17px;
+  border-top: 1px solid var(--line);
+}
+.directory .composer-tile > :first-child {
+  border-radius: 12px;
+  width: clamp(72px, 7vw, 100px);
+}
+.directory .composer-tile .composer-portrait {
+  border-radius: 50%;
+  width: clamp(68px, 6.6vw, 92px);
+}
+.composer-search {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  color: var(--muted);
+  padding: 4px 8px 4px 16px;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.composer-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #15544633;
+}
+.composer-search input {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  height: 40px;
+  outline: 0;
+  border: none;
+  font-size: 16px;
+  background: none;
+}
+.composer-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.composer-trail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+.composer-trail a {
+  min-height: 38px;
+}
+.composer-hero {
+  border-radius: 20px;
+  background: #f2ecdd;
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.7vw, 40px);
+  padding: clamp(22px, 2.2vw, 36px);
+}
+.composer-hero:has(.composer-print) {
+  background: #e8eee7;
+}
+.composer-hero .composer-portrait,
+.composer-hero .composer-print {
+  width: clamp(144px, 16vw, 214px);
+  border-radius: 50%;
+}
+.composer-hero.concise .composer-portrait,
+.composer-hero.concise .composer-print {
+  width: 86px;
+}
+.composer-bio {
+  flex: 1;
+  min-width: 0;
+  max-width: 660px;
+}
+.composer-bio h1 {
+  font-size: clamp(34px, 3.3vw, 49px);
+  line-height: 1.13;
+  text-wrap: balance;
+  letter-spacing: -0.04em;
+}
+.composer-bio p {
+  margin-top: 14px;
+  font-size: clamp(14px, 1.09vw, 16px);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.composer-pick {
+  width: 30%;
+  margin-left: auto;
+  padding: 18px 22px;
+  background: #fffef9da;
+  border-radius: 16px;
+}
+.composer-pick > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.composer-pick small,
+.composer-bio small {
+  display: block;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.composer-choice {
+  text-align: left;
+  text-wrap: pretty;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.composer-choice strong {
+  display: block;
+  font: 600 clamp(18px, 1.36vw, 22px)/1.3 var(--serif);
+  letter-spacing: -0.025em;
+}
+.composer-choice span {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.author-related {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 25px;
+  margin-top: 12px;
+}
+.author-related a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 36px;
+}
+.author-related a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1050px) {
+  .directory .composer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .composer-hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px 28px;
+  }
+  .composer-hero:has(.composer-pick) > span {
+    grid-row: span 2;
+    width: clamp(180px, 23vw, 238px);
+  }
+  .composer-pick {
+    padding: 12px 16px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .composer-pick small {
+    margin: 0;
+    flex: none;
+  }
+  .composer-bio h1 {
+    font-size: clamp(30px, 4.5vw, 41px);
+  }
+}
+@media (max-width: 830px) {
+  .composer-shelf .composer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 10px;
+  }
+  .composer-shelf .composer-portrait {
+    max-width: 132px;
+  }
+}
+@media (max-width: 700px) {
+  .composer-hero {
+    padding: 16px;
+    gap: 16px;
+    grid-template-columns: clamp(72px, 22vw, 129px) minmax(0, 1fr);
+    border-radius: 15px;
+  }
+  .composer-hero > span:is(.composer-portrait, .composer-print),
+  .composer-hero:has(.composer-pick) > span {
+    width: 100%;
+    grid-row: auto;
+  }
+  .composer-bio {
+    display: contents;
+  }
+  .composer-bio small {
+    grid-column: 1/-1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .composer-bio h1 {
+    font-size: clamp(23px, 5.4vw, 36px);
+    overflow-wrap: anywhere;
+    line-height: 1.18;
+  }
+  .composer-bio p {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .composer-pick {
+    grid-column: 1/-1;
+    display: block;
+    padding: 12px 14px;
+  }
+  .composer-pick small {
+    margin-bottom: 8px;
+  }
+  .composer-pick .play {
+    width: 42px;
+    height: 42px;
+  }
+  .author-related {
+    margin-top: 8px;
+  }
+  .author-related a {
+    font-size: 13px;
+  }
+  .directory-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+    margin-bottom: 22px;
+  }
+  .directory {
+    padding-top: 10px;
+  }
+  .directory-intro .link {
+    align-self: start;
+  }
+}
+@media (max-width: 600px) {
+  .directory .composer-grid {
+    grid-template-columns: 1fr;
+  }
+  .directory .composer-tile {
+    padding-block: 12px;
+  }
+  .composer-shelf {
+    padding-block: 24px 32px;
+  }
+  .composer-shelf .composer-tile {
+    gap: 10px;
+  }
+  .composer-shelf .composer-tile b {
+    font-size: clamp(14px, 3.3vw, 17px);
+  }
+  .composer-shelf .composer-tile small {
+    font-size: 12px;
+  }
+  .composer-shelf .composer-portrait {
+    width: 92%;
+  }
+  .composer-shelf .cycle-heading {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .composer-shelf .composer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .composer-shelf .cycle-heading h2 {
+    font-size: 23px;
+  }
+  .composer-shelf .cycle-heading .link {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .composer-hero {
+    padding: 14px;
+    gap: 12px;
+  }
+  .composer-bio h1 {
+    font-size: 21px;
+  }
+}

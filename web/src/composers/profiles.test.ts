@@ -1,0 +1,110 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { demoId } from '../collections'
+import { cycles } from '../cycles'
+import { stories } from '../journal/articles'
+import { authorsOf, portraits, profiles } from './profiles'
+
+type Credit = { composer: string }
+type Edition = Credit & { number: number }
+function catalog<T>(folder: string): T[] {
+  const file = new URL('../../../internal/media/' + folder + '/catalog.json', import.meta.url)
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+const studio = catalog<Credit>('scores').map((item, index) => ({ ...item, number: index + 1 }))
+const classics = catalog<Edition>('classical')
+const arrangements = catalog<Edition & { base: number }>('arrangements')
+const editions = new Map([...studio, ...classics, ...arrangements].map((s) => [s.number, s.composer]))
+
+function keys(n: number) {
+  return authorsOf({ id: demoId(n), composer: editions.get(n)! }).map((p) => p.key)
+}
+
+describe('Страницы авторов', () => {
+  it('сверяет каждое известное авторство по изданию, включая соавторов и все учебные версии', () => {
+    expect(editions.size).toBe(130)
+    const known = [...editions].filter(([, name]) => name !== 'Неизвестный автор')
+    expect(known).toHaveLength(120)
+    expect(new Set(profiles.flatMap((p) => p.editions))).toEqual(new Set(known.map(([n]) => n)))
+    for (const [n, composer] of editions) {
+      const expected = composer === 'Неизвестный автор' ? [] : composer.split(' и ')
+      expect(
+        authorsOf({ id: demoId(n), composer }).map((p) => p.name),
+        String(n),
+      ).toEqual(expected)
+    }
+    for (const s of arrangements) expect(keys(s.number)).toEqual(keys(s.base))
+    expect(keys(117)).toEqual(['joplin', 'hayden'])
+    expect(keys(90)).toEqual(['haydn'])
+    expect(keys(2)).toEqual(['lanskaya'])
+    expect(keys(125)).toEqual(['handel'])
+    expect(keys(127)).toEqual(['czerny'])
+    for (const n of [123, 124, 126]) expect(keys(n)).toEqual([])
+  })
+
+  it('не приписывает страницу однофамильцу, чужой версии или одному из двух соавторов', () => {
+    const beethoven = editions.get(13)!
+    expect(authorsOf({ id: 'seller-edition', composer: beethoven })).toEqual([])
+    expect(authorsOf({ id: demoId(14), composer: beethoven })).toEqual([])
+    expect(authorsOf({ id: demoId(117), composer: 'Скотт Джоплин' })).toEqual([])
+    expect(authorsOf({ id: demoId(106), composer: 'Иоганн Себастьян Бах' })).toEqual([])
+  })
+
+  it('показывает в начале страницы трио Генделя и восьмитактовое упражнение Черни', () => {
+    expect(profiles.find((p) => p.key === 'handel')?.pick).toBe(125)
+    expect(profiles.find((p) => p.key === 'czerny')?.pick).toBe(127)
+    const studies = cycles.find((c) => c.key === 'czerny-etudes')!
+    expect(studies.editions).toEqual([40, 52, 67, 83])
+  })
+
+  it('в указателе шесть портретов и 22 разные обложки для остальных авторов', () => {
+    const illustrated = profiles.filter((p) => !portraits.includes(p.key))
+    expect(portraits).toHaveLength(6)
+    expect(illustrated).toHaveLength(22)
+    expect(new Set(illustrated.map((p) => p.cover)).size).toBe(illustrated.length)
+  })
+
+  it('проверяет адреса, обложки, редакционный выбор и ссылки на статьи', () => {
+    expect(profiles).toHaveLength(28)
+    expect(new Set(profiles.map((p) => p.key)).size).toBe(profiles.length)
+    expect(new Set(profiles.map((p) => p.name)).size).toBe(profiles.length)
+    for (const profile of profiles) {
+      expect(profile.key).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
+      expect(profile.intro.trim().length).toBeGreaterThan(0)
+      expect(profile.intro.length).toBeLessThanOrEqual(180)
+      expect(Number.isInteger(profile.cover) && profile.cover >= 1 && profile.cover <= 24).toBe(true)
+      expect(new Set(profile.editions).size).toBe(profile.editions.length)
+      expect(keys(profile.pick)).toContain(profile.key)
+      if (profile.journal) {
+        const story = stories.find((story) => '/journal/' + story.slug === profile.journal)
+        expect(story?.numbers).toContain(profile.pick)
+      }
+    }
+  })
+
+  it('различает авторов в сборниках, включая тетрадь с анонимными пьесами', () => {
+    const credits: Record<string, string[]> = {
+      wtc: ['bach'],
+      'bwv-849': ['bach'],
+      'peer-gynt': ['grieg'],
+      'childrens-album': ['tchaikovsky'],
+      'first-minuets': ['mozart', 'petzold'],
+      'dance-steps': ['petzold', 'handel'],
+      pathetique: ['beethoven'],
+      'beethoven-op-49': ['beethoven'],
+      'sonata-finales': ['beethoven', 'chopin'],
+      'joplin-rags': ['joplin', 'hayden'],
+      kinderszenen: ['schumann'],
+      impromptus: ['schubert'],
+      'chopin-etudes': ['chopin'],
+      'czerny-etudes': ['czerny'],
+      'burgmuller-etudes': ['burgmuller'],
+      'anna-magdalena': [],
+    }
+    expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
+    for (const cycle of cycles) {
+      expect(new Set(cycle.editions.flatMap(keys)), cycle.key).toEqual(new Set(credits[cycle.key]))
+    }
+  })
+})

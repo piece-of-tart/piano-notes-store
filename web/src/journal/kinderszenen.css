@@ -1,0 +1,111 @@
+.story-intro.childhood {
+  grid-template-columns: 1.08fr 1fr;
+  background: #f5ecde;
+}
+.childhood > div {
+  padding: clamp(24px, 3.2vw, 46px);
+}
+.childhood h1 {
+  font-size: clamp(29px, 3vw, 43px);
+  text-wrap: balance;
+}
+.childhood-listen {
+  display: grid;
+  gap: 10px;
+  margin-block: 22px;
+}
+.childhood-listen:focus-visible {
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.childhood-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.childhood-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.childhood-row input {
+  flex: 1;
+  height: 46px;
+  min-width: 0;
+  font-size: 16px;
+  border: 1px solid #d5c9b9;
+  border-radius: 12px;
+  padding-inline: 14px;
+  background: #fffaf3;
+}
+.childhood-row button,
+.childhood-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 46px;
+  width: 116px;
+  border-radius: 12px;
+  background: #fffcf6;
+  color: #854025;
+  font-weight: 760;
+  flex: none;
+}
+.childhood-row button:hover,
+.childhood-row button[aria-pressed='true'],
+.childhood-letter {
+  background: #944124;
+  color: white;
+}
+.childhood-letter {
+  width: 46px;
+  font: 600 22px var(--serif);
+}
+.childhood-row strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 18px;
+}
+.childhood-row button small {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.childhood-note {
+  display: block;
+  margin-top: 12px;
+  color: #635b50;
+}
+.childhood + .story-prose .journal-themes {
+  margin-top: 20px;
+}
+@media (max-width: 930px) {
+  .story-intro.childhood {
+    grid-template-columns: 1fr;
+  }
+  .childhood > .story-print {
+    grid-row: 1;
+    aspect-ratio: 2;
+    height: auto;
+  }
+}
+@media (max-width: 490px) {
+  .childhood > div {
+    padding: 18px;
+  }
+  .childhood-row {
+    gap: 7px;
+  }
+  .childhood-row button {
+    width: 86px;
+    gap: 5px;
+  }
+  .childhood-row input {
+    padding-inline: 8px;
+  }
+  .childhood .primary {
+    width: 100%;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,281 @@
+.duet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 10px 15px;
+  align-items: center;
+  gap: 4px 8px;
+  color: #154e42;
+  background: #e8f1e9;
+  border-bottom: 1px solid #d5dfd7;
+  font-size: 14px;
+}
+.duet[data-stage='ready'] {
+  background: #fdf0d2;
+  color: #744808;
+  border-color: #eed6ae;
+}
+.duet[data-stage='play'] {
+  color: white;
+  background: #164f45;
+  border-color: #124539;
+}
+.duet :is(.duet-start, .duet-options, .duet-switch, .duet-pulse) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.duet button {
+  min-height: 40px;
+  border-radius: 9px;
+  color: inherit;
+}
+.duet button:hover {
+  background: #1853480b;
+}
+.duet button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.duet .duet-start {
+  text-align: left;
+}
+.duet-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: white;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.duet[data-stage='play'] .duet-icon {
+  background: #fffaf0;
+  color: var(--accent);
+}
+.duet .duet-options {
+  gap: 3px;
+}
+.duet-options .icon {
+  width: 38px;
+}
+.duet svg {
+  width: 18px;
+  height: 18px;
+}
+.duet-text {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}
+.duet small {
+  font-size: 12px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.duet strong {
+  font-weight: 750;
+  font-size: 15px;
+}
+.duet .duet-switch {
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 6px;
+  border: 1px solid #b8cfc2;
+}
+.duet p {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: #3e6154;
+  text-wrap: pretty;
+}
+.duet-meter,
+.duet-meter > span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.duet-meter > span {
+  gap: 2px;
+}
+.duet-meter i {
+  width: 5px;
+  height: 9px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.duet-meter i:first-child {
+  height: 13px;
+}
+.duet-meter i[data-played='true'] {
+  opacity: 0.55;
+}
+.duet-meter i[data-now='true'] {
+  opacity: 1;
+  height: 18px;
+}
+.duet .duet-pulse {
+  min-height: 18px;
+}
+@container (width < 490px) {
+  .duet {
+    padding: 8px 10px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .duet .duet-start {
+    gap: 7px;
+  }
+  .duet .duet-switch {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 52px;
+    padding: 3px;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .duet .duet-options {
+    gap: 0;
+  }
+  .duet strong {
+    font-size: 14px;
+  }
+  .duet p {
+    font-size: 12px;
+  }
+  .duet .duet-pulse {
+    gap: 7px;
+  }
+  .duet-meter {
+    gap: 4px;
+  }
+  .duet-meter i {
+    width: 4px;
+  }
+}
+@container (width < 365px) {
+  .duet {
+    padding-inline: 6px;
+  }
+  .duet strong {
+    font-size: 13px;
+  }
+  .duet-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .duet-options .icon {
+    width: 32px;
+  }
+  .duet-meter i {
+    width: 3px;
+  }
+  .duet-meter > span {
+    gap: 1px;
+  }
+  .duet small {
+    font-size: 11px;
+  }
+  .duet .duet-pulse {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}
+@media (max-height: 490px) {
+  .reader-full .duet {
+    padding-block: 3px;
+  }
+}
+.duet[data-stage='play'] button:hover {
+  color: inherit;
+  background: #ffffff20;
+}
+.duet[data-stage='play'] p {
+  color: white;
+}
+.reader-phrase,
+.reader-bars {
+  background: #e7efeb;
+  color: var(--accent);
+  min-height: 38px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.reader-phrase:hover,
+.reader-bars:hover {
+  background: #d7e8e1;
+}
+.reader-bars {
+  margin-right: 4px;
+  position: relative;
+}
+.reader-bars > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.reader-bars select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 16px;
+}
+.reader-bars:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.score-reader .reader-paper[data-phrase='true'] {
+  height: max(115px, 31cqw);
+  overflow: clip;
+}
+@container (width < 460px) {
+  .score-reader .reader-paper[data-phrase='true'] {
+    height: 86cqw;
+  }
+}
+.reader-full .reader-paper[data-phrase='true'] {
+  height: auto;
+}
+/* Keep the last painted frame and its marker aligned during rotation,
+   until the worker finishes rendering the new layout. */
+.reader-paper[data-phrase='true'] canvas,
+.phrase-overlay {
+  max-width: 100%;
+  max-height: 100%;
+}
+.phrase-overlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+}
+.phrase-overlay > span {
+  position: absolute;
+  background: rgba(252, 193, 85, 0.21);
+  border-bottom: 3px solid #ba7415;
+}
+@container (width < 510px) {
+  .reader-phrase {
+    padding: 0 10px;
+  }
+  .reader-phrase span {
+    display: none;
+  }
+}
+@container (width < 430px) {
+  .reader-bars > span > span {
+    display: none;
+  }
+  .reader-bars {
+    padding-inline: 6px;
+  }
+}

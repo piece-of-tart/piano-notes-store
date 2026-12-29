@@ -1,0 +1,178 @@
+.duet-tip {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.duet .sight-open {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding-inline: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sight-sheet {
+  color: var(--ink);
+  font-size: 15px;
+}
+.sight-sheet button,
+.sight-hand > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-weight: 650;
+  color: var(--accent);
+}
+.sight-sheet button:hover {
+  background: #e3ebe5;
+}
+.sight-sheet button:focus-visible,
+.sight-hand:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sight-heading,
+.sight-task,
+.sight-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px max(16px, (100% - 1040px) / 2);
+  background: var(--surface);
+}
+.sight-heading,
+.sight-actions {
+  justify-content: space-between;
+}
+.sight-heading {
+  border-bottom: 1px solid var(--line);
+}
+.sight-title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+.sight-title b {
+  font: 600 23px/1.25 var(--serif);
+}
+.sight-title span {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sight-task {
+  background: #e8f1e9;
+  color: #154e42;
+  border-bottom: 1px solid #d5dfd7;
+}
+.sight-task p,
+.sight-actions p {
+  text-wrap: pretty;
+  line-height: 1.4;
+}
+.sight-choices {
+  display: flex;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.sight-choices button {
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
+}
+.sight-sheet button[aria-pressed='true'],
+.sight-sheet button.sight-play {
+  color: white;
+  background: var(--accent);
+}
+.sight-sheet .sight-play:hover {
+  background: #123f35;
+}
+.sight-hand {
+  position: relative;
+  flex: none;
+  border-radius: 10px;
+}
+.sight-hand select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 16px;
+}
+.sight-actions > div {
+  display: flex;
+  gap: 8px;
+}
+@container (width < 700px) {
+  .sight-heading,
+  .sight-task,
+  .sight-actions {
+    padding: 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .sight-title b {
+    font-size: 19px;
+  }
+  .sight-task,
+  .sight-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .sight-task p,
+  .sight-actions p {
+    width: 100%;
+    text-align: center;
+  }
+}
+@container (width < 390px) {
+  .sight-sheet button,
+  .sight-hand > span {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .sight-actions > div {
+    gap: 3px;
+  }
+  .sight-next svg {
+    display: none;
+  }
+}
+@media (height < 500px) {
+  .sight-heading,
+  .sight-task,
+  .sight-actions {
+    padding-block: 3px;
+    font-size: 13px;
+  }
+  .sight-title {
+    display: flex;
+    align-items: center;
+  }
+  .sight-title b {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .sight-title span {
+    margin-left: 12px;
+  }
+  .sight-actions p {
+    display: none;
+  }
+  .sight-actions > div {
+    margin: auto;
+  }
+}

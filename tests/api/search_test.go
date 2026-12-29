@@ -1,0 +1,187 @@
+package api_test
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Use the editions seeded by the real CLI. A free-text query still returns one
+// row per work, unless the caller explicitly selects individual editions.
+func TestCatalogSearch(t *testing.T) {
+	guest := browser(t)
+	id := func(n int) string { return fmt.Sprintf("10000000-0000-4000-8000-%012d", n) }
+	notebook := []int{23, 32, 37, 50, 58, 63, 72, 106, 107, 123, 124, 126}
+	for _, tc := range []struct {
+		query, filters string
+		want           []int
+	}{
+		{"  FÜR    ELISE  ", "", []int{13}},
+		{"Elise Beethoven", "", []int{13}},
+		{"Бетховен Элиза", "", []int{13}},
+		{"woo59", "&level=1", []int{101}},
+		{"Fur Elise", "&level=3", nil},
+		{"Fur Elise", "&keys=36-96", []int{101}},
+		{"Fur Elise", "&keys=36-96&level=2", nil},
+		{"In the Hall of the Mountain King", "", []int{18}},
+		{"горный король", "", []int{18}},
+		{"Григ Mountain", "&level=1&arranged=true", []int{102}},
+		{"Григ ля минор", "", []int{102}},
+		{"Григ в ля миноре", "&complete=true", nil},
+		{"Григ си минор", "", []int{18, 49}},
+		{"Grieg Bm", "", []int{18, 49}},
+		{"Grieg in B minor", "&level=2&arranged=true", []int{103}},
+		{"Григ си минор", "&level=1&arranged=true", nil},
+		{"Григ H-Moll", "&tonality=Am", nil},
+		{"Григ си минор", "&ids=" + id(103) + "," + id(102) + "," + id(18) + "&sort=selection", []int{103, 18}},
+		{"Peer Gynt", "&level=2", []int{49, 103}},
+		{"дебюсси clair", "", []int{15}},
+		{"Clair de Lune", "", []int{15}},
+		{"Детские сцены", "&arranged=true&complete=true", []int{19, 34}},
+		{"Kinderszenen", "&arranged=true&complete=true&level=1", []int{129, 130}},
+		{"Schumann Träumerei", "&complete=true&level=1", []int{129}},
+		{"О чужих краях и людях", "&complete=true&level=1", []int{130}},
+		{"Schumann Op. 15 No. 1", "&ids=" + id(129) + "," + id(130) + "," + id(34) + "&sort=selection", []int{130, 34}},
+		{"Moonlight Sonata", "", nil},
+		{"Лунная соната", "", nil},
+		{"Beethoven Лунный", "", nil},
+		{"Joplin", "", []int{22, 54, 88, 116, 117, 118, 119, 120}},
+		{"Scott Hayden", "", []int{117}},
+		{"Джоплин Sunflower", "", []int{117}},
+		{"Ананасовый регтайм", "", []int{120}},
+		{"Pine-Apple Rag Джоплин", "&level=3&maxPrice=0", []int{120}},
+		{"Pineapple Rag", "&composer=hayden", nil},
+		{"Joplin", "&genre=ragtime&level=1", []int{104}},
+		{"Scott Entertainer", "&level=2", []int{105}},
+		{"Maple Leaf", "", []int{54}},
+		{"Утешение", "", []int{88, 92}},
+		{"Утешение Joplin", "", []int{88}},
+		{"Bach", "", []int{21, 56, 68, 74, 86, 91, 96}},
+		{"ХТК 1", "", []int{21, 56, 68, 74, 86, 91, 96}},
+		{"WTC II", "", nil},
+		{"Григ сюита 1", "", []int{18, 49}},
+		{"Grieg Suite 2", "", nil},
+		{"C# minor Bach", "", []int{74, 86}},
+		{"Бах C-Moll", "", []int{21}},
+		{"Bach Cis-Moll", "", []int{74, 86}},
+		{"Бах C♯ major", "&tonality=C%23", []int{68}},
+		{"Бах C♯ major", "&tonality=Db", nil},
+		{"Бах ре минор", "&tonality=major", nil},
+		{"до♯ минор Бах", "", []int{74, 86}},
+		{"Бах прелюдия ре минор", "", []int{56}},
+		{"BWV847", "", []int{21}},
+		{"BWV 849", "", []int{74, 86}},
+		{"фуга BWV849", "", []int{74}},
+		{"Prelude BWV 849", "", []int{86}},
+		{"BWV 84", "", nil},
+		{"BWV Anh. 118", "", []int{23}},
+		{"J. S. Bach 118", "", nil},
+		{"BWVAnh113", "", []int{123}},
+		{"BWV 113", "", nil},
+		{"BWV Anhang 116", "", []int{124}},
+		{"Менуэт соль мажор", "", []int{46, 87, 106, 124}},
+		{"Menuett G-Dur", "", []int{46, 87, 106, 124}},
+		{"Менуэт соль мажор", "&level=1", []int{106, 124}},
+		{"Менуэт фа мажор", "", []int{108, 123}},
+		{"Anonymous Minuet in F major", "", []int{123}},
+		{"Петцольд BWV Anh. 116", "", nil},
+		{"Бах BWV Anh. 113", "", nil},
+		{"Musette in D major", "", []int{126}},
+		{"Мюзетт Anh.126", "", []int{126}},
+		{"Bach BWV Anh. 126", "", nil},
+		{"Из тетради Анны Магдалены Бах", "", notebook},
+		{"Анна Магдалена", "", notebook},
+		{"Anna Magdalena", "", notebook},
+		{"Анна Магдалена Бах", "", notebook},
+		{"Анна Магдалена", "&composer=bach", nil},
+		{"Notebook for Anna Magdalena Bach", "&composer=petzold", []int{106, 107}},
+		{"Anonymous", "", []int{23, 32, 37, 50, 58, 63, 72, 123, 124, 126}},
+		{"Handel Menuet I", "", []int{53}},
+		{"Händel Menuet II Trio", "", []int{125}},
+		{"Handel Minuet in D major", "", []int{77, 125}},
+		{"Гендель Менуэт №2", "", []int{125}},
+		{"Гендель Менуэт ре мажор", "&level=1", []int{77}},
+		{"Гендель Менуэт ре мажор", "&level=2", []int{125}},
+		{"Гендель Менуэт ре мажор", "&arranged=true", nil},
+		{"Czerny op821 no1", "", []int{127}},
+		{"Черни 8 тактов", "", []int{127}},
+		{"Черни соч. 821 № 2", "", nil},
+		{"Черни соч. 840 № 1", "", []int{40}},
+		{"черные Шопен", "", []int{65}},
+		{"Chopin op10 №12", "", []int{33}},
+		{"Chopin op. 10 № 1", "", []int{59}},
+		{"Chopin op35 IV", "", []int{122}},
+		{"Шопен соната 2 часть 4", "", []int{122}},
+		{"Шопен Вторая соната четвёртая часть", "", []int{122}},
+		{"Шопен Вторая соната вторая часть", "", nil},
+		{"Chopin Sonata 2 4th movement", "", []int{122}},
+		{"Шопен си-бемоль минор финал", "", []int{122}},
+		{"Шопен Bb minor", "", []int{122}},
+		{"Шопен B minor", "", []int{27}},
+		{"Этюд C major", "", []int{9, 17, 40, 43, 55, 59, 75, 85, 92}},
+		{"Шопен Op10No1 C major", "", []int{59}},
+		{"Chopin Sonata No. 2 in B♭ minor", "", []int{122}},
+		{"Chopin op35 III", "", nil},
+		{"Шопен Соната №2 часть 3", "", nil},
+		{"Шопен Траурный марш", "", nil},
+		{"Chopin Funeral March", "", nil},
+		{"Шопен опус 1", "", nil},
+		{"Burgmuller op. 100 № 1", "", []int{17}},
+		{"Бетховен соч. 13", "", []int{36, 109, 110}},
+		{"Патетическая соната I", "", []int{109}},
+		{"Патетическая соната II", "", []int{36}},
+		{"Патетическая соната 2 часть", "", []int{36}},
+		{"Патетическая часть 3", "", []int{110}},
+		{"Патетическая соната IV", "", nil},
+		{"Соната № 23", "", []int{121}},
+		{"Beethoven Sonata No. 23 III", "", []int{121}},
+		{"Бетховен Аппассионата 3-я часть", "", []int{121}},
+		{"Appassionata op57", "", []int{121}},
+		{"Appassionata 3rd movement", "", []int{121}},
+		{"Аппассионата часть 2", "", nil},
+		{"Beethoven Op. 57 No. 23", "", nil},
+		{"Соната № 19", "", []int{73, 111}},
+		{"Соната № 19 II", "", []int{111}},
+		{"Сонатина 1 часть", "", nil},
+		{"Сонатина 2-я часть", "", []int{66}},
+		{"Beethoven op49 №2 I", "", []int{112}},
+		{"экспромт 4", "", []int{114}},
+		{"Beethoven op49", "", []int{73, 87, 111, 112}},
+		{"Beethoven op49 №2", "", []int{87, 112}},
+		{"Petzold", "&level=1&genre=dance&keys=36-84", []int{106, 107}},
+		{"BWV Anh. 114", "", []int{106}},
+		{"Петцольд соль минор", "", []int{107}},
+		{"Mozart K. 2", "&keys=36-84", []int{108}},
+		{"Schubert op90", "", []int{30, 62, 113, 114}},
+		{"Chopin op10 №2", "", []int{115}},
+		{"Arabesque", "", []int{28, 39}},
+		{"K. 309 Mozart", "", []int{25}},
+		// Literal title of the complete sonata vs the key of its second movement.
+		{"Моцарт Соната до минор", "", []int{71}},
+		{"Моцарт Соната до минор", "&tonality=Cm", nil},
+		{"Mozart K457 Eb major", "&tonality=Eb", []int{71}},
+		{"D899-2 Schubert", "", []int{62}},
+		{"Fur Elise", "&ids=" + id(101) + "," + id(13) + "," + id(18) + "&sort=selection", []int{101, 13}},
+	} {
+		t.Run(tc.query+tc.filters, func(t *testing.T) {
+			path := "/api/scores?q=" + url.QueryEscape(tc.query) + tc.filters
+			got := request[catalog](t, guest, path, nil)
+			var actual, want []string
+			for _, score := range got.Items {
+				actual = append(actual, score.ID)
+			}
+			for _, n := range tc.want {
+				want = append(want, id(n))
+			}
+			if !strings.Contains(tc.filters, "&sort=selection") {
+				slices.Sort(actual)
+				slices.Sort(want)
+			}
+			if got.Total != len(want) || !slices.Equal(actual, want) {
+				t.Errorf("got total %d and IDs %v, want %v", got.Total, actual, want)
+			}
+		})
+	}
+}

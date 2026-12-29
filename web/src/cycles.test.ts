@@ -1,0 +1,154 @@
+import { readFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import { cycles } from './cycles'
+
+type Edition = {
+  number: number
+  mutopia: number
+  composer: string
+  title: string
+  source: string
+  level: number
+}
+const catalog: Edition[] = JSON.parse(
+  readFileSync(new URL('../../internal/media/classical/catalog.json', import.meta.url), 'utf8'),
+)
+const editions = new Map(catalog.map((score) => [score.number, score]))
+
+// Use the source IDs printed in the scores as an independent reference.
+// The storefront number of each edition must resolve to the right source.
+const joplin = 'Скотт Джоплин'
+const petzold = 'Кристиан Петцольд'
+const anonymous = 'Неизвестный автор'
+const handel = 'Георг Фридрих Гендель'
+const beethoven = 'Людвиг ван Бетховен'
+const sources: Record<string, [composer: string | string[], ...mutopia: number[]]> = {
+  wtc: ['Иоганн Себастьян Бах', 550, 561, 562, 596, 1496, 538, 1791],
+  'bwv-849': ['Иоганн Себастьян Бах', 562, 596],
+  'peer-gynt': ['Эдвард Григ', 246, 1888],
+  'childrens-album': ['Пётр Чайковский', 2032, 1806, 2080],
+  'first-minuets': [['Вольфганг Амадей Моцарт', petzold, petzold], 1770, 75, 76],
+  'dance-steps': [
+    [petzold, petzold, anonymous, anonymous, handel, handel, anonymous],
+    75,
+    76,
+    74,
+    77,
+    157,
+    158,
+    79,
+  ],
+  pathetique: [beethoven, 299, 295, 296],
+  'beethoven-op-49': [beethoven, 912, 913, 776, 777],
+  'sonata-finales': [
+    [beethoven, beethoven, beethoven, beethoven, 'Фридерик Шопен'],
+    913,
+    777,
+    296,
+    937,
+    1727,
+  ],
+  'joplin-rags': [
+    [joplin, joplin, 'Скотт Джоплин и Скотт Хейден', joplin, joplin, joplin, joplin, joplin],
+    23,
+    335,
+    465,
+    263,
+    275,
+    467,
+    1899,
+    482,
+  ],
+  kinderszenen: ['Роберт Шуман', 354, 372, 504],
+  impromptus: ['Франц Шуберт', 1192, 1551, 1193, 1552],
+  'chopin-etudes': ['Фридерик Шопен', 914, 508, 926, 743],
+  'czerny-etudes': ['Карл Черни', 2146, 2147, 2148, 2149],
+  'burgmuller-etudes': [
+    'Фридрих Бургмюллер',
+    202,
+    203,
+    218,
+    219,
+    214,
+    215,
+    216,
+    217,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    227,
+    228,
+    229,
+    230,
+  ],
+  'anna-magdalena': [anonymous, 74, 77, 1013, 1014, 1016, 1612, 1613, 79, 1614, 1615],
+}
+
+it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {
+  expect(cycles.map((cycle) => cycle.key).sort()).toEqual(Object.keys(sources).sort())
+  expect(cycles.slice(0, 4).map((cycle) => cycle.key)).toEqual([
+    'wtc',
+    'bwv-849',
+    'peer-gynt',
+    'childrens-album',
+  ])
+  expect(editions.size).toBe(catalog.length)
+  // The shelf resolves all of its program IDs in one public catalog request.
+  expect(new Set(cycles.flatMap((cycle) => cycle.editions)).size).toBeLessThanOrEqual(100)
+})
+
+it.each(cycles)('$key selects the published scores in musical order', (cycle) => {
+  const [composer, ...ordered] = sources[cycle.key]
+  const scores = cycle.editions.map((id) => editions.get(id))
+  expect(scores.map((score) => score?.mutopia)).toEqual(ordered)
+  expect(scores.map((score) => score?.composer)).toEqual(
+    Array.isArray(composer) ? composer : ordered.map(() => composer),
+  )
+})
+
+it('orders the Joplin program by source year and credits Hayden', () => {
+  const program = cycles.find((cycle) => cycle.key === 'joplin-rags')
+  const dates = program?.editions.map((id) => editions.get(id)?.source.match(/\d{4}/)?.[0])
+  expect(dates).toEqual(['1899', '1901', '1901', '1902', '1907', '1908', '1908', '1909'])
+  expect(program?.description).toContain('Скоттом Хейденом')
+})
+
+it('после первых менуэтов продолжает танцевальный шаг и сохраняет порядок номеров BWV в тетради', () => {
+  const first = cycles.find((c) => c.key === 'first-minuets')!
+  const dances = cycles.find((c) => c.key === 'dance-steps')!
+  const notebook = cycles.find((c) => c.key === 'anna-magdalena')!
+  expect(dances.editions.slice(0, 2)).toEqual(first.editions.slice(-2))
+  expect(dances.editions.map((n) => editions.get(n)!.level)).toEqual([1, 1, 1, 1, 1, 2, 2])
+  expect(dances.editions.filter((n) => notebook.editions.includes(n))).toEqual([123, 124, 126])
+  expect(notebook.editions.map((n) => editions.get(n)!.title.split('BWV Anh. ')[1])).toEqual([
+    '113',
+    '116',
+    '117a',
+    '118',
+    '119',
+    '120',
+    '121',
+    '126',
+    '127',
+    '128',
+  ])
+})
+
+it('plays the BWV 849 prelude before its separate fugue in both selections', () => {
+  for (const key of ['wtc', 'bwv-849']) {
+    const cycle = cycles.find((item) => item.key === key)
+    const titles = cycle?.editions.map((id) => editions.get(id)?.title)
+    const prelude = 'Прелюдия до-диез минор, BWV 849'
+    const start = titles?.indexOf(prelude) ?? -1
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect(titles?.[start + 1]).toBe('Фуга до-диез минор, BWV 849')
+  }
+})
+
+it('uses a distinct illustration for every collection', () => {
+  expect(new Set(cycles.map((cycle) => cycle.cover)).size).toBe(cycles.length)
+  expect(cycles.every((c) => Number.isInteger(c.cover) && c.cover >= 1 && c.cover <= 24)).toBe(true)
+})

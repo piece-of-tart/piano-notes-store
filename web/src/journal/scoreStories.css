@@ -1,0 +1,65 @@
+.score-stories {
+  container-type: inline-size;
+  margin-top: 20px;
+}
+.score-stories h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font: 600 18px/1.35 var(--serif);
+  margin-bottom: 5px;
+}
+.score-story {
+  position: relative;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.score-story + .score-story {
+  border-top: 1px solid var(--line);
+}
+.score-story small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.score-story a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 650;
+  text-wrap: pretty;
+  text-decoration: none;
+}
+.score-story a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.score-story a svg {
+  flex: none;
+  color: var(--accent);
+}
+.score-story a:hover,
+.score-story a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@container (max-width: 325px) {
+  .score-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 9px 0;
+  }
+  .score-story a {
+    min-height: auto;
+    padding: 0;
+  }
+}

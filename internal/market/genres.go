@@ -1,0 +1,168 @@
+package market
+
+import (
+	"slices"
+	"strings"
+)
+
+func validGenre(tag string) bool {
+	switch tag {
+	case "classical", "waltz", "dance", "study", "prelude", "sonata", "ragtime",
+		"minimalism", "horror", "calm", "lyrical", "dramatic", "bright", "energetic":
+		return true
+	}
+	return false
+}
+
+func publicationGenres(tags []string) ([]string, error) {
+	// Omitted fields from older clients preserve tags on edits. A single
+	// empty multipart field explicitly clears the selection.
+	if len(tags) == 1 && tags[0] == "" {
+		return []string{}, nil
+	}
+	if len(tags) > 5 {
+		return nil, invalid("Выберите до пяти жанров и настроений")
+	}
+	for i, tag := range tags {
+		if !validGenre(tag) || slices.Contains(tags[:i], tag) {
+			return nil, invalid("Выберите жанры и настроения из списка без повторов")
+		}
+	}
+	return tags, nil
+}
+
+// DemoGenres returns a fresh selection for the stable number of the base
+// piece. Arrangements share the original's tags regardless of difficulty.
+func DemoGenres(number int) []string {
+	return strings.Fields(demoGenres[number])
+}
+
+// The first tag is the most distinctive one to show on a compact card.
+// "horror" is a listening cue for a tense scene and "minimalism" describes
+// the spare, repeating texture of selected studio pieces.
+var demoGenres = map[int]string{
+	1:  "calm lyrical",            // Лунная дорожка
+	2:  "minimalism calm bright",  // Сады Киото
+	3:  "energetic dramatic",      // Северное сияние
+	4:  "waltz dance lyrical",     // Осенний вальс
+	5:  "minimalism calm lyrical", // Море в тумане
+	6:  "minimalism calm lyrical", // Снег за окном
+	7:  "waltz dance bright",      // Вечерний Париж
+	8:  "bright energetic",        // Рассвет в горах
+	9:  "study energetic bright",  // Этюд до мажор
+	10: "minimalism calm bright",  // Тихая гавань
+	11: "energetic lyrical",       // Весенний дождь
+	12: "calm minimalism lyrical", // Колыбельная
+
+	13:  "lyrical classical",                           // К Элизе
+	14:  "lyrical calm classical",                      // Старинная французская песенка
+	15:  "calm lyrical classical",                      // Лунный свет
+	16:  "prelude dramatic lyrical classical",          // Шопен, ми минор
+	17:  "study bright classical",                      // Искренность
+	18:  "horror dramatic energetic classical",         // В пещере горного короля
+	19:  "calm lyrical classical",                      // Грёзы
+	20:  "bright calm lyrical classical",               // В мае
+	21:  "prelude horror dramatic energetic classical", // BWV 847
+	22:  "ragtime dance bright classical",              // Артист эстрады
+	23:  "dance bright classical",                      // Менуэт, BWV Anh. 118
+	24:  "lyrical calm classical",                      // Венецианская песня гондольера
+	25:  "sonata energetic bright classical",           // KV 309
+	26:  "calm lyrical classical",                      // Утренняя молитва
+	27:  "waltz dance lyrical classical",               // Шопен, си минор
+	28:  "study energetic classical",                   // Арабеска Бургмюллера
+	29:  "energetic bright classical",                  // Дерзость
+	30:  "lyrical calm classical",                      // Экспромт, D 899 № 3
+	31:  "energetic classical",                         // Музыкальный момент № 3
+	32:  "dance dramatic classical",                    // Полонез, BWV Anh. 119
+	33:  "study dramatic energetic classical",          // Революционный этюд
+	34:  "lyrical calm bright classical",               // О чужих странах и людях
+	35:  "study calm lyrical classical",                // Пастораль
+	36:  "sonata lyrical calm classical",               // Патетическая, Adagio cantabile
+	37:  "dance lyrical classical",                     // Менуэт, BWV Anh. 120
+	38:  "bright energetic classical",                  // Марш деревянных солдатиков
+	39:  "lyrical bright classical",                    // Арабеска № 1 Дебюсси
+	40:  "study bright energetic classical",            // Черни, соч. 840 № 1
+	41:  "bright lyrical classical",                    // Колокольчик
+	42:  "lyrical calm classical",                      // Интермеццо Брамса
+	43:  "study bright classical",                      // Маленькое собрание
+	44:  "dance bright classical",                      // Гавот
+	45:  "horror energetic dramatic classical",         // Шествие гномов
+	46:  "dance sonata bright classical",               // Менуэт, Hob. XVI:27
+	47:  "study bright lyrical classical",              // Невинность
+	48:  "prelude bright energetic classical",          // Скрябин, до мажор
+	49:  "dramatic lyrical classical",                  // Смерть Озе
+	50:  "dance dramatic classical",                    // Менуэт, BWV Anh. 121
+	51:  "dance energetic classical",                   // Жига
+	52:  "study energetic bright classical",            // Черни, соч. 840 № 2
+	53:  "dance lyrical classical",                     // Менуэт ре минор Генделя
+	54:  "ragtime dance energetic bright classical",    // Кленовый лист
+	55:  "study energetic classical",                   // Успехи
+	56:  "prelude dramatic energetic classical",        // BWV 851
+	57:  "lyrical calm classical",                      // Нежные жалобы
+	58:  "dance bright classical",                      // Полонез, BWV Anh. 117a
+	59:  "study energetic bright classical",            // Шопен, соч. 10 № 1
+	60:  "dance bright classical",                      // Менуэт, WoO 82
+	61:  "study bright energetic classical",            // Чистый ручей
+	62:  "energetic dramatic classical",                // Экспромт, D 899 № 2
+	63:  "dance dramatic classical",                    // Полонез, BWV Anh. 128
+	64:  "bright lyrical classical",                    // Полное счастье
+	65:  "study energetic bright classical",            // Чёрные клавиши
+	66:  "sonata calm lyrical classical",               // Сонатина Кулау
+	67:  "study lyrical classical",                     // Черни, соч. 840 № 3
+	68:  "prelude bright energetic classical",          // BWV 848
+	69:  "study bright lyrical classical",              // Грация
+	70:  "lyrical calm classical",                      // Песня горца
+	71:  "sonata calm lyrical classical",               // KV 457, Adagio
+	72:  "bright energetic classical",                  // Марш, BWV Anh. 127
+	73:  "sonata lyrical classical",                    // Бетховен, № 19, Andante
+	74:  "dramatic horror classical",                   // Фуга, BWV 849
+	75:  "study energetic classical",                   // Охота
+	76:  "dance energetic bright classical",            // Полька «Гром и молнии»
+	77:  "dance bright classical",                      // Менуэт ре мажор Генделя
+	78:  "dance energetic classical",                   // Тамбурин
+	79:  "study lyrical classical",                     // Шопен, соч. 25 № 1
+	80:  "study lyrical bright classical",              // Нежный цветок
+	81:  "lyrical calm classical",                      // Песня без слов
+	82:  "bright energetic classical",                  // Свадебный день в Трольхаугене
+	83:  "study energetic dramatic classical",          // Черни, соч. 840 № 4
+	84:  "sonata bright classical",                     // Сонатина Генделя
+	85:  "study bright energetic classical",            // Трясогузка
+	86:  "prelude dramatic lyrical classical",          // BWV 849
+	87:  "sonata dance bright classical",               // Бетховен, № 20, Tempo di Menuetto
+	88:  "calm lyrical classical",                      // Утешение, мексиканская серенада Джоплина
+	89:  "study dramatic energetic classical",          // Прощание
+	90:  "dance sonata bright classical",               // Менуэт, Hob. XVI:28
+	91:  "prelude bright energetic classical",          // BWV 850
+	92:  "study lyrical classical",                     // Утешение Бургмюллера
+	93:  "sonata lyrical classical",                    // Бетховен, № 25, Andante
+	94:  "dance energetic classical",                   // Дикари
+	95:  "dance waltz study bright classical",          // Штирийский танец, Tempo di Valse
+	96:  "prelude calm lyrical classical",              // BWV 854
+	97:  "horror study dramatic classical",             // Баллада, misterioso
+	98:  "study lyrical classical",                     // Нежная жалоба
+	99:  "study bright energetic classical",            // Болтушка
+	100: "study dramatic energetic classical",          // Беспокойство
+
+	106: "dance bright classical",                     // Петцольд, соль мажор
+	107: "dance lyrical calm classical",               // Петцольд, соль минор
+	108: "dance bright calm classical",                // Моцарт, KV 2
+	109: "sonata dramatic energetic classical",        // Патетическая, I
+	110: "sonata energetic dramatic classical",        // Патетическая, III
+	111: "sonata bright energetic classical",          // Соната № 19, II
+	112: "sonata bright lyrical classical",            // Соната № 20, I
+	113: "dramatic lyrical classical",                 // Экспромт, D 899 № 1
+	114: "energetic lyrical classical",                // Экспромт, D 899 № 4
+	115: "study energetic classical",                  // Шопен, соч. 10 № 2
+	116: "ragtime dance bright classical",             // Peacherine Rag
+	117: "ragtime dance bright classical",             // Sun Flower Slow Drag
+	118: "ragtime dance energetic classical",          // Search-Light Rag
+	119: "ragtime dance energetic bright classical",   // Sugar Cane
+	120: "ragtime dance energetic bright classical",   // Pineapple Rag
+	121: "sonata dramatic energetic classical",        // Аппассионата, III
+	122: "sonata energetic dramatic horror classical", // Шопен, Соната № 2, IV
+	123: "dance bright classical",                     // Менуэт, BWV Anh. 113
+	124: "dance bright classical",                     // Менуэт, BWV Anh. 116
+	125: "dance calm classical",                       // Гендель, Menuet II (Trio)
+	126: "dance bright energetic classical",           // Мюзет, BWV Anh. 126
+	127: "study energetic classical",                  // Черни, соч. 821 № 1
+}
