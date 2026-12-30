@@ -55,6 +55,8 @@ var voicingProfiles = map[int]voicing{
 	1194: allegro, 1195: lyrical, 1721: lyrical, 1689: allegro,
 	// Шопен, соч. 25 № 2
 	757: allegro,
+	// Бетховен, соната № 6, I … Бетховен, соната № 27, II
+	992: allegro, 993: dance, 994: allegro, 1137: lyrical, 1161: allegro, 906: allegro,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

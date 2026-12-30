@@ -47,7 +47,7 @@ func TestCatalogComposers(t *testing.T) {
 		{"beethoven", classicalNumbers(classics, "Людвиг ван Бетховен", "")},
 		{"beethoven&level=1&q=WoO59", []int{101}},
 		{"beethoven&level=1&q=WoO59&complete=true", nil},
-		{"beethoven&genre=sonata&withGenre=dramatic", []int{109, 110, 121}},
+		{"beethoven&genre=sonata&withGenre=dramatic", []int{109, 110, 121, 202, 206}},
 		{"chopin&arranged=true&complete=true", []int{16}},
 		{"chopin&arranged=true&level=1&complete=true", []int{128}},
 		{"chopin&arranged=true&keys=36-84", []int{128}},

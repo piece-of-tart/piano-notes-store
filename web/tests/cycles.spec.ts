@@ -244,6 +244,26 @@ test('Патетическая соната · из второй части от
   await expect(queue.getByRole('listitem').locator('b')).toHaveText(movements)
 })
 
+test('Бетховен · три сонаты на полке и очередь обеих частей сонаты № 27', async ({ page }) => {
+  await page.goto('/')
+  const shelf = page.getByRole('region', { name: 'Циклы и сборники' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
+  await expect(shelf.getByRole('link', { name: /Соната № 6, соч\. 10 № 2/ })).toContainText('3 части')
+  await expect(shelf.getByRole('link', { name: /Соната № 24, соч\. 78/ })).toContainText('2 части')
+  const sonata = shelf.getByRole('link', { name: /Соната № 27, соч\. 90/ })
+  await expect(sonata).toContainText('2 части')
+  await sonata.click()
+  await expect(page).toHaveURL('/?collection=beethoven-op-90')
+  const titles = ['Соната № 27. I. Mit Lebhaftigkeit', 'Соната № 27. II. Nicht zu geschwind']
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText(titles)
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(2)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
+})
+
 test('Моцарт · из Adagio к полной сонате KV 457 в порядке трёх частей', async ({ page }) => {
   await page.goto('/?score=' + demoId(71))
   await page

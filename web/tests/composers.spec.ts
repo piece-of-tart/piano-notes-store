@@ -145,10 +145,15 @@ test('Композиторы · из списка к Бетховену, уче�
   await expect(page).toHaveURL(/composer=beethoven/)
   await expect(about(page).getByRole('heading')).toHaveText('Людвиг ван Бетховен')
   await expect(cards).toHaveCount(beethovenWorks)
-  await expect(page.getByRole('link', { name: 'Соната № 25, соч. 79' })).toHaveAttribute(
-    'href',
-    '/?collection=beethoven-op-79',
-  )
+  await expect(page.getByRole('button', { name: 'Далее', exact: true })).toHaveCount(0)
+  for (const [name, key] of [
+    ['Соната № 6, соч. 10 № 2', 'beethoven-op-10-2'],
+    ['Соната № 24, соч. 78', 'beethoven-op-78'],
+    ['Соната № 25, соч. 79', 'beethoven-op-79'],
+    ['Соната № 27, соч. 90', 'beethoven-op-90'],
+  ]) {
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/?collection=' + key)
+  }
   await expect(page.getByRole('link', { name: 'Патетическая соната' })).toHaveAttribute(
     'href',
     '/?collection=pathetique',

@@ -235,4 +235,11 @@ var demoGenres = map[int]string{
 	198: "study lyrical classical",                    // Черни, соч. 840 № 10
 	199: "study dramatic classical",                   // Шопен, соч. 10 № 9
 	200: "study energetic classical",                  // Шопен, соч. 25 № 2
+	201: "sonata bright energetic classical",          // Бетховен, соната № 6, I
+	202: "sonata dance dramatic classical",            // Бетховен, соната № 6, II
+	203: "sonata bright energetic classical",          // Бетховен, соната № 6, III
+	204: "sonata lyrical bright classical",            // Бетховен, соната № 24, I
+	205: "sonata bright energetic classical",          // Бетховен, соната № 24, II
+	206: "sonata dramatic energetic classical",        // Бетховен, соната № 27, I
+	207: "sonata calm lyrical classical",              // Бетховен, соната № 27, II
 }

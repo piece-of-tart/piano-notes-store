@@ -109,6 +109,9 @@ describe('Страницы авторов', () => {
       'mozart-kv457': ['mozart'],
       'beethoven-op-79': ['beethoven'],
       'schubert-d935': ['schubert'],
+      'beethoven-op-10-2': ['beethoven'],
+      'beethoven-op-78': ['beethoven'],
+      'beethoven-op-90': ['beethoven'],
     }
     expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
     for (const cycle of cycles) {

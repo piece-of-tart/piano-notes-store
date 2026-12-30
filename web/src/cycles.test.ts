@@ -141,6 +141,9 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   'mozart-kv457': ['Вольфганг Амадей Моцарт', 356, 357, 358],
   'beethoven-op-79': [beethoven, 955, 956, 957],
   'schubert-d935': ['Франц Шуберт', 1194, 1195, 1721, 1689],
+  'beethoven-op-10-2': [beethoven, 992, 993, 994],
+  'beethoven-op-78': [beethoven, 1137, 1161],
+  'beethoven-op-90': [beethoven, 906, 909],
 }
 
 it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {
