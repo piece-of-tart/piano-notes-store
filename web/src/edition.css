@@ -130,7 +130,7 @@
 .studio-item:has(.studio-actions button:nth-child(3)) .studio-actions {
   max-width: 310px;
 }
-@media (min-width: 701px) and (max-width: 1499px) {
+@media (min-width: 701px) {
   .storefront-head .options {
     gap: 7px;
   }
@@ -538,20 +538,91 @@ dialog.wide:has(.reading) .dialogBody {
     gap: 5px;
   }
 }
+.catalog-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 25px);
+}
 .catalog-shortcuts .link {
   white-space: nowrap;
+  position: relative;
 }
-.catalog-shortcuts span {
-  padding: 0 4px;
+.catalog-shortcuts .link + .link::before {
+  content: '';
+  position: absolute;
+  left: calc(clamp(16px, 1.8vw, 25px) / -2 - 1px);
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.6;
+  border-radius: 50%;
+  top: calc(50% - 1px);
 }
-@media (max-width: 365px) {
-  .catalog-shortcuts span {
+.catalog-shortcuts .link[aria-current] {
+  text-decoration-thickness: 2px;
+}
+.catalog-shortcuts .short-label {
+  display: none;
+}
+@media (max-width: 880px) and (min-width: 701px), (max-width: 465px) {
+  .catalog-shortcuts .full-label {
     display: none;
   }
-  .catalog-shortcuts .link {
-    display: block;
-    margin-inline: auto;
+  .catalog-shortcuts .short-label {
+    display: inline;
   }
+}
+@media (max-width: 360px) {
+  .hero .catalog-shortcuts {
+    font-size: 12px;
+  }
+}
+.results-title .recent-trigger {
+  height: 38px;
+  min-width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.results-title .recent-trigger:hover {
+  background: #e4efe8;
+}
+.recent-trigger span {
+  display: none;
+}
+@media (min-width: 741px) and (max-width: 1240px), (min-width: 1420px) {
+  .results-title .recent-trigger {
+    padding-inline: 12px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .recent-trigger span {
+    display: inline;
+  }
+}
+@media (max-width: 400px) {
+  .section-head .results-title:has(.recent-trigger) {
+    gap: 6px;
+  }
+  .section-head .results-title .recent-trigger {
+    min-width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 365px) {
+  .section-head .results-title:has(.recent-trigger) :is(h1, h2) {
+    font-size: 19px;
+  }
+}
+.latest-note {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--muted);
 }
 .studio-preview {
   display: inline-flex;
@@ -588,22 +659,17 @@ dialog.wide:has(.reading) .dialogBody {
   }
 }
 
-@media (min-width: 1500px) {
-  .storefront-head .choice {
-    gap: 6px;
-    padding-inline: 10px;
-  }
-  .storefront-head .options {
-    gap: 8px;
+@media (min-width: 1241px) {
+  .storefront-head {
+    flex-wrap: wrap;
   }
   .storefront-head .results-title {
-    gap: 11px;
+    flex: none;
   }
-  .storefront-head .play-selection {
-    padding-inline: 12px;
+  .storefront-head .options {
+    flex-wrap: wrap;
   }
 }
-
 .edition-source {
   margin-top: 16px;
   padding: 4px 0;

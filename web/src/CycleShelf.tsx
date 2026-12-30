@@ -14,11 +14,9 @@ const programs = cycles
   .sort((a, b) => a.editions.length - b.editions.length)
 
 const ids = programs.flatMap((p) => p.editions)
-const featuredKeys = ['bach-inventions', 'aylesford', 'czerny-821', 'first-minuets']
-const featuredFirst = [
-  ...featuredKeys.flatMap((key) => cycles.filter((c) => c.key === key)),
-  ...cycles.filter((c) => !featuredKeys.includes(c.key)),
-]
+// These are curated demo cycles. Edition numbers follow the catalog's
+// append-only release order, unlike playback order or the time of a seed.
+const featuredFirst = [...cycles].sort((a, b) => Math.max(...b.editions) - Math.max(...a.editions))
 const workId = (s: Score) => s.arrangements?.find((a) => a.original)?.id ?? s.id
 
 export function commonCycle(items: Score[]) {

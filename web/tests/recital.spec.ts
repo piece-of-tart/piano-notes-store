@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
+import { clock, type Schema, type Score } from '../src/shared'
 import { instrument, peak } from './audio'
 
 const favorites = async (page: Page, ids: number[], keys = '36-84') => {
@@ -18,6 +19,11 @@ const toggle = (page: Page) => program(page).getByRole('button', { name: /Под
 
 test('Программа · три минуты с паузой, фильтр, бесплатные ноты и очередь после превью', async ({ page }) => {
   const queries: URL[] = []
+  const batches: Promise<Schema['Catalog']>[] = []
+  page.on('response', (res) => {
+    const url = new URL(res.url())
+    if (url.pathname === '/api/scores' && url.searchParams.has('maxDuration')) batches.push(res.json())
+  })
   const protectedFiles: string[] = []
   const recordings: string[] = []
   page.on('request', (req) => {
@@ -35,7 +41,10 @@ test('Программа · три минуты с паузой, фильтр, �
   await toggle(page).click()
   const choices = panel.getByRole('article')
   await expect(choices).toHaveCount(2)
-  expect(queries).toHaveLength(1)
+  const pages = await Promise.all(batches)
+  const pool = pages.flatMap((p) => p.items)
+  expect(pool).toHaveLength(pages[0].total)
+  expect(queries).toHaveLength(Math.ceil(pool.length / 100))
   expect(Object.fromEntries(queries[0].searchParams)).toEqual({
     level: '1',
     maxPrice: '0',
@@ -49,12 +58,31 @@ test('Программа · три минуты с паузой, фильтр, �
   const first = choices.first()
   await expect(panel.getByLabel('Первая пьеса').locator('option')).toHaveCount(1)
   await expect(panel).toContainText('только превью')
-  await expect(first).toContainText('Полонез соль минор, BWV Anh. 119')
-  await expect(first).toContainText('С паузой 2:39 · запас 0:21')
-  await expect(choices.last()).toContainText('С паузой 2:38 · запас 0:22')
+  // Kyoto is calm and bright. New editions can outrank the original
+  // polonaise, so verify the strongest contrast and the full timing budget.
+  const kyoto: Score = await (await page.request.get('/api/scores/' + demoId(2))).json()
+  const available = 180000 - kyoto.durationMs - 15000
+  const suitable = pool
+    .filter(
+      ({ genres, durationMs }) =>
+        durationMs <= available &&
+        ((!genres.includes('calm') && (genres.includes('energetic') || genres.includes('horror'))) ||
+          (!genres.includes('bright') && (genres.includes('dramatic') || genres.includes('horror')))),
+    )
+    .sort((a, b) => b.durationMs - a.durationMs || a.id.localeCompare(b.id))
+  expect(suitable.some((s) => s.id === demoId(32))).toBe(true)
+  const best = suitable[0]
+  const alternative = suitable.find((s) => s.composer !== best.composer)!
+  for (const [index, s] of [best, alternative].entries()) {
+    const choice = choices.nth(index)
+    await expect(choice).toHaveAccessibleName(s.title)
+    const remaining = available - s.durationMs
+    const total = 180000 - Math.floor(remaining / 1000) * 1000
+    await expect(choice).toContainText('С паузой ' + clock(total) + ' · запас ' + clock(remaining))
+  }
   expect(recordings).toEqual([])
   await first.getByRole('button', { name: 'Открыть ноты' }).click()
-  await expect(page).toHaveURL('/favorites?score=' + demoId(32))
+  await expect(page).toHaveURL('/favorites?score=' + best.id)
   await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL('/favorites')
@@ -63,7 +91,7 @@ test('Программа · три минуты с паузой, фильтр, �
   await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
   expect(recordings[0]).toContain('/' + demoId(2) + '/preview.json')
   await page.getByLabel('Следующая пьеса').click()
-  await expect.poll(() => recordings[1]).toContain('/' + demoId(32) + '/full.json')
+  await expect.poll(() => recordings[1]).toContain('/' + best.id + '/full.json')
   await expect.poll(() => peak(page)).toBeGreaterThan(0.001)
   expect(protectedFiles).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

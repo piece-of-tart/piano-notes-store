@@ -463,7 +463,7 @@ paths:
             items: {type: string, pattern: '^[a-zA-Z0-9-]{1,128}$'}
         - in: query
           name: sort
-          description: Use selection with ids to preserve the supplied order.
+          description: Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested.
           schema: {enum: [popular, new, asc, desc, selection]}
         - { in: query, name: page, schema: {type: integer} }
         - { in: query, name: limit, schema: {type: integer} }

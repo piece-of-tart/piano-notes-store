@@ -255,6 +255,7 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 			}
 		}
 	}
+	editionOrder := "w.arrangement_of IS NOT NULL, s.level, s.id"
 	var order string
 	switch params.Get("sort") {
 	case "", "popular":
@@ -262,7 +263,10 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 		// in catalog order so repeated cover art stays spread across pages.
 		order = "(SELECT count(*) FROM purchases sold WHERE sold.score_id=s.id) DESC, CASE WHEN s.price>0 THEN s.cover END ASC NULLS LAST"
 	case "new":
-		order = "s.published_at DESC"
+		// A new arrangement should surface even when its original still
+		// matches. Keep the usual edition preference for simultaneous releases.
+		order = "s.published_at DESC NULLS LAST"
+		editionOrder = order + ", " + editionOrder
 	case "asc":
 		order = "s.price ASC"
 	case "desc":
@@ -312,7 +316,7 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 		filter = ` WHERE s.id IN (
 			SELECT DISTINCT ON (COALESCE(w.arrangement_of,w.id)) s.id
 			FROM scores s JOIN works w ON w.id=s.work_id ` + filter + `
-			ORDER BY COALESCE(w.arrangement_of,w.id), w.arrangement_of IS NOT NULL, s.level, s.id)`
+			ORDER BY COALESCE(w.arrangement_of,w.id), ` + editionOrder + `)`
 	}
 	items, err := queryScores(ctx, tx, u, filter+" ORDER BY "+order+",s.id LIMIT $18 OFFSET $19", append(args, withGenre, limit, (page-1)*limit)...)
 	if err != nil {
