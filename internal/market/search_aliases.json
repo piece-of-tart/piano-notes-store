@@ -197,5 +197,16 @@
   "216": ["Johann Sebastian Bach", "Das Wohltemperierte Clavier I", "The Well-Tempered Clavier I", "WTC I", "Хорошо темперированный клавир", "ХТК I", "Praeludium XVI", "Prelude No. 16 in G minor", "BWV 861"],
   "217": ["Johann Sebastian Bach", "Das Wohltemperierte Clavier I", "The Well-Tempered Clavier I", "WTC I", "Хорошо темперированный клавир", "ХТК I", "Fuga XVI", "Fugue No. 16 in G minor", "BWV 861"],
   "218": ["Johann Sebastian Bach", "Das Wohltemperierte Clavier I", "The Well-Tempered Clavier I", "WTC I", "Хорошо темперированный клавир", "ХТК I", "Praeludium XVII", "Prelude No. 17 in A-flat major", "BWV 862"],
-  "219": ["Johann Sebastian Bach", "Das Wohltemperierte Clavier I", "The Well-Tempered Clavier I", "WTC I", "Хорошо темперированный клавир", "ХТК I", "Fuga XVII", "Fugue No. 17 in A-flat major", "BWV 862"]
+  "219": ["Johann Sebastian Bach", "Das Wohltemperierte Clavier I", "The Well-Tempered Clavier I", "WTC I", "Хорошо темперированный клавир", "ХТК I", "Fuga XVII", "Fugue No. 17 in A-flat major", "BWV 862"],
+  "220": ["Ludwig van Beethoven", "Piano Sonata No. 1", "Piano Sonate", "Op. 2 No. 1", "Соната фа минор", "Allegro"],
+  "221": ["Ludwig van Beethoven", "Piano Sonata No. 1", "Piano Sonate", "Op. 2 No. 1", "Соната фа минор", "Menuetto. Allegretto", "Менуэт"],
+  "222": ["Ludwig van Beethoven", "Piano Sonata No. 1", "Piano Sonate", "Op. 2 No. 1", "Соната фа минор", "Prestissimo"],
+  "223": ["Ludwig van Beethoven", "Piano Sonata No. 5", "Piano Sonate", "Op. 10 No. 1", "Соната до минор", "Allegro molto e con brio"],
+  "224": ["Ludwig van Beethoven", "Piano Sonata No. 5", "Piano Sonate", "Op. 10 No. 1", "Соната до минор", "Prestissimo", "Finale"],
+  "225": ["Ludwig van Beethoven", "Piano Sonata No. 17", "Piano Sonate", "Op. 31 No. 2", "Соната ре минор", "Largo — Allegro", "The Tempest", "Der Sturm"],
+  "226": ["Ludwig van Beethoven", "Piano Sonata No. 17", "Piano Sonate", "Op. 31 No. 2", "Соната ре минор", "Adagio", "The Tempest", "Der Sturm"],
+  "227": ["Ludwig van Beethoven", "Piano Sonata No. 32", "Piano Sonate", "Op. 111", "Соната до минор", "Maestoso — Allegro con brio ed appassionato"],
+  "228": ["Ludwig van Beethoven", "Prelude in F minor", "Präludium", "WoO 55"],
+  "229": ["Ludwig van Beethoven", "Six Variations on an Original Theme", "6 Variationen", "Op. 76", "Турецкий марш", "Turkish March"],
+  "230": ["Ludwig van Beethoven", "Seven Variations", "God Save the King", "7 Variationen", "WoO 78"]
 }

@@ -153,6 +153,8 @@ it('filters each hand by edition, even when channel 1 changes from upper to lowe
     [213, 0, 1],
     [214, 1, 2],
     [216, 0, 1],
+    [222, 1, 2],
+    [223, 0, 1],
   ]) {
     const url = fullURL(number)
     const events = parts.events.map((e) => ({ ...e, channel: e.channel === 0 ? right : left }))

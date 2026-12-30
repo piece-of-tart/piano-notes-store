@@ -284,4 +284,43 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
       'Бетховен дал указания к обеим частям по-немецки. Первую, в ми миноре, он просит играть живо и выразительно, вторую, в ми мажоре, — неторопливо и певуче.',
     editions: [206, 207],
   },
+  {
+    key: 'beethoven-op-2-1',
+    movements: true,
+    cover: 29,
+    title: 'Соната № 1. Части I, III и IV',
+    caption: 'Л. ван Бетховен · соч. 2 № 1 · без II части',
+    description:
+      'Три части из сонаты фа минор. В этой подборке за начальным Allegro сразу следует менуэт, а за ним — финал Prestissimo.',
+    editions: [220, 221, 222],
+  },
+  {
+    key: 'beethoven-op-10-1',
+    movements: true,
+    cover: 30,
+    title: 'Соната № 5. Части I и III',
+    caption: 'Л. ван Бетховен · соч. 10 № 1 · без II части',
+    description:
+      'Две быстрые части сонаты до минор. Сравните, как Бетховен начинает первую часть, Allegro molto e con brio, и финал Prestissimo.',
+    editions: [223, 224],
+  },
+  {
+    key: 'beethoven-op-31-2',
+    movements: true,
+    cover: 31,
+    title: 'Соната № 17 «Буря». Части I и II',
+    caption: 'Л. ван Бетховен · соч. 31 № 2 · без III части',
+    description:
+      'Первые две части сонаты ре минор. В первой за медленным вступлением Largo звучит Allegro. Подборку завершает Adagio.',
+    editions: [225, 226],
+  },
+  {
+    key: 'beethoven-variations',
+    cover: 32,
+    title: 'Два цикла вариаций',
+    caption: 'Л. ван Бетховен · соч. 76 и WoO 78',
+    description:
+      'Сначала звучат шесть вариаций на собственную тему Бетховена, затем семь вариаций на мелодию «Боже, храни короля».',
+    editions: [229, 230],
+  },
 ]

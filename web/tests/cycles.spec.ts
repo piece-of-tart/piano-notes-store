@@ -307,6 +307,36 @@ test('Бетховен · три сонаты на полке и очередь 
   await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
 })
 
+test('Бетховен · пропуски видны на полке, в очереди первой сонаты идут части I, III и IV', async ({
+  page,
+}) => {
+  await page.goto('/?maxPrice=0')
+  const shelf = page.getByRole('region', { name: 'Новое в классике' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
+  const first = shelf.getByRole('link', { name: /Соната № 1\. Части I, III и IV/ })
+  await expect(first).toContainText('без II части')
+  await expect(shelf.getByRole('link', { name: /Соната № 5\. Части I и III/ })).toContainText('без II части')
+  await expect(shelf.getByRole('link', { name: /Соната № 17 «Буря»\. Части I и II/ })).toContainText(
+    'без III части',
+  )
+  await expect(shelf.getByRole('link', { name: /Два цикла вариаций/ })).toHaveAttribute(
+    'href',
+    '/?collection=beethoven-variations',
+  )
+  await first.click()
+  await expect(page).toHaveURL('/?collection=beethoven-op-2-1')
+  const titles = [
+    'Соната № 1. I. Allegro',
+    'Соната № 1. III. Menuetto. Allegretto',
+    'Соната № 1. IV. Prestissimo',
+  ]
+  await expect(page.getByRole('article').locator('h3')).toHaveText(titles)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
+})
+
 test('Моцарт · из Adagio к полной сонате KV 457 в порядке трёх частей', async ({ page }) => {
   await page.goto('/?score=' + demoId(71))
   await page

@@ -112,6 +112,10 @@ describe('Страницы авторов', () => {
       'beethoven-op-10-2': ['beethoven'],
       'beethoven-op-78': ['beethoven'],
       'beethoven-op-90': ['beethoven'],
+      'beethoven-op-2-1': ['beethoven'],
+      'beethoven-op-10-1': ['beethoven'],
+      'beethoven-op-31-2': ['beethoven'],
+      'beethoven-variations': ['beethoven'],
     }
     expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
     for (const cycle of cycles) {

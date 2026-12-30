@@ -254,4 +254,15 @@ var demoGenres = map[int]string{
 	217: "dramatic classical",                         // Фуга, BWV 861
 	218: "prelude bright classical",                   // Прелюдия, BWV 862
 	219: "lyrical classical",                          // Фуга, BWV 862
+	220: "sonata dramatic energetic classical",        // Бетховен, соната № 1, I
+	221: "sonata dance lyrical classical",             // Бетховен, соната № 1, III
+	222: "sonata dramatic energetic classical",        // Бетховен, соната № 1, IV
+	223: "sonata dramatic energetic classical",        // Бетховен, соната № 5, I
+	224: "sonata dramatic energetic classical",        // Бетховен, соната № 5, III
+	225: "sonata dramatic classical",                  // Бетховен, соната № 17, I
+	226: "sonata lyrical calm classical",              // Бетховен, соната № 17, II
+	227: "sonata dramatic energetic classical",        // Бетховен, соната № 32, I
+	228: "prelude dramatic classical",                 // Бетховен, WoO 55
+	229: "bright energetic classical",                 // Бетховен, Op. 76
+	230: "bright energetic classical",                 // Бетховен, WoO 78
 }

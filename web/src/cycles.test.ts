@@ -166,6 +166,10 @@ const sources: Record<string, [composer: string | string[], ...mutopia: number[]
   'beethoven-op-10-2': [beethoven, 992, 993, 994],
   'beethoven-op-78': [beethoven, 1137, 1161],
   'beethoven-op-90': [beethoven, 906, 909],
+  'beethoven-op-2-1': [beethoven, 1211, 1276, 1277],
+  'beethoven-op-10-1': [beethoven, 778, 779],
+  'beethoven-op-31-2': [beethoven, 1509, 1510],
+  'beethoven-variations': [beethoven, 934, 1024],
 }
 
 it('keeps stable links to all cycles and unique edition numbers in the source catalog', () => {
@@ -281,6 +285,20 @@ it('plays only complete BWV pairs, in musical order even for reversed search res
   }
   const unrelated = [score(56), score(208)]
   expect(inProgramOrder(commonCycle(unrelated)!, unrelated)).toBeUndefined()
+})
+
+it('keeps printed movement numbers and names the missing part in each Beethoven selection', () => {
+  for (const [key, parts, missing] of [
+    ['beethoven-op-2-1', ['I', 'III', 'IV'], 'II'],
+    ['beethoven-op-10-1', ['I', 'III'], 'II'],
+    ['beethoven-op-31-2', ['I', 'II'], 'III'],
+  ] as const) {
+    const cycle = cycles.find((c) => c.key === key)!
+    expect(cycle.movements).toBe(true)
+    expect(cycle.caption).toContain('без ' + missing + ' части')
+    expect(cycle.editions.map((n) => editions.get(n)!.title.match(/\. ([IV]+)\./)?.[1])).toEqual(parts)
+  }
+  for (const n of [227, 228]) expect(cycles.some((c) => c.editions.includes(n))).toBe(false)
 })
 
 it('uses a distinct illustration for every collection', () => {

@@ -1590,5 +1590,93 @@
     "level": 3,
     "mutopia": 1375,
     "source": "Bach-Gesellschaft, Bd. 14, Breitkopf & Härtel, Leipzig, 1866"
+  },
+  {
+    "number": 220,
+    "title": "Соната № 1. I. Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1211,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 221,
+    "title": "Соната № 1. III. Menuetto. Allegretto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1276,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 222,
+    "title": "Соната № 1. IV. Prestissimo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1277,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 223,
+    "title": "Соната № 5. I. Allegro molto e con brio",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 778,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 224,
+    "title": "Соната № 5. III. Prestissimo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 779,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 225,
+    "title": "Соната № 17 «Буря». I. Largo — Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1509,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 226,
+    "title": "Соната № 17 «Буря». II. Adagio",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1510,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 227,
+    "title": "Соната № 32. I. Maestoso — Allegro con brio ed appassionato",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1022,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 228,
+    "title": "Прелюдия фа минор, WoO 55",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 939,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 229,
+    "title": "Шесть вариаций на оригинальную тему ре мажор, соч. 76",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 934,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 230,
+    "title": "Семь вариаций на тему «Боже, храни короля», WoO 78",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1024,
+    "source": "Breitkopf & Härtel (1862-1865)"
   }
 ]

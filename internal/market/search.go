@@ -135,6 +135,9 @@ func searchTerms(q string) ([]string, []string) {
 		if words[0] == "bwv" && numbered(words[1:]) == "anh" {
 			// BWV Anh. 113 and BWV 113 refer to different works.
 			words[1], n = "anh", 3
+		} else if (term == "соната" || term == "sonata") && numbered(words[1:]) == "no" {
+			// Sonata No. 1 must not match Sonata No. 19, Op. 49 No. 1.
+			words[1], n = "no", 3
 		} else if book := volume(words); book != "" {
 			words[1], n = book, 2
 		} else if prefix := numbered(words); prefix != "" {
