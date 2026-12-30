@@ -170,5 +170,20 @@
   "189": ["Franz Schubert", "Impromptu No. 1", "Op. 142 No. 1", "D. 935 No. 1", "Соч. 142 № 1", "Impromptu in f-moll", "Vier Impromptus"],
   "190": ["Franz Schubert", "Impromptu No. 2", "Op. 142 No. 2", "D. 935 No. 2", "Соч. 142 № 2", "Impromptu in As-dur", "Vier Impromptus"],
   "191": ["Franz Schubert", "Impromptu No. 3", "Op. 142 No. 3", "D. 935 No. 3", "Соч. 142 № 3", "Impromptu in B-dur", "Vier Impromptus"],
-  "192": ["Franz Schubert", "Impromptu No. 4", "Op. 142 No. 4", "D. 935 No. 4", "Соч. 142 № 4", "Impromptu in f-moll", "Vier Impromptus"]
+  "192": ["Franz Schubert", "Impromptu No. 4", "Op. 142 No. 4", "D. 935 No. 4", "Соч. 142 № 4", "Impromptu in f-moll", "Vier Impromptus"],
+  "193": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 5", "Op. 840 No. 5"],
+  "194": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 6", "Op. 840 No. 6"],
+  "195": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 7", "Op. 840 No. 7"],
+  "196": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 8", "Op. 840 No. 8"],
+  "197": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 9", "Op. 840 No. 9"],
+  "198": ["Carl Czerny", "Karl Czerny", "Melodische Übungsstücke", "Melodic Studies", "Etüde No. 10", "Op. 840 No. 10"],
+  "199": ["Frédéric Chopin", "Fryderyk Chopin", "Фредерик Шопен", "Étude in F minor", "Etüde f-moll", "Op. 10 No. 9"],
+  "200": ["Frédéric Chopin", "Fryderyk Chopin", "Фредерик Шопен", "Étude in F minor", "Etüde f-moll", "Op. 25 No. 2"],
+  "201": ["Ludwig van Beethoven", "Piano Sonata No. 6", "Piano Sonate", "Op. 10 No. 2", "Allegro", "Соната фа мажор"],
+  "202": ["Ludwig van Beethoven", "Piano Sonata No. 6", "Piano Sonate", "Op. 10 No. 2", "Allegretto", "Соната фа мажор"],
+  "203": ["Ludwig van Beethoven", "Piano Sonata No. 6", "Piano Sonate", "Op. 10 No. 2", "Presto", "Соната фа мажор"],
+  "204": ["Ludwig van Beethoven", "Piano Sonata No. 24", "Piano Sonate", "Op. 78", "Adagio cantabile — Allegro ma non troppo", "À Thérèse", "Терезе", "Соната фа-диез мажор"],
+  "205": ["Ludwig van Beethoven", "Piano Sonata No. 24", "Piano Sonate", "Op. 78", "Allegro vivace", "À Thérèse", "Терезе", "Соната фа-диез мажор"],
+  "206": ["Ludwig van Beethoven", "Piano Sonata No. 27", "Piano Sonate", "Op. 90", "Mit Lebhaftigkeit", "Соната ми минор", "Mit Lebhaftigkeit und durchaus mit Empfindung und Ausdruck"],
+  "207": ["Ludwig van Beethoven", "Piano Sonata No. 27", "Piano Sonate", "Op. 90", "Nicht zu geschwind", "Соната ми минор", "Nicht zu geschwind und sehr singbar vorgetragen"]
 }

@@ -247,6 +247,26 @@ test('Патетическая соната · из второй части от
   await expect(queue.getByRole('listitem').locator('b')).toHaveText(movements)
 })
 
+test('Бетховен · три сонаты на полке и очередь обеих частей сонаты № 27', async ({ page }) => {
+  await page.goto('/')
+  const shelf = page.getByRole('region', { name: 'Циклы и сборники' })
+  await shelf.getByRole('button', { name: /Все сборники/ }).click()
+  await expect(shelf.getByRole('link', { name: /Соната № 6, соч\. 10 № 2/ })).toContainText('3 части')
+  await expect(shelf.getByRole('link', { name: /Соната № 24, соч\. 78/ })).toContainText('2 части')
+  const sonata = shelf.getByRole('link', { name: /Соната № 27, соч\. 90/ })
+  await expect(sonata).toContainText('2 части')
+  await sonata.click()
+  await expect(page).toHaveURL('/?collection=beethoven-op-90')
+  const titles = ['Соната № 27. I. Mit Lebhaftigkeit', 'Соната № 27. II. Nicht zu geschwind']
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText(titles)
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(2)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
+})
+
 test('Моцарт · из Adagio к полной сонате KV 457 в порядке трёх частей', async ({ page }) => {
   await page.goto('/?score=' + demoId(71))
   await page
@@ -356,13 +376,36 @@ test('Финалы сонат · с полки к Шопену и обратно
   const cards = page.getByRole('article')
   await cards.getByRole('link', { name: 'Фридерик Шопен' }).click()
   await expect(page).toHaveURL('/?composer=chopin')
-  await expect(cards).toHaveCount(8)
+  await expect(cards).toHaveCount(classics.filter((s) => s.composer === 'Фридерик Шопен').length)
   const returnLink = page.getByRole('link', { name: 'Финалы сонат' })
   await returnLink.press('Enter')
   await expect(page).toHaveURL('/?collection=sonata-finales')
   await expect(cards).toHaveCount(5)
   await page.goBack()
   await expect(returnLink).toBeFocused()
+})
+
+test('Шопен · этюды идут по опусам, два этюда фа минор открываются отдельно', async ({ page }) => {
+  await page.goto('/?collection=chopin-etudes')
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText([
+    /соч\. 10 № 1$/,
+    /соч\. 10 № 2$/,
+    /соч\. 10 № 5$/,
+    'Этюд фа минор, соч. 10 № 9',
+    /соч\. 10 № 12$/,
+    'Этюд фа минор, соч. 25 № 2',
+  ])
+  for (const [index, n] of [
+    [3, 199],
+    [5, 200],
+  ]) {
+    await cards.nth(index).getByRole('heading').getByRole('button').click()
+    await expect(page).toHaveURL((url) => url.searchParams.get('score') === demoId(n))
+    await expect(page.getByRole('dialog').getByRole('group', { name: 'Какую партию слушать' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
 })
 
 test('В поиске все части сонаты играют по порядку, фильтр не добавляет пропущенные части', async ({

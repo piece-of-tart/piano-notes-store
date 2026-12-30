@@ -1,10 +1,13 @@
 package market
 
 import (
+	"errors"
 	"net/http"
 	"net/url"
 	"strconv"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"piano/contracts"
 	"piano/internal/media"
@@ -15,10 +18,10 @@ func TestCoverSelection(t *testing.T) {
 		"title": {"Study"}, "composer": {"Tutor"}, "level": {"1"},
 		"price": {"100"}, "rights": {"true"},
 	}
-	for cover := 0; cover <= 25; cover++ {
+	for cover := 0; cover <= 37; cover++ {
 		form.Set("cover", strconv.Itoa(cover))
 		got, err := scoreFields(&http.Request{PostForm: form})
-		if cover == 0 || cover == 25 {
+		if cover == 0 || cover == 37 {
 			if err == nil {
 				t.Errorf("accepted cover %d", cover)
 			}
@@ -74,13 +77,16 @@ func TestDemoCovers(t *testing.T) {
 	repeated[110] = true
 	for n := 1; n < len(previous); n++ {
 		got := DemoCover(n)
-		if changed := got != previous[n]; got < 1 || got > 24 || changed != repeated[n] {
+		if changed := got != previous[n]; got < 1 || got > 36 || changed != repeated[n] {
 			t.Errorf("demo %d: cover %d, previous %d, repeated %t", n, got, previous[n], repeated[n])
 		}
 	}
 }
 
 func TestDemoCoversOnCatalogPages(t *testing.T) {
+	if got := DemoCover(194); got != 25 {
+		t.Errorf("demo 194: got cover %d, want 25", got)
+	}
 	// With the initial twelve paid scores on their own page, both default
 	// and free-only views show the same groups of twelve classical works.
 	var seen map[int]int
@@ -89,7 +95,7 @@ func TestDemoCoversOnCatalogPages(t *testing.T) {
 			seen = make(map[int]int)
 		}
 		cover := DemoCover(piece.Number)
-		if cover < 1 || cover > 24 {
+		if cover < 1 || cover > 36 {
 			t.Errorf("catalogue work %d has invalid cover %d", piece.Number, cover)
 		}
 		if first := seen[cover]; first != 0 {
@@ -100,11 +106,20 @@ func TestDemoCoversOnCatalogPages(t *testing.T) {
 }
 
 func TestCoverMigrationAndReseed(t *testing.T) {
+	t.Run("from12", func(t *testing.T) {
+		checkCoverMigration(t, "scores_cover_check CHECK (cover BETWEEN 1 AND 12)", 12)
+	})
+	t.Run("from24", func(t *testing.T) {
+		checkCoverMigration(t, "scores_cover_range CHECK (cover BETWEEN 1 AND 24)", 24)
+	})
+}
+
+func checkCoverMigration(t *testing.T, previousCheck string, previousMax int) {
 	f := openFixture(t)
 	ctx := t.Context()
 	seller, _ := f.as(t, "seller")
-	if _, err := f.db.ExecContext(ctx, `ALTER TABLE scores DROP CONSTRAINT scores_cover_range,
-		ADD CONSTRAINT scores_cover_check CHECK (cover BETWEEN 1 AND 12)`); err != nil {
+	if _, err := f.db.ExecContext(ctx, `ALTER TABLE scores DROP CONSTRAINT scores_cover_1_36,
+		ADD CONSTRAINT `+previousCheck); err != nil {
 		t.Fatal(err)
 	}
 	publish := func(number, cover int) {
@@ -115,21 +130,33 @@ func TestCoverMigrationAndReseed(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	publish(19, 7)  // previous default
-	publish(21, 2)  // custom artwork
-	publish(22, 3)  // no new illustration
-	publish(47, 11) // repeated print on a Burgmüller study
-	publish(55, 4)  // custom artwork on another study
-	publish(110, 2) // repeated print on a gallery page
+	publish(19, 7)           // previous default
+	publish(21, previousMax) // custom artwork at the old upper bound
+	publish(22, 3)           // no new illustration
+	publish(47, 11)          // repeated print on a Burgmüller study
+	publish(55, 4)           // custom artwork on another study
+	publish(110, 2)          // repeated print on a gallery page
 	expected := map[int]int{
-		19: 24, 21: 2, 22: 3, 47: 16, 55: 4, 74: 14, 110: 8,
+		19: 24, 21: previousMax, 22: 3, 47: 16, 55: 4, 74: 14, 110: 8,
 		120: 14, 121: 19, 122: 23, // New releases on a pre-existing store.
 		123: 15, 124: 16, 125: 18, 126: 21, 127: 13,
+		194: 25,
 	}
+	var constraintID uint32
 	for range 2 {
 		if err := f.Migrate(ctx); err != nil {
 			t.Fatal(err)
 		}
+		// A restart must reuse the validated check rather than scan scores again.
+		var oid uint32
+		if err := f.db.QueryRowContext(ctx, `SELECT oid FROM pg_constraint
+			WHERE conrelid='scores'::regclass AND conname='scores_cover_1_36' AND convalidated`).Scan(&oid); err != nil {
+			t.Fatal(err)
+		}
+		if constraintID != 0 && oid != constraintID {
+			t.Fatal("restart recreated the cover constraint")
+		}
+		constraintID = oid
 		for number, want := range expected {
 			publish(number, DemoCover(number))
 			got, err := f.getScore(ctx, nil, DemoScoreID(number))
@@ -148,9 +175,15 @@ func TestCoverMigrationAndReseed(t *testing.T) {
 	if err != nil || removed.State != "unlisted" || removed.Cover != expected[121] {
 		t.Fatalf("reseed changed withdrawn edition: %+v, %v", removed, err)
 	}
-	for _, invalid := range []int{0, 25} {
-		if _, err := f.db.ExecContext(ctx, "UPDATE scores SET cover=$1 WHERE id=$2", invalid, DemoScoreID(19)); err == nil {
-			t.Errorf("database accepted cover %d", invalid)
+	const updateCover = "UPDATE scores SET cover=$1 WHERE id=$2"
+	if _, err := f.db.ExecContext(ctx, updateCover, 36, DemoScoreID(19)); err != nil {
+		t.Fatal(err)
+	}
+	for _, invalid := range []int{0, 37} {
+		_, err := f.db.ExecContext(ctx, updateCover, invalid, DemoScoreID(19))
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "23514" || pgErr.ConstraintName != "scores_cover_1_36" {
+			t.Errorf("expected a cover check violation for %d, got %v", invalid, err)
 		}
 	}
 }

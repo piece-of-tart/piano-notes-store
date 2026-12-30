@@ -57,7 +57,7 @@ func scoreFields(r *http.Request) (contracts.Score, error) {
 	if v.Level, err = number(f, "level", 0, 1, 3); err != nil || v.Level == 0 {
 		return v, invalid("Выберите сложность от 1 до 3")
 	}
-	if v.Cover, err = number(f, "cover", 1, 1, 24); err != nil {
+	if v.Cover, err = number(f, "cover", 1, 1, 36); err != nil {
 		return v, err
 	}
 	if v.Price, err = number(f, "price", 0, 1, 100000000); err != nil || v.Price == 0 {

@@ -72,7 +72,7 @@ const covers = new Map(all.map((s) => [s.id, s.cover]))
 function distinctPrints(ids, name) {
   const prints = ids.map((id) => covers.get(id))
   assert.ok(
-    prints.every((n) => n >= 1 && n <= 24),
+    prints.every((n) => n >= 1 && n <= 36),
     name,
   )
   assert.equal(new Set(prints).size, ids.length, name)

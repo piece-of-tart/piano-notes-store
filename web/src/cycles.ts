@@ -136,10 +136,10 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     key: 'chopin-etudes',
     cover: 19,
     title: 'Этюды Шопена',
-    caption: 'Ф. Шопен · соч. 10',
+    caption: 'Ф. Шопен · соч. 10 и 25',
     description:
-      'Этюды до мажор (№ 1) и ля минор (№ 2), «Чёрные клавиши» (№ 5) и «Революционный этюд» (№ 12).',
-    editions: [59, 115, 65, 33],
+      'Пять этюдов из соч. 10 и один из соч. 25. Сравните два этюда фа минор — № 9 из первого сборника и № 2 из второго.',
+    editions: [59, 115, 65, 199, 33, 200],
   },
   {
     key: 'czerny-821',
@@ -156,8 +156,8 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     title: 'Мелодические этюды',
     caption: 'К. Черни · соч. 840',
     description:
-      'Первые четыре этюда из пятидесяти. Сравните подвижное Andantino con moto в № 3 и быстрое Allegro vivace в № 4.',
-    editions: [40, 52, 67, 83],
+      'Первые десять этюдов из пятидесяти. Сравните подвижное Andantino con moto в № 3 и быстрое Allegro vivace в № 4.',
+    editions: [40, 52, 67, 83, 193, 194, 195, 196, 197, 198],
   },
   {
     key: 'burgmuller-etudes',
@@ -234,5 +234,35 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     description:
       'Первый и последний экспромты звучат в фа миноре. Второй Шуберт написал в ля-бемоль мажоре, третий — в си-бемоль мажоре.',
     editions: [189, 190, 191, 192],
+  },
+  {
+    key: 'beethoven-op-10-2',
+    movements: true,
+    cover: 26,
+    title: 'Соната № 6, соч. 10 № 2',
+    caption: 'Л. ван Бетховен · Фа мажор',
+    description:
+      'Между двумя быстрыми частями, Allegro и Presto, звучит Allegretto. В этой средней части Бетховен переходит из фа мажора в фа минор.',
+    editions: [201, 202, 203],
+  },
+  {
+    key: 'beethoven-op-78',
+    movements: true,
+    cover: 27,
+    title: 'Соната № 24, соч. 78',
+    caption: 'Л. ван Бетховен · Фа-диез мажор',
+    description:
+      'Соната «Терезе» состоит из двух частей. В первой певучее вступление Adagio cantabile переходит в Allegro ma non troppo, во второй звучит Allegro vivace.',
+    editions: [204, 205],
+  },
+  {
+    key: 'beethoven-op-90',
+    movements: true,
+    cover: 28,
+    title: 'Соната № 27, соч. 90',
+    caption: 'Л. ван Бетховен · Ми минор',
+    description:
+      'Бетховен дал указания к обеим частям по-немецки. Первую, в ми миноре, он просит играть живо и выразительно, вторую, в ми мажоре, — неторопливо и певуче.',
+    editions: [206, 207],
   },
 ]

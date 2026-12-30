@@ -60,8 +60,15 @@ test('Q1 · черновик, проверка, исправление, выпу
   await page.getByRole('checkbox', { name: 'Этюды' }).check()
   await page.getByRole('checkbox', { name: 'Драма' }).check()
   await page.getByLabel('Цена, ₽').fill('200')
-  await expect(page.getByRole('radio', { name: /^Обложка / })).toHaveCount(24)
+  await expect(page.getByRole('radio', { name: /^Обложка / })).toHaveCount(36)
   await page.getByRole('radio', { name: 'Обложка 24', exact: true }).check()
+  await page.getByRole('radio', { name: 'Обложка 25', exact: true }).check()
+  const previewArt = page.locator('.studio-cover-preview .art')
+  await expect(previewArt).toHaveCSS('background-image', /\/covers\.webp/)
+  await expect(previewArt).toHaveCSS('background-position', '0% 0%')
+  const lastCover = page.getByRole('radio', { name: 'Обложка 36', exact: true })
+  await lastCover.check()
+  await expect(previewArt).toHaveCSS('background-position', '100% 100%')
   await page.getByRole('checkbox', { name: /есть права/ }).check()
   await checkWidth(page)
   await save.click()
@@ -69,6 +76,7 @@ test('Q1 · черновик, проверка, исправление, выпу
   await upload()
   await entry.getByRole('button', { name: 'Редактировать' }).click()
   await expect(page.getByText(/Предыдущие файлы сохранятся/)).toBeVisible()
+  await expect(lastCover).toBeChecked()
   await expect(key).toHaveValue('Am')
   await page.getByLabel('Цена, ₽').fill('245,75')
   await page.getByRole('checkbox', { name: /есть права/ }).check()
@@ -121,7 +129,7 @@ test('Q1 · черновик, проверка, исправление, выпу
   const search = async () => (await page.request.get('/api/scores', { params: { q: title } })).json()
   await expect(await search()).toMatchObject({
     total: 1,
-    items: [{ title, price: 24575, level: 2, cover: 24, tonality: 'Am', genres: ['study', 'dramatic'] }],
+    items: [{ title, price: 24575, level: 2, cover: 36, tonality: 'Am', genres: ['study', 'dramatic'] }],
   })
   await unlink()
   await signIn(page, 'seller')

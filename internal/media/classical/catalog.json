@@ -1374,5 +1374,125 @@
     "level": 3,
     "mutopia": 1689,
     "source": "Breitkopf & Härtel, 1888"
+  },
+  {
+    "number": 193,
+    "title": "Мелодический этюд № 5, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2150,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 194,
+    "title": "Мелодический этюд № 6, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2151,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 195,
+    "title": "Мелодический этюд № 7, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2152,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 196,
+    "title": "Мелодический этюд № 8, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2153,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 197,
+    "title": "Мелодический этюд № 9, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2154,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 198,
+    "title": "Мелодический этюд № 10, соч. 840",
+    "composer": "Карл Черни",
+    "level": 2,
+    "mutopia": 2177,
+    "source": "Schott, Mainz, [1855], № 13253"
+  },
+  {
+    "number": 199,
+    "title": "Этюд фа минор, соч. 10 № 9",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 484,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 200,
+    "title": "Этюд фа минор, соч. 25 № 2",
+    "composer": "Фридерик Шопен",
+    "level": 3,
+    "mutopia": 757,
+    "source": "Peters, Herrmann Scholtz, 1900b"
+  },
+  {
+    "number": 201,
+    "title": "Соната № 6. I. Allegro",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 992,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 202,
+    "title": "Соната № 6. II. Allegretto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 993,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 203,
+    "title": "Соната № 6. III. Presto",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 994,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 204,
+    "title": "Соната № 24. I. Adagio cantabile — Allegro ma non troppo",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1137,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 205,
+    "title": "Соната № 24. II. Allegro vivace",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 1161,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 206,
+    "title": "Соната № 27. I. Mit Lebhaftigkeit",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 906,
+    "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 207,
+    "title": "Соната № 27. II. Nicht zu geschwind",
+    "composer": "Людвиг ван Бетховен",
+    "level": 3,
+    "mutopia": 909,
+    "source": "Breitkopf & Härtel (1862-1865)"
   }
 ]

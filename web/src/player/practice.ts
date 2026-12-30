@@ -53,9 +53,20 @@ const verified = new Map(
     182, // Haydn Hob. XVI:28, finale
     183,
     184,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198, // Czerny, Op. 840 Nos. 5–10
+    199,
+    200, // Chopin, Op. 10 No. 9 and Op. 25 No. 2
+    207, // Beethoven, Op. 90 II
   ].map((n) => [demoId(n), standardChannels]),
 )
-for (const n of [93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188]) {
+for (const n of [
+  93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188, 201, 202, 204,
+]) {
   verified.set(demoId(n), { right: 1, left: 2 })
 }
 export const supportsHands = (edition: string) => verified.has(edition)

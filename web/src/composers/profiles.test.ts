@@ -54,7 +54,7 @@ describe('Страницы авторов', () => {
     expect(profiles.find((p) => p.key === 'handel')?.pick).toBe(125)
     expect(profiles.find((p) => p.key === 'czerny')?.pick).toBe(127)
     const studies = cycles.find((c) => c.key === 'czerny-etudes')!
-    expect(studies.editions).toEqual([40, 52, 67, 83])
+    expect(studies.editions).toEqual([40, 52, 67, 83, 193, 194, 195, 196, 197, 198])
   })
 
   it('в указателе шесть портретов и 22 разные обложки для остальных авторов', () => {
@@ -109,6 +109,9 @@ describe('Страницы авторов', () => {
       'mozart-kv457': ['mozart'],
       'beethoven-op-79': ['beethoven'],
       'schubert-d935': ['schubert'],
+      'beethoven-op-10-2': ['beethoven'],
+      'beethoven-op-78': ['beethoven'],
+      'beethoven-op-90': ['beethoven'],
     }
     expect(cycles.map((c) => c.key).sort()).toEqual(Object.keys(credits).sort())
     for (const cycle of cycles) {

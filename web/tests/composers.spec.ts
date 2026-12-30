@@ -145,10 +145,15 @@ test('Композиторы · из списка к Бетховену, уче�
   await expect(page).toHaveURL(/composer=beethoven/)
   await expect(about(page).getByRole('heading')).toHaveText('Людвиг ван Бетховен')
   await expect(cards).toHaveCount(beethovenWorks)
-  await expect(page.getByRole('link', { name: 'Соната № 25, соч. 79' })).toHaveAttribute(
-    'href',
-    '/?collection=beethoven-op-79',
-  )
+  await expect(page.getByRole('button', { name: 'Далее', exact: true })).toHaveCount(0)
+  for (const [name, key] of [
+    ['Соната № 6, соч. 10 № 2', 'beethoven-op-10-2'],
+    ['Соната № 24, соч. 78', 'beethoven-op-78'],
+    ['Соната № 25, соч. 79', 'beethoven-op-79'],
+    ['Соната № 27, соч. 90', 'beethoven-op-90'],
+  ]) {
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/?collection=' + key)
+  }
   await expect(page.getByRole('link', { name: 'Патетическая соната' })).toHaveAttribute(
     'href',
     '/?collection=pathetique',
@@ -221,6 +226,16 @@ test('Начало занятия · от первых восьми тактов
   expect(batches.every((batch) => batch.length <= 100 && batch.length === new Set(batch).size)).toBe(true)
   await link.press('Enter')
   await expect(page).toHaveURL('/?composer=czerny')
+  const cards = page.getByRole('article')
+  await expect(cards).toHaveCount(count)
+  const covers = await cards.locator('.cover > .art').evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const style = getComputedStyle(tile.firstElementChild ?? tile)
+      return style.backgroundImage + style.backgroundPosition
+    }),
+  )
+  expect(new Set(covers).size).toBe(count)
+  expect(covers.some((cover) => cover.includes('/covers.webp'))).toBe(true)
   await expect(page.getByRole('link', { name: 'Восьмитактовые упражнения' })).toHaveAttribute(
     'href',
     '/?collection=czerny-821',
@@ -239,9 +254,9 @@ test('Начало занятия · от первых восьми тактов
   await expect(dialog).toHaveCount(0)
   await page.getByRole('link', { name: 'Мелодические этюды' }).press('Enter')
   await expect(page).toHaveURL('/?collection=czerny-etudes')
-  const cards = page.getByRole('article')
-  await expect(cards).toHaveCount(4)
-  await expect(cards.filter({ hasText: 'соч. 840' })).toHaveCount(4)
+  await expect(cards.locator('h3')).toHaveText(
+    Array.from({ length: 10 }, (_, i) => 'Мелодический этюд № ' + (i + 1) + ', соч. 840'),
+  )
 })
 
 test('Композиторы · с чего начать у Марии Ланской, гостю доступно только превью', async ({ page }) => {

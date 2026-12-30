@@ -53,11 +53,22 @@ var voicingProfiles = map[int]voicing{
 	185: allegro, 187: allegro, 210: dance, 212: allegro, 955: allegro, 957: allegro,
 	// Шуберт, D 935 № 1 … Шуберт, D 935 № 4
 	1194: allegro, 1195: lyrical, 1721: lyrical, 1689: allegro,
+	// Шопен, соч. 25 № 2
+	757: allegro,
+	// Бетховен, соната № 6, I … Бетховен, соната № 27, II
+	992: allegro, 993: dance, 994: allegro, 1137: lyrical, 1161: allegro, 906: allegro,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.
 // These replace the profile centre and ending, retaining the local phrasing.
 var voicingCurves = map[int][]dynamic{
+	// Chopin Op. 25 No. 2. Follow the printed swells into the forte in
+	// bar 43, return to sempre piano and taper off at the final pp.
+	757: {{0, 55}, {2600, 69}, {7500, 53}, {12000, 67}, {16340, 54},
+		{18480, 53}, {19550, 67}, {20700, 54}, {24000, 66}, {30000, 55},
+		{33300, 70}, {36700, 53}, {37768, 55}, {41000, 65}, {45500, 85},
+		{47600, 55}, {49800, 64}, {54200, 51}, {59600, 55}, {65700, 60},
+		{67500, 69}, {69400, 50}, {73700, 49}, {75000, 41}, {79080, 40}},
 	// Bach, Invention 15. Ease back for the entries on the second page
 	// (bar 14), then bring both voices forward into the final cadence.
 	68: {{0, 68}, {6857, 73}, {13714, 66}, {22857, 77}, {29714, 61},
