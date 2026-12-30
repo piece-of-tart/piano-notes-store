@@ -1,12 +1,12 @@
 # Бесплатная классика
 
-В каталоге 210 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
+В каталоге 217 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
 
-Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 137 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
+Все PDF сохранены без изменений, включая сведения о наборщиках. В сонатине Клементи три исходных файла MIDI объединены в один. Остальные MIDI взяты из источника без изменений. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 144 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
 
 ## Как проверить издание
 
-В [catalog.json](catalog.json) у каждой пары есть постоянный номер `number`, печатный источник `source` и идентификатор `mutopia`. Подставьте значение `mutopia` в конец адреса `https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=`. В разделе Download выберите MIDI file и A4 PDF. Например, файлы [13.pdf](13.pdf) и [13.mid](13.mid) соответствуют [«К Элизе», № 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931), изданию Breitkopf & Härtel 1888 года.
+В [catalog.json](catalog.json) у каждой пары есть постоянный номер `number`, печатный источник `source` и идентификатор `mutopia`. Подставьте значение `mutopia` в конец адреса `https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=`. В разделе Download выберите MIDI file и A4 PDF. У Клементи вместо отдельного MIDI доступен архив трёх частей. Например, файлы [13.pdf](13.pdf) и [13.mid](13.mid) соответствуют [«К Элизе», № 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931), изданию Breitkopf & Härtel 1888 года.
 
 Для десяти пьес из «Нотной тетради Анны Магдалены Бах» сохранены номера BWV Anh. 113, 116, 117a, 118–121 и 126–128. В каталоге стоит «Неизвестный автор», поскольку авторство этих пьес точно не установлено. См. [комментарии к рукописи](https://www.move.com.au/download/anna-magdalena-bachs-book#page=10) и [обсуждение атрибуции марша и полонеза](https://cpebach.org/pdfs/introductions/I-8-2-Intro.pdf#page=9).
 
@@ -55,6 +55,17 @@
 | 225, 226 | Бетховен, соната № 17 «Буря», соч. 31 № 2. Части [I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1509) и [II](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1510) | Breitkopf & Härtel, 1862–1865 |
 | 227, 228 | Бетховен, [соната № 32 до минор, соч. 111, I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1022) и [прелюдия фа минор, WoO 55](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=939) | Breitkopf & Härtel, 1862–1865 |
 | 229, 230 | Бетховен, [шесть вариаций ре мажор, соч. 76](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=934) и [семь вариаций до мажор, WoO 78](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1024) | Breitkopf & Härtel, 1862–1865 |
+| 231 | [Гендель, сонатина ля минор, HWV 584](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=169) | Edition Schott, 1930. Атрибуция спорна |
+| 232 | [Скарлатти, соната до мажор](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=139) | Bartholf Senff, 1880-е |
+| 233 | [К. Ф. Э. Бах, рондо ми-бемоль мажор, H. 288](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=177) | J. Maho, 1870-е |
+| 234 | [Клементи, сонатина до мажор, соч. 36 № 1](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804) | Sonatina Album, Schirmer, 1893 |
+| 235 | [Брамс, вальс соль мажор, соч. 39 № 10](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2164) | J. Rieter-Biedermann, ок. 1866 |
+| 236 | [Мендельсон, песня без слов «Беспокойство»](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=989) | Novello, Ewer & Co., ок. 1880 |
+| 237 | [Моцарт, фуга ми-бемоль мажор, KV 153 (375f)](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=424) | Breitkopf & Härtel, 1878–1887. Завершил Симон Зехтер |
+
+В издании Schott [сонатина ля минор](231.pdf) завершает подборку Эйлсфордских пьес. В [указателе по каталогу HWV](https://www.pianolibrary.org/composers/handel/works-by-baselt-catalogue/) отмечено сомнительное авторство и приведён второй номер HWV Anh. B 625. В записи каждый раздел звучит один раз.
+
+В [сонатине Клементи](234.pdf) наборщика Брайана Руда три части. Для повторной сборки скачайте [исходный архив MIDI](https://www.mutopiaproject.org/ftp/ClementiM/O36/sonatina-1/sonatina-1-mids.zip) и выполните в этом каталоге `python3 assemble_clementi.py sonatina-1-mids.zip 234.mid`. [Скрипт](assemble_clementi.py) сверяет контрольную сумму, сохраняет темпы и все 1 138 нот, добавляет финальные паузы по партитуре и по одному такту тишины между частями. Andante начинается на втором листе в 1:00. Vivace начинается там же в 1:52,826 и переходит на третий лист в 2:09,701.
 
 В PDF № 123, 124 и 126 напечатано имя И. С. Баха. В [указателе IMSLP](https://imslp.org/wiki/List_of_works_by_Johann_Sebastian_Bach) авторство Баха для всех трёх номеров указано как сомнительное. Витрина даёт пояснение при раскрытии источника и показывает «Неизвестный автор». Дата и издатель сверены по [описанию тома 43.2](https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29).
 

@@ -51,7 +51,7 @@ func TestCatalogSearch(t *testing.T) {
 	exercises := classicalNumbers(classics, "Карл Черни", "соч. 821")
 	handel := classicalNumbers(classics, "Георг Фридрих Гендель", "")
 	sample := handelSample()
-	aylesford := []int{149, 150, 44, 151, 152, 29, 153, 154, 53, 125, 155, 77, 156, 157, 158, 159, 160, 161, 162}
+	aylesford := []int{149, 150, 44, 151, 152, 29, 153, 154, 53, 125, 155, 77, 156, 157, 158, 159, 160, 161, 162, 231}
 	for _, tc := range []struct {
 		query, filters string
 		want           []int
@@ -96,7 +96,20 @@ func TestCatalogSearch(t *testing.T) {
 		{"Maple Leaf", "", []int{54}},
 		{"Утешение", "", []int{88, 92}},
 		{"Утешение Joplin", "", []int{88}},
-		{"Bach", "", classicalNumbers(classics, "Иоганн Себастьян Бах", "")},
+		{"Bach", "", append(classicalNumbers(classics, "Иоганн Себастьян Бах", ""), 233)},
+		{"Bach", "&composer=bach", classicalNumbers(classics, "Иоганн Себастьян Бах", "")},
+		{"Эмануэль Бах", "", []int{233}},
+		{"C. P. E. Bach", "", []int{233}},
+		{"К. Ф. Э. Бах", "", []int{233}},
+		{"J. S. Bach", "", classicalNumbers(classics, "Иоганн Себастьян Бах", "")},
+		{"И. С. Бах", "&composer=cpe-bach", nil},
+		{"HWV 584", "", []int{231}},
+		{"Scarlatti", "", []int{232}},
+		{"Clementi Op. 36 No. 1", "", []int{234}},
+		{"Брамс Вальс", "", []int{235}},
+		{"Inquietude", "", []int{100, 236}},
+		{"Inquiétude", "&composer=mendelssohn", []int{236}},
+		{"Mozart K 375f", "", []int{237}},
 		{"ХТК 1", "", []int{21, 56, 68, 74, 86, 91, 96, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219}},
 		{"Bach BWV 848", "", []int{68, 208}},
 		{"BWV853", "", []int{210, 211}},

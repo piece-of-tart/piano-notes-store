@@ -174,6 +174,11 @@ const normalizeName = (s: string) =>
     .trim()
 const surname = (p: Profile) => p.name.split(' (')[0].split(' ').at(-1)!
 const spellings: Record<string, string> = {
+  bach: 'Johann Sebastian JS ИС',
+  'cpe-bach': 'Carl Karl Philipp Philip Emanuel Emmanuel КФЭ Эммануэль',
+  scarlatti: 'Domenico',
+  clementi: 'Muzio',
+  brahms: 'Johannes',
   petzold: 'Christian Pezold Пецольд',
   handel: 'Georg Friedrich George Frideric Haendel',
   czerny: 'Carl Karl',

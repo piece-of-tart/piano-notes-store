@@ -65,6 +65,9 @@ const verified = new Map(
     213, // Bach, BWV 855, fugue
     216, // Bach, BWV 861, prelude
     223, // Beethoven, Op. 10 No. 1 I
+    231, // Aylesford, HWV 584
+    234, // Clementi, Op. 36 No. 1
+    235, // Brahms, Op. 39 No. 10
   ].map((n) => [demoId(n), standardChannels]),
 )
 for (const n of [

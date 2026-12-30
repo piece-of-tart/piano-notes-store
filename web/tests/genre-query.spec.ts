@@ -6,7 +6,7 @@ const suggestion = (page: Page) => page.getByRole('button', { name: /^Искат
 
 test('Поиск жанра · текст остаётся до выбора подсказки, включая запрос с результатами', async ({ page }) => {
   await page.goto('/?q=Вальс')
-  await expect(page.getByRole('article')).toHaveCount(2)
+  await expect(page.getByRole('article')).toHaveCount(3)
   const button = suggestion(page)
   await expect(button).toHaveAccessibleName('Искать как жанр «Вальс»')
   await expect(search(page)).toHaveValue('Вальс')
@@ -18,7 +18,7 @@ test('Поиск жанра · текст остаётся до выбора п�
   await button.press('Enter')
   await expect(page.getByLabel('Жанр', { exact: true })).toBeFocused()
   await expect(search(page)).toHaveValue('')
-  await expect(page.getByRole('article')).toHaveCount(4)
+  await expect(page.getByRole('article')).toHaveCount(5)
   expect(params(page)).toEqual({ genre: 'waltz' })
 })
 

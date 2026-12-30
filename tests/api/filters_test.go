@@ -63,6 +63,9 @@ func TestCatalogComposers(t *testing.T) {
 		{"hayden", classicalNumbers(classics, "Скотт Хейден", "")},
 		{"haydn", classicalNumbers(classics, "Йозеф Гайдн", "")},
 		{"bach&q=BWV+Anh.+118", nil},
+		{"cpe-bach", []int{233}},
+		{"bach&q=H.+288", nil},
+		{"brahms&genre=waltz", []int{235}},
 		{"bach&q=BWV+Anh.+113", nil},
 		{"petzold&q=BWV+Anh.+116", nil},
 		{"petzold&genre=dance", []int{106, 107}},
@@ -78,7 +81,7 @@ func TestCatalogComposers(t *testing.T) {
 
 func TestCatalogGenreCounts(t *testing.T) {
 	guest := browser(t)
-	waltzes := map[string]int{"waltz": 4, "dance": 4, "lyrical": 2, "bright": 2, "classical": 2, "study": 1}
+	waltzes := map[string]int{"waltz": 5, "dance": 5, "lyrical": 2, "bright": 3, "classical": 3, "study": 1}
 	ids := strings.Join([]string{demoID(105), demoID(104), demoID(22), demoID(104), demoID(18)}, ",")
 	const rag = "composer=joplin&genre=ragtime&arranged=true"
 	for _, tc := range []struct {
@@ -88,7 +91,7 @@ func TestCatalogGenreCounts(t *testing.T) {
 		tags  map[string]int
 	}{
 		{"genre=waltz&withGenre=lyrical&sort=asc", 2, 27, waltzes},
-		{"genre=waltz&withGenre=bright&sort=asc&page=2", 2, 7, waltzes},
+		{"genre=waltz&withGenre=bright&sort=asc&page=2", 3, 235, waltzes},
 		{"genre=waltz&withGenre=study", 1, 95, waltzes},
 		{"genre=waltz&withGenre=calm", 0, 0, waltzes},
 		{"genre=waltz&withGenre=lyrical&page=3", 2, 0, waltzes},

@@ -265,4 +265,11 @@ var demoGenres = map[int]string{
 	228: "prelude dramatic classical",                 // Бетховен, WoO 55
 	229: "bright energetic classical",                 // Бетховен, Op. 76
 	230: "bright energetic classical",                 // Бетховен, WoO 78
+	231: "lyrical dramatic classical",                 // Гендель, HWV 584
+	232: "sonata bright classical",                    // Скарлатти, соната до мажор
+	233: "lyrical bright classical",                   // К. Ф. Э. Бах, рондо
+	234: "sonata bright energetic classical",          // Клементи, соч. 36 № 1
+	235: "waltz dance bright classical",               // Брамс, соч. 39 № 10
+	236: "lyrical dramatic classical",                 // Мендельсон, соч. 19 № 5
+	237: "dramatic classical",                         // Моцарт, KV 153
 }

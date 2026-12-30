@@ -74,7 +74,7 @@ func TestMoodExamplesIgnoreSecondaryGenre(t *testing.T) {
 	got := request[fullCatalog](t, guest, path+"&withGenre=calm", nil)
 	all := request[fullCatalog](t, guest, path, nil)
 	if got.Total != 0 || len(got.Items) != 0 || len(got.TonalityCounts) != 0 ||
-		all.Total != 4 || len(all.Items) != 1 || !maps.Equal(got.GenreCounts, all.GenreCounts) ||
+		all.Total != 5 || len(all.Items) != 1 || !maps.Equal(got.GenreCounts, all.GenreCounts) ||
 		!reflect.DeepEqual(got.MoodExamples, all.MoodExamples) || len(got.MoodExamples) != 2 {
 		t.Fatalf("secondary mood or page leaked into examples: %+v", got)
 	}

@@ -33,6 +33,9 @@ export function EditionSource({
         {base ? 'Исходная партитура' : 'PDF и MIDI'} · Public Domain{' '}
         <ArrowUpRight aria-hidden="true" size={16} />
       </a>
+      {entry.mutopia === 804 && (
+        <p>Три исходных MIDI соединены в порядке частей сонатины. Между частями оставлен один такт тишины.</p>
+      )}
       {[123, 124, 126].includes(entry.number) && (
         <>
           <p>

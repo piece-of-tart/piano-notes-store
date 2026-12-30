@@ -38,12 +38,22 @@ var accidentals = strings.NewReplacer("#", " sharp ", "♯", " sharp ", "♭", "
 
 // Bach is part of the notebook's title. Adding that surname to each entry
 // would falsely credit the entire collection to him in composer searches.
-var notebookTitles = strings.NewReplacer(
+var searchPhrases = strings.NewReplacer(
 	" из тетради анны магдалены бах ", " тетрад анны магдалены ",
 	" анны магдалены бах ", " анны магдалены ",
 	" анна магдалена бах ", " анна магдалена ",
 	" notebook for anna magdalena bach ", " anna magdalena notebook ",
 	" anna magdalena bach ", " anna magdalena ",
+	// Keep initials together. Separate letters also match key signatures
+	// and fragments of titles by the other member of the Bach family.
+	" c p e bach ", " emanuel bach ",
+	" cpe bach ", " emanuel bach ",
+	" к ф э бах ", " эмануэль бах ",
+	" кфэ бах ", " эмануэль бах ",
+	" j s bach ", " sebastian bach ",
+	" js bach ", " sebastian bach ",
+	" и с бах ", " себастьян бах ",
+	" ис бах ", " себастьян бах ",
 )
 
 var cataloguePrefix = map[string]string{
@@ -124,8 +134,8 @@ func searchTerms(q string) ([]string, []string) {
 		// Punctuation alone (including SQL wildcards) never means "all".
 		return []string{q}, []string{""}
 	}
-	if len(words) >= 3 {
-		words = strings.Fields(notebookTitles.Replace(" " + strings.Join(words, " ") + " "))
+	if len(words) >= 2 {
+		words = strings.Fields(searchPhrases.Replace(" " + strings.Join(words, " ") + " "))
 	}
 	terms := make([]string, 0, len(words))
 	tones := make([]string, 0, len(words))

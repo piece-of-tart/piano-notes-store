@@ -39,6 +39,11 @@ describe('Страницы авторов', () => {
     expect(keys(2)).toEqual(['lanskaya'])
     expect(keys(125)).toEqual(['handel'])
     expect(keys(127)).toEqual(['czerny'])
+    expect(keys(232)).toEqual(['scarlatti'])
+    expect(keys(233)).toEqual(['cpe-bach'])
+    expect(keys(234)).toEqual(['clementi'])
+    expect(keys(235)).toEqual(['brahms'])
+    expect(keys(42)).toEqual(['brahms'])
     for (const n of [123, 124, 126]) expect(keys(n)).toEqual([])
   })
 
@@ -48,6 +53,8 @@ describe('Страницы авторов', () => {
     expect(authorsOf({ id: demoId(14), composer: beethoven })).toEqual([])
     expect(authorsOf({ id: demoId(117), composer: 'Скотт Джоплин' })).toEqual([])
     expect(authorsOf({ id: demoId(106), composer: 'Иоганн Себастьян Бах' })).toEqual([])
+    expect(authorsOf({ id: demoId(233), composer: 'Иоганн Себастьян Бах' })).toEqual([])
+    expect(authorsOf({ id: demoId(86), composer: 'Карл Филипп Эмануэль Бах' })).toEqual([])
   })
 
   it('показывает в начале страницы трио Генделя и восьмитактовое упражнение Черни', () => {
@@ -57,22 +64,24 @@ describe('Страницы авторов', () => {
     expect(studies.editions).toEqual([40, 52, 67, 83, 193, 194, 195, 196, 197, 198])
   })
 
-  it('в указателе шесть портретов и 22 разные обложки для остальных авторов', () => {
+  it('в указателе шесть портретов и разные обложки для всех остальных авторов', () => {
     const illustrated = profiles.filter((p) => !portraits.includes(p.key))
     expect(portraits).toHaveLength(6)
-    expect(illustrated).toHaveLength(22)
+    expect(illustrated).toHaveLength(profiles.length - portraits.length)
     expect(new Set(illustrated.map((p) => p.cover)).size).toBe(illustrated.length)
   })
 
   it('проверяет адреса, обложки, редакционный выбор и ссылки на статьи', () => {
-    expect(profiles).toHaveLength(28)
+    const names = new Set([...editions.values()].flatMap((name) => name.split(' и ')))
+    names.delete('Неизвестный автор')
+    expect(profiles).toHaveLength(names.size)
     expect(new Set(profiles.map((p) => p.key)).size).toBe(profiles.length)
-    expect(new Set(profiles.map((p) => p.name)).size).toBe(profiles.length)
+    expect(new Set(profiles.map((p) => p.name))).toEqual(names)
     for (const profile of profiles) {
       expect(profile.key).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
       expect(profile.intro.trim().length).toBeGreaterThan(0)
       expect(profile.intro.length).toBeLessThanOrEqual(180)
-      expect(Number.isInteger(profile.cover) && profile.cover >= 1 && profile.cover <= 24).toBe(true)
+      expect(Number.isInteger(profile.cover) && profile.cover >= 1 && profile.cover <= 36).toBe(true)
       expect(new Set(profile.editions).size).toBe(profile.editions.length)
       expect(keys(profile.pick)).toContain(profile.key)
       if (profile.journal) {

@@ -1678,5 +1678,61 @@
     "level": 3,
     "mutopia": 1024,
     "source": "Breitkopf & Härtel (1862-1865)"
+  },
+  {
+    "number": 231,
+    "title": "Сонатина ля минор, HWV 584",
+    "composer": "Георг Фридрих Гендель",
+    "level": 2,
+    "mutopia": 169,
+    "source": "Edition Schott 1930, приписывается Генделю"
+  },
+  {
+    "number": 232,
+    "title": "Соната до мажор",
+    "composer": "Доменико Скарлатти",
+    "level": 2,
+    "mutopia": 139,
+    "source": "Bartholf Senff (1880-е годы)"
+  },
+  {
+    "number": 233,
+    "title": "Рондо ми-бемоль мажор, H. 288",
+    "composer": "Карл Филипп Эмануэль Бах",
+    "level": 3,
+    "mutopia": 177,
+    "source": "J. Maho (1870-е годы)"
+  },
+  {
+    "number": 234,
+    "title": "Сонатина до мажор, соч. 36 № 1",
+    "composer": "Муцио Клементи",
+    "level": 2,
+    "mutopia": 804,
+    "source": "Sonatina Album, G. Schirmer, 1893"
+  },
+  {
+    "number": 235,
+    "title": "Вальс соль мажор, соч. 39 № 10",
+    "composer": "Иоганнес Брамс",
+    "level": 2,
+    "mutopia": 2164,
+    "source": "J. Rieter-Biedermann, Winterthur & Leipzig, ок. 1866"
+  },
+  {
+    "number": 236,
+    "title": "Песня без слов «Беспокойство», соч. 19 № 5",
+    "composer": "Феликс Мендельсон",
+    "level": 3,
+    "mutopia": 989,
+    "source": "Novello, Ewer & Co., ок. 1880"
+  },
+  {
+    "number": 237,
+    "title": "Фуга ми-бемоль мажор, KV 153 (375f)",
+    "composer": "Вольфганг Амадей Моцарт",
+    "level": 3,
+    "mutopia": 424,
+    "source": "Breitkopf & Härtel (1878-1887), завершил Симон Зехтер"
   }
 ]

@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
 import classics from '../../internal/media/classical/catalog.json' with { type: 'json' }
+import composers from '../../internal/market/composers.json' with { type: 'json' }
 
 const about = (page: Page) => page.getByRole('region', { name: 'Об авторе' })
 const directory = (page: Page) => page.getByRole('region', { name: 'Композиторы' })
-const beethovenWorks = classics.filter((s) => s.composer === 'Людвиг ван Бетховен').length
+const workCount = (name: string) => classics.filter((s) => s.composer.split(' и ').includes(name)).length
+const beethovenWorks = workCount('Людвиг ван Бетховен')
 
-test('Композиторы · из галереи в справочник, 18 этюдов на одной странице и возврат к поиску', async ({
+test('Композиторы · из галереи в справочник, этюды на одной странице и возврат к поиску', async ({
   page,
 }) => {
   await page.goto('/')
@@ -17,7 +19,8 @@ test('Композиторы · из галереи в справочник, 18 
   const all = authors.getByRole('link', { name: 'Все авторы' })
   await all.press('Enter')
   await expect(page).toHaveURL(/\/composers$/)
-  await expect(authors.getByRole('heading', { name: 'Композиторы 28' })).toBeVisible()
+  await expect(authors.getByRole('heading')).toHaveText('Композиторы ' + composers.length)
+  await expect(authors.getByRole('link', { name: /пьес/ })).toHaveCount(composers.length)
   const search = authors.getByRole('searchbox', { name: 'Найти композитора' })
   await search.fill('Гаидн')
   await expect(authors.getByText('По этому имени нет страниц авторов.')).toBeVisible()
@@ -29,6 +32,9 @@ test('Композиторы · из галереи в справочник, 18 
     ['Пецольд', 'Кристиан Петцольд'],
     ['Carl Czerny', 'Карл Черни'],
     ['Karl Czerny', 'Карл Черни'],
+    ['Domenico Scarlatti', 'Доменико Скарлатти'],
+    ['Muzio Clementi', 'Муцио Клементи'],
+    ['Johannes Brahms', 'Иоганнес Брамс'],
     ['Пётр Чайковский'.normalize('NFD'), 'Пётр Чайковский'],
     ['Петр', 'Пётр Чайковский'],
     ['Йозеф Гайдн', 'Йозеф Гайдн'],
@@ -39,10 +45,11 @@ test('Композиторы · из галереи в справочник, 18 
   }
   await search.fill('Burgmüller')
   const link = authors.getByRole('link', { name: /Фридрих Бургмюллер/ })
-  await expect(link).toContainText('18 пьес')
+  const etudes = workCount('Фридрих Бургмюллер')
+  await expect(link).toContainText(etudes + ' пьес')
   await link.press('Enter')
   await expect(page).toHaveURL(/composer=burgmuller/)
-  await expect(page.getByRole('article')).toHaveCount(18)
+  await expect(page.getByRole('article')).toHaveCount(etudes)
   await expect(page.getByRole('button', { name: 'Далее', exact: true })).toHaveCount(0)
   const cycle = page.getByRole('link', { name: 'Лёгкие этюды' })
   await cycle.press('Enter')
@@ -60,6 +67,38 @@ test('Композиторы · из галереи в справочник, 18 
   await expect(page).toHaveURL(/\/composers$/)
   await page.goBack()
   await expect(all).toBeFocused()
+})
+
+test('Указатель · два Баха по фамилии, отдельные страницы по полному имени и инициалам', async ({ page }) => {
+  await page.goto('/composers?q=Bach')
+  const authors = directory(page)
+  const search = authors.getByRole('searchbox', { name: 'Найти композитора' })
+  const js = authors.getByRole('link', { name: /Иоганн Себастьян Бах/ })
+  const cpe = authors.getByRole('link', { name: /Карл Филипп Эмануэль Бах/ })
+  for (const surname of ['Bach', 'Бах']) {
+    await search.fill(surname)
+    await expect(authors.getByRole('heading')).toHaveText('Композиторы 2')
+    await expect(js).toHaveAttribute('href', '/?composer=bach')
+    await expect(cpe).toHaveAttribute('href', '/?composer=cpe-bach')
+  }
+  for (const [query, author] of [
+    ['Johann Sebastian Bach', js],
+    ['И. С. Бах', js],
+    ['JS Bach', js],
+    ['Carl Philipp Emanuel Bach', cpe],
+    ['К. Ф. Э. Бах', cpe],
+    ['C. P. E. Bach', cpe],
+  ] as const) {
+    await search.fill(query)
+    await expect(authors.getByRole('heading')).toHaveText('Композиторы 1')
+    await expect(author).toBeVisible()
+  }
+  await cpe.press('Enter')
+  await expect(page).toHaveURL('/?composer=cpe-bach')
+  await expect(about(page).getByRole('heading')).toHaveText('Карл Филипп Эмануэль Бах')
+  await expect(page.getByRole('article')).toHaveCount(workCount('Карл Филипп Эмануэль Бах'))
+  await about(page).getByRole('button', { name: 'Открыть ноты — Рондо ми-бемоль мажор, H. 288' }).click()
+  await expect(page).toHaveURL((url) => url.searchParams.get('score') === demoId(233))
 })
 
 test('Указатель · тетрадь ведёт к сборнику, без вымышленного композитора', async ({ page }) => {
@@ -198,9 +237,9 @@ test('Композиторы · два автора одного регтайм�
   await expect(dialog.getByRole('link', { name: 'Скотт Джоплин' })).toBeVisible()
   await dialog.getByRole('link', { name: 'Скотт Хейден' }).click()
   await expect(about(page).getByRole('heading')).toHaveText('Скотт Хейден')
-  await expect(cards).toHaveCount(1)
+  await expect(cards).toHaveCount(workCount('Скотт Хейден'))
   await cards.getByRole('link', { name: 'Скотт Джоплин' }).click()
-  await expect(cards).toHaveCount(8)
+  await expect(cards).toHaveCount(workCount('Скотт Джоплин'))
   await expect(cards.filter({ hasText: 'Pineapple Rag' })).toHaveCount(1)
   await expect(cards.filter({ hasText: 'Sun Flower Slow Drag' })).toHaveCount(1)
   await page.getByRole('link', { name: /Как звучит мир настройщика/ }).click()
@@ -220,7 +259,7 @@ test('Начало занятия · от первых восьми тактов
   })
   await page.goto('/composers?q=Czerny')
   const link = directory(page).getByRole('link', { name: /Карл Черни/ })
-  const count = classics.filter((s) => s.composer === 'Карл Черни').length
+  const count = workCount('Карл Черни')
   await expect(link).toContainText(count + ' пьес')
   expect(batches.some((batch) => batch.includes(demoId(127)))).toBe(true)
   expect(batches.every((batch) => batch.length <= 100 && batch.length === new Set(batch).size)).toBe(true)
