@@ -62,10 +62,12 @@ const verified = new Map(
     199,
     200, // Chopin, Op. 10 No. 9 and Op. 25 No. 2
     207, // Beethoven, Op. 90 II
+    213, // Bach, BWV 855, fugue
+    216, // Bach, BWV 861, prelude
   ].map((n) => [demoId(n), standardChannels]),
 )
 for (const n of [
-  93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188, 201, 202, 204,
+  93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188, 201, 202, 204, 214,
 ]) {
   verified.set(demoId(n), { right: 1, left: 2 })
 }

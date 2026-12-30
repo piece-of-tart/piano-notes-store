@@ -57,6 +57,9 @@ var voicingProfiles = map[int]voicing{
 	757: allegro,
 	// Бетховен, соната № 6, I … Бетховен, соната № 27, II
 	992: allegro, 993: dance, 994: allegro, 1137: lyrical, 1161: allegro, 906: allegro,
+	// Фуга, BWV 848 … Фуга, BWV 862
+	569: counterpoint, 988: counterpoint, 563: counterpoint, 597: counterpoint, 545: counterpoint, 546: counterpoint,
+	963: counterpoint, 964: counterpoint, 806: counterpoint, 805: counterpoint, 1045: counterpoint, 1375: counterpoint,
 }
 
 // Broader dynamic landmarks, in milliseconds on the source performance.

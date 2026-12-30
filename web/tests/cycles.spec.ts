@@ -31,6 +31,46 @@ test('BWV 849 · прелюдия всегда звучит первой, пои
   await expect(results).toHaveCount(1)
 })
 
+test('BWV 853 · две тональности одной пары и обе части в очереди', async ({ page }) => {
+  const prelude = 'Прелюдия ми-бемоль минор, BWV 853'
+  const fugue = 'Фуга ре-диез минор, BWV 853'
+  const listen = page.getByRole('button', { name: 'Слушать обе части' })
+  for (const [tonality, title] of [
+    ['Ebm', prelude],
+    ['D#m', fugue],
+  ]) {
+    await page.goto('/?' + new URLSearchParams({ q: 'BWV853', tonality }))
+    await expect(page.getByRole('article').locator('h3')).toHaveText([title])
+    await expect(listen).toHaveCount(0)
+  }
+  await page.goto('/?q=BWV853')
+  await expect(page.getByRole('link', { name: /Избранное из ХТК I/ })).toHaveAttribute(
+    'href',
+    '/?collection=wtc',
+  )
+  await listen.click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('heading', { name: 'Прелюдия и фуга, BWV 853' })).toBeVisible()
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText([prelude, fugue])
+})
+
+test('ХТК I · 11 прелюдий и 8 фуг в порядке BWV в сборнике и очереди', async ({ page }) => {
+  const bwv = [847, 848, 849, 850, 851, 853, 854, 855, 856, 861, 862]
+  const titles = bwv.flatMap((n) => {
+    const prelude = new RegExp('^Прелюдия .* BWV ' + n + '$')
+    return [847, 850, 854].includes(n) ? [prelude] : [prelude, new RegExp('^Фуга .* BWV ' + n + '$')]
+  })
+  await page.goto('/?collection=wtc')
+  const cards = page.getByRole('article')
+  await expect(cards.locator('h3')).toHaveText(titles)
+  await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(titles.length)
+  await page.getByRole('button', { name: 'Слушать подряд' }).click()
+  await page.getByRole('button', { name: 'Открыть очередь' }).click()
+  const queue = page.getByRole('dialog', { name: 'Очередь прослушивания' })
+  await expect(queue.getByRole('listitem').locator('b')).toHaveText(titles)
+})
+
 test('Сборники · очередь охватывает все 18 этюдов и учитывает порядок в сборнике', async ({ page }) => {
   await page.goto('/')
   const section = page.getByRole('region', { name: 'Циклы и сборники' })

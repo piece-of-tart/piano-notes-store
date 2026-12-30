@@ -1,8 +1,8 @@
 # Бесплатная классика
 
-В каталоге 187 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
+В каталоге 199 изданий для клавишных, включая отдельные части циклов. PDF формата A4 и MIDI каждой пьесы взяты из одной карточки [The Mutopia Project](https://www.mutopiaproject.org/). В карточке и в самой партитуре указано [Public Domain](https://www.mutopiaproject.org/legal.html#publicdomain). Наборщики передали свой вклад в общественное достояние. Печатные источники датируются XIX веком и началом XX века, самое позднее издание относится к 1930 году.
 
-Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 115 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
+Файлы сохранены без изменений, включая сведения о наборщиках в PDF. Русские названия и уровни относятся к витрине Pianoforma. При запуске сервер берёт файлы из сборки и готовит исполнение для плеера. Для двух финалов сонат, девяти миниатюр, прелюдии Шопена и двух пьес Шумана исполнение настроено отдельно. Ещё в 127 записях с одинаковой силой всех нажатий добавлена [редакторская динамика](../../../docs/research/piano-voicing.md). Время и высота каждой ноты, длительность и педаль сохранены. Обращаться к Mutopia при запуске или прослушивании не нужно.
 
 ## Как проверить издание
 
@@ -47,6 +47,9 @@
 | 201–203 | Бетховен, соната № 6 фа мажор, соч. 10 № 2. [Allegro](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=992), [Allegretto](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=993) и [Presto](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=994) | Breitkopf & Härtel, 1862–1865 |
 | 204, 205 | Бетховен, соната № 24 фа-диез мажор, соч. 78. Части [I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1137) и [II](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1161) | Breitkopf & Härtel, 1862–1865 |
 | 206, 207 | Бетховен, соната № 27 ми минор, соч. 90. Части [I](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=906) и [II](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=909) | Breitkopf & Härtel, 1862–1865 |
+| 208, 209 | Бах, ХТК I. Фуги [BWV 848](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=569) и [BWV 851](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=988) | Bach-Gesellschaft, т. 14, Breitkopf & Härtel, 1866 |
+| 210–215 | Бах, ХТК I. BWV 853 ([прелюдия](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=563), [фуга](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=597)), BWV 855 ([прелюдия](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=545), [фуга](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=546)), BWV 856 ([прелюдия](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=963), [фуга](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=964)) | Bach-Gesellschaft, т. 14, Breitkopf & Härtel, 1866 |
+| 216–219 | Бах, ХТК I. BWV 861 ([прелюдия](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=806), [фуга](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=805)) и BWV 862 ([прелюдия](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1045), [фуга](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1375)) | Bach-Gesellschaft, т. 14, Breitkopf & Härtel, 1866 |
 
 В PDF № 123, 124 и 126 напечатано имя И. С. Баха. В [указателе IMSLP](https://imslp.org/wiki/List_of_works_by_Johann_Sebastian_Bach) авторство Баха для всех трёх номеров указано как сомнительное. Витрина даёт пояснение при раскрытии источника и показывает «Неизвестный автор». Дата и издатель сверены по [описанию тома 43.2](https://imslp.org/wiki/Notebook_for_Anna_Magdalena_Bach_%28Bach%2C_Johann_Sebastian%29).
 
@@ -109,6 +112,8 @@
 В [экспромтах D 935](http://127.0.0.1:8080/?collection=schubert-d935) Шуберта 52 страницы. В первом и четвёртом экспромтах они идут подряд. Во втором после листа 2 запись возвращается на первый лист в 1:53,317. В третьем на десять страниц приходится 18 переходов с учётом начала записи. При переходе со страницы для второго прохода выбирайте более позднее время.
 
 В сонатах Бетховена № 6, 24 и 27 суммарно 59 листов. Во второй части сонаты № 24 переход на девятый лист следует за каденцией в 2:48,047. Во второй части сонаты № 27 переход на последний лист приурочен к атаке после пауз в 7:21,666. Запись этой части сохраняет исходную динамику.
+
+В изданиях ХТК № 208–219 проверены 16 переходов между 28 страницами. У BWV 853 в прелюдии шесть бемолей, в фуге шесть диезов. Раздельное прослушивание голосов доступно в фуге BWV 855 и прелюдиях BWV 856 и 861.
 
 [Тест](../finale_test.go) сверяет контрольные суммы, события и привязку переходов к атакам. При смене источника нужно заново сопоставить страницы, повторы и партии.
 

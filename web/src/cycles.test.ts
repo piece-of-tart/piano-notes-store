@@ -3,7 +3,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { cycles } from './cycles'
-import { Cover } from './shared'
+import { commonCycle, inProgramOrder } from './CycleShelf'
+import { Cover, type Score } from './shared'
 import { demoId } from './collections'
 import { handChannels, supportsHands } from './player/practice'
 
@@ -28,7 +29,28 @@ const anonymous = 'Неизвестный автор'
 const handel = 'Георг Фридрих Гендель'
 const beethoven = 'Людвиг ван Бетховен'
 const sources: Record<string, [composer: string | string[], ...mutopia: number[]]> = {
-  wtc: ['Иоганн Себастьян Бах', 550, 561, 562, 596, 1496, 538, 1791],
+  wtc: [
+    'Иоганн Себастьян Бах',
+    550,
+    561,
+    569,
+    562,
+    596,
+    1496,
+    538,
+    988,
+    563,
+    597,
+    1791,
+    545,
+    546,
+    963,
+    964,
+    806,
+    805,
+    1045,
+    1375,
+  ],
   'bwv-849': ['Иоганн Себастьян Бах', 562, 596],
   'bach-inventions': ['Иоганн Себастьян Бах', 58, 70, 67, 55, 73, 61, 62, 71, 59, 72, 68],
   'peer-gynt': ['Эдвард Григ', 246, 1888],
@@ -235,6 +257,30 @@ it('plays the BWV 849 prelude before its separate fugue in both selections', () 
     expect(start).toBeGreaterThanOrEqual(0)
     expect(titles?.[start + 1]).toBe('Фуга до-диез минор, BWV 849')
   }
+})
+
+it('plays only complete BWV pairs, in musical order even for reversed search results', () => {
+  const score = (number: number) => ({ id: demoId(number) }) as Score
+  for (const [bwv, prelude, fugue] of [
+    [848, 68, 208],
+    [849, 86, 74],
+    [851, 56, 209],
+    [853, 210, 211],
+    [855, 212, 213],
+    [856, 214, 215],
+    [861, 216, 217],
+    [862, 218, 219],
+  ]) {
+    const items = [score(fugue), score(prelude)]
+    const cycle = commonCycle(items)!
+    expect(cycle.key).toBe(bwv === 849 ? 'bwv-849' : 'wtc')
+    const program = inProgramOrder(cycle, items)!
+    expect(program.label).toBe('Слушать обе части')
+    expect(program.items).toEqual([items[1], items[0]])
+    expect(inProgramOrder(cycle, [items[0]])).toBeUndefined()
+  }
+  const unrelated = [score(56), score(208)]
+  expect(inProgramOrder(commonCycle(unrelated)!, unrelated)).toBeUndefined()
 })
 
 it('uses a distinct illustration for every collection', () => {

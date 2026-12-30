@@ -2,7 +2,7 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import { ArrowRight, ChevronDown, Library } from 'lucide-react'
 import { clock, Cover, publicEditions, type Score } from './shared'
 import { demoId, type Collection } from './collections'
-import { cycles } from './cycles'
+import { cycles, wtcPairs } from './cycles'
 import { PlaySelection } from './Listening'
 import type { Actions } from './Catalog'
 import './cycleShelf.css'
@@ -26,12 +26,23 @@ export function commonCycle(items: Score[]) {
   return programs.find((program) => workIds.every((id) => program.editions.includes(id)))?.cycle
 }
 
-// A filtered subset keeps the user's sort order and normal page queue.
+// Only a complete programme or a complete BWV pair overrides the page order.
 export function inProgramOrder(cycle: Collection, items: Score[]) {
-  if (cycle.editions.length !== items.length) return
   const byWork = new Map(items.map((s) => [workId(s), s]))
-  const ordered = cycle.editions.map((n) => byWork.get(demoId(n)))
-  if (ordered.every((s) => s !== undefined)) return ordered
+  const pair =
+    cycle.key === 'wtc' && items.length === 2
+      ? wtcPairs.find((p) => p.editions.every((n) => byWork.has(demoId(n))))
+      : undefined
+  const selection = pair ?? cycle
+  if (selection.editions.length !== items.length) return
+  const ordered = selection.editions.map((n) => byWork.get(demoId(n)))
+  if (ordered.every((s) => s !== undefined)) {
+    return {
+      items: ordered,
+      title: selection.title,
+      label: pair || cycle.key === 'bwv-849' ? 'Слушать обе части' : 'Слушать по порядку',
+    }
+  }
 }
 
 function open(event: MouseEvent<HTMLAnchorElement>, go: Go) {
@@ -80,19 +91,12 @@ export function CycleMatch({
   cycle: Collection
   actions: Actions
   go: Go
-  program?: Score[]
+  program?: ReturnType<typeof inProgramOrder>
 }) {
   return (
     <div className="cycle-match">
       <CycleLink cycle={cycle} go={go} />
-      {program && (
-        <PlaySelection
-          actions={actions}
-          items={program}
-          title={cycle.title}
-          label={cycle.key === 'bwv-849' ? 'Слушать обе части' : 'Слушать по порядку'}
-        />
-      )}
+      {program && <PlaySelection actions={actions} {...program} />}
     </div>
   )
 }

@@ -1,5 +1,24 @@
 import type { Collection } from './collections'
 
+// BWV identifies a prelude and its fugue even when their key spellings
+// differ. The three singletons have no published companion in this edition.
+const wtc = {
+  847: [21],
+  848: [68, 208],
+  849: [86, 74],
+  850: [91],
+  851: [56, 209],
+  853: [210, 211],
+  854: [96],
+  855: [212, 213],
+  856: [214, 215],
+  861: [216, 217],
+  862: [218, 219],
+}
+export const wtcPairs = Object.entries(wtc)
+  .filter(([, editions]) => editions.length === 2)
+  .map(([bwv, editions]) => ({ title: 'Прелюдия и фуга, BWV ' + bwv, editions }))
+
 // Keep the order of the music even when the editions were added out of order.
 // The notebook selection follows the BWV appendix, not manuscript page numbers.
 export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
@@ -7,10 +26,10 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     key: 'wtc',
     cover: 13,
     title: 'Избранное из ХТК I',
-    caption: 'И. С. Бах · BWV 847–851, 854',
+    caption: 'И. С. Бах · BWV 847–851, 853–856, 861–862',
     description:
-      'Прелюдии № 2–6 и 9 из первого тома «Хорошо темперированного клавира». После четвёртой прелюдии звучит её фуга.',
-    editions: [21, 68, 86, 74, 91, 56, 96],
+      'Одиннадцать прелюдий и восемь фуг из первого тома «Хорошо темперированного клавира». В паре BWV 853 прелюдия записана в ми-бемоль миноре, а фуга — в ре-диез миноре.',
+    editions: Object.values(wtc).flat(),
   },
   {
     key: 'bwv-849',
@@ -19,7 +38,7 @@ export const cycles: (Collection & { cover: number; movements?: boolean })[] = [
     caption: 'И. С. Бах · BWV 849',
     description:
       'Четвёртая пара из первого тома ХТК. Сначала послушайте прелюдию, затем проследите за пятью голосами фуги.',
-    editions: [86, 74],
+    editions: wtc[849],
   },
   {
     key: 'peer-gynt',
