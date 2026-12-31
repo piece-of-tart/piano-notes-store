@@ -1,0 +1,85 @@
+31.12.2026 · Проверка переноса данных с прежней версии Pianoforma
+Отдельный проект Compose. Выборки вывода без учётных данных и журналов сборки.
+pianoforma-upgrade-47a9ab786886
+
+Исходный сервер bf2b06afd29f401d2c85b1cc2b1b65773fcc7a47.
+Сборка из git archive, go build -mod=readonly -buildvcs=false -o piano ./cmd/piano.
+PostgreSQL 17 и S3 запущены через docker compose up -d --wait --build db storage.
+piano seed, piano serve. Первый запрос во время запуска повторён через curl --retry.
+GET /ready, вход покупателя, заказ первого издания и подтверждение в симуляторе.
+GET /api/library, число произведений, SHA-256 полной записи full.json.
+2026/12/31 07:06:36 Загружено пьес: 229, из них бесплатных: 217, дополнительных аранжировок: 8. Подготовлены три учебных аккаунта
+curl: (7) Failed to connect to 127.0.0.1 port 18734 after 0 ms: Couldn't connect to server
+{"ok":true}
+true
+true
+{
+  "id": "10000000-0000-4000-8000-000000000001",
+  "owned": true,
+  "cover": 1
+}
+229
+7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9  -
+
+Остановка прежнего сервера. Для проверки переноса выбран крайний номер старой обложки.
+UPDATE scores SET cover=36 WHERE id='10000000-0000-4000-8000-000000000001';
+Сохранённая обложка, число покупок, число изданий.
+UPDATE 1
+36
+1
+237
+
+Версия 344cfc6d9dbfd6fc91961351bcc069c907dded39, make dev, те же тома.
+Число покупок, число изданий, max(version) из schema_migrations.
+GET /api/library в прежней сессии, сверка издания с обложкой 36 и оплаты заказа.
+Контрольная сумма полной записи, проверка гостя и размера каталога.
+Pianoforma · http://127.0.0.1:18734
+1
+237
+5
+{
+  "id": "10000000-0000-4000-8000-000000000001",
+  "owned": true,
+  "cover": 36
+}
+true
+true
+7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9  -
+Guest full.json HTTP 403. Purchase, session, cover 36 and checksums preserved.
+229
+
+GET /media/images/36/small с проверкой формата и размера через identify.
+WEBP 443x296 443x296+0+0 8-bit sRGB 39648B 0.000u 0:00.000
+
+npm --prefix web run test:integration
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+Очистка созданных только для этой проверки томов и сети.
+Volume pianoforma-upgrade-47a9ab786886_objects Removed
+Volume pianoforma-upgrade-47a9ab786886_database Removed
+Network pianoforma-upgrade-47a9ab786886_default Removed
+
+Дополнительная проверка с контролем производных файлов после исправления импортёра.
+Повторный запуск со старого bf2b06a в отдельном Compose-проекте.
+7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9  -
+7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9  -
+Guest full.json HTTP 403. Purchase, session, cover 36 and checksums preserved.
+      Tests  1 passed (1)
+
+Проверка прерывания импорта на PostgreSQL 17 со схемой пилота и имитацией S3.
+До исправления
+Missing derived -> <nil> full.json reads 0
+partial storage schema=5 assets=53 editorial=80 purchases=1 old cover=36 state=unlisted edition writes=0
+clean retry schema=5 assets=53 editorial=80 purchases=1 old cover=36 state=unlisted edition writes=0
+После исправления
+Missing derived -> загрузка «Лунная дорожка»: edition 1: verify full.json: unavailable demo/10000000-0000-4000-8000-000000000001/full.json full.json reads 0 HEAD probes 1
+partial storage schema=5 assets=53 editorial=0 purchases=1 old cover=36 state=unlisted edition writes=0
+clean retry schema=5 assets=53 editorial=80 purchases=1 old cover=36 state=unlisted edition writes=0
+
+Проверка S3 HEAD через MinIO SDK с VersityGW v1.0.17.
+full.json exists true expected true
+preview.json exists true expected true
+preview.png exists true expected true
+empty exists false expected false
+missing exists false expected false

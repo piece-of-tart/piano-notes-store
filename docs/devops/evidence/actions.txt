@@ -1,0 +1,198 @@
+Проверка выпуска GitHub Actions от 31.12.2026 UTC
+https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091
+main 0f73c6508e64695528dc115551c27cfd90fbf963
+Выдержки из журналов исполнителей и метаданных GitHub. Коды цвета удалены.
+Интервалы приведены по времени первой и последней строки каждого журнала.
+
+verify success https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163758476815
+03:42:19 - 03:50:21 UTC
+2026-12-31T03:42:19.1424161Z Image: ubuntu-24.04
+2026-12-31T03:47:46.8986960Z       Tests  262 passed (262)
+2026-12-31T03:49:24.0263927Z       Tests  262 passed (262)
+2026-12-31T03:50:07.1384837Z No vulnerabilities found.
+2026-12-31T03:50:09.3571718Z 3:50AM INF no leaks found
+2026-12-31T03:50:10.6093678Z SHA256 digest of uploaded artifact is cdad8c73eaaa512e0b197e92ab614cc75c28d6e5c11ba12f209a5da193a444bb
+2026-12-31T03:50:11.0794809Z Artifact download URL: https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/artifacts/18302301121
+
+infra success https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163758477318
+03:42:19 - 03:43:34 UTC
+2026-12-31T03:42:19.2314485Z Image: ubuntu-24.04
+2026-12-31T03:43:21.3296963Z Success! 4 passed, 0 failed.
+2026-12-31T03:43:23.3986485Z Success! 1 passed, 0 failed.
+
+integration success https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163761672906
+03:50:28 - 04:04:50 UTC
+2026-12-31T03:50:28.7111073Z Image: ubuntu-24.04
+2026-12-31T03:57:57.4516383Z Проверено сочетаний 56880 вариантов второй пьесы 71128
+2026-12-31T04:04:39.4253061Z db.dump: OK
+2026-12-31T04:04:39.5088606Z objects.tar: OK
+2026-12-31T04:04:39.5777387Z release.tar: OK
+2026-12-31T04:04:39.5777750Z tables.sha256: OK
+2026-12-31T04:04:39.5778049Z objects.sha256: OK
+2026-12-31T04:04:49.1297039Z SHA256 digest of uploaded artifact is d6a5d7e4909f8deede43f65592b023251243fe9c8544babc31d21975b20f60a4
+2026-12-31T04:04:49.4337383Z Artifact download URL: https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/artifacts/18301554306
+
+e2e success https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163761672977
+03:50:28 - 04:21:29 UTC
+2026-12-31T03:50:28.7230360Z Image: ubuntu-24.04
+2026-12-31T03:55:53.7166797Z Smoke passed: nginx, SPA routes, catalog, article, image, internal paths
+2026-12-31T03:55:57.0127123Z Running 442 tests using 1 worker
+2026-12-31T04:21:26.8972955Z   442 passed (25.5m)
+
+package success https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163774292343
+04:21:36 - 04:26:18 UTC
+2026-12-31T04:21:36.0133688Z Image: ubuntu-24.04
+2026-12-31T04:26:04.2633467Z External smoke passed (duration)
+2026-12-31T04:26:17.4332225Z SHA256 digest of uploaded artifact is d3cb041519cd950a1966ff0496b1cf32ed28808c5a0a292bf15ee7b9c15c6188
+2026-12-31T04:26:17.8000381Z Artifact images-0f73c6508e64695528dc115551c27cfd90fbf963 has been successfully uploaded! Final size is 216942126 bytes. Artifact ID is 18303751004
+2026-12-31T04:26:17.8005030Z Artifact download URL: https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/artifacts/18303751004
+
+publish skipped https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163776242615
+
+deploy skipped https://github.com/piece-of-tart/piano-notes-store/actions/runs/52895741091/job/163776243788
+
+Локальная сверка ZIP №18303751004, 216942126 байт.
+SHA-256 d3cb041519cd950a1966ff0496b1cf32ed28808c5a0a292bf15ee7b9c15c6188
+Вложенные файлы сверены по SHA256SUMS через deploy.release.validate_package.
+Содержимое 504 файлов из seed.tar.gz совпадает с Git-объектами ревизии 0f73c65.
+Для профиля ВМ отдельно проверена упаковка OCI на хосте.
+
+GitHub Actions 18303751004 / offline validation for two local VMs
+2026-12-31T04:31:12.661467+00:00
+Source 0f73c6508e64695528dc115551c27cfd90fbf963
+Host tools 344cfc6d9dbfd6fc91961351bcc069c907dded39
+deploy/release.py and deploy/k8s match source
+validate_package passed, schema 5 feature duration local False
+10d9549ae3e0aea79ccea35a767ca7e881c8d193463bc2cd5a0a2b99a99c71fd  images.tar
+db6e7b57a40ffd24105d3f8cb83df92abec42d73e164608f7226f262a7a13539  seed.tar.gz
+7c2c9bedd2d24be036d511afa88f91d2a8005d56cf76166d0053065220b025c8  manifest.json
+OCI graph verified: images.tar 7 images, 35 distinct blobs
+Preparing isolated K3s payload with infra/local-vms/images.py
+OCI graph verified: piano.tar 7 images, 35 distinct blobs
+airgap.test:5000/pianoforma/admin@sha256:373678df46e421d7fbeceed733e2dd288d330612f3e03337651494f8f77255ab
+airgap.test:5000/pianoforma/api@sha256:ddf63d346531c4bb055da9a63ac40ca94c358e1fa8fba5b3a4cf027bea9cea74
+airgap.test:5000/pianoforma/migrate@sha256:56dbae4913804438ed2ea9dac1710256e78c2250ab645bb8a3a2ae212daba9c7
+airgap.test:5000/pianoforma/seed@sha256:a4c6e39ab6d8f255dd6f256dc8ddff36403da2da2d29402e9f4192601f30f5fd
+airgap.test:5000/pianoforma/storage@sha256:da6219d741aaf3cd8007064b24a8a85edaa4e468a9f2bbe9abeeefbc96bea29b
+airgap.test:5000/pianoforma/web@sha256:79a42d4c1e39f86ecb7bfbecfe0df147278320735ad237d0f398a2baa5acf19a
+airgap.test:5000/pianoforma/worker@sha256:bdf7037d6327a4c6b01c280992e2ed8b6974bc335bf24adba7da7b856fc69968
+PASS: offline image and seed preparation from the original hosted artifact, digests unchanged
+Host-side offline preparation only. VM execution requires local QEMU and a readable matching kernel.
+
+Репетиция доставки того же архива в k3d, 31.12.2026 UTC.
+Временный Registry слушал HTTP на 127.0.0.1. Образы переданы через Skopeo.
+У каждого сверены digest манифеста в Registry и ID конфигурации с manifest.json.
+Skopeo сжимает слои. Digest манифеста в реестре отличается от офлайн-упаковки выше.
+Внешний вход учебного приложения — HTTPS на localhost с авторизацией.
+Скрипт deploy/cluster.py из рабочего дерева (SHA-256 0622d60ddcdab101478de706e76a408eebc88e31760aa3b5c1fe7788c79f5cd7).
+Во второй сборке использован локальный снимок 19fab1ad, схема 5.
+Оба выпуска поддерживают сортировку по длительности.
+
+k3d-pianoforma-ci-1231-agent-0    Ready    <none>          10s   v1.35.5+k3s1   true
+k3d-pianoforma-ci-1231-server-0   Ready    control-plane   21s   v1.35.5+k3s1
+ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d config verified
+ci-registry-1231:5000/pianoforma/worker@sha256:586311b2c9413202e1d655033a0aab942744d7bfab60be5aea7aabea3c1d4285 config verified
+ci-registry-1231:5000/pianoforma/migrate@sha256:9e6b6c015fee18e8db13a59601c3a7bc8cfd57bc4a5bca15b93d12ef29ff3f7f config verified
+ci-registry-1231:5000/pianoforma/seed@sha256:2410fcf03ccff5ef62b07f2673ab037e6fe3696d4a8aca21f8c1189fc175c0e9 config verified
+ci-registry-1231:5000/pianoforma/admin@sha256:0470f78a4c72a0ce55f483404916afcff2d06c4dfa59f26222948a1786400438 config verified
+ci-registry-1231:5000/pianoforma/storage@sha256:18b8c08af382dbff1a4bfbdd1e8ced1539dcb6aa26337dcfdbabbe367d773397 config verified
+ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395 config verified
+verified 0f73c6508e64695528dc115551c27cfd90fbf963
+ci-registry-1231:5000/pianoforma/api@sha256:7b6e5be1854ea7fee949696e89dded761bbf593218c49bc78df74720dc3ff677 config verified
+ci-registry-1231:5000/pianoforma/worker@sha256:8f95bfbd41384baa30492f56e389f6e13a9551e6971ebef462e57846e0ce948f config verified
+ci-registry-1231:5000/pianoforma/migrate@sha256:7841bc6ac8b8d4830e7e3815f8a7ef0775d560996dd568ef697b10a6eb91f822 config verified
+ci-registry-1231:5000/pianoforma/seed@sha256:4cb3ab63b1989edffe89dbfd1ff1a4183e02b81e8ffa2b52470921468650e394 config verified
+ci-registry-1231:5000/pianoforma/admin@sha256:a7aa5d559e45a47ca6f7ea4870a951b06c3bdd4f8d72ea0ce4a90a1e3811190e config verified
+ci-registry-1231:5000/pianoforma/storage@sha256:9fa26df7ca82b80b6af58e4bf8b74f85c22fe3cee8d821b1d8d3d526a5a72473 config verified
+ci-registry-1231:5000/pianoforma/web@sha256:81ab32ccc761c28f26d6fb8d7d4f3115fa590c7864e1b918adcad3f0813a17da config verified
+verified 19fab1ad05a9297f801ac63ddb47b17007604c02
+
+Установка 0f73c65, в том числе seed.tar.gz из GitHub Actions.
+Run migrate-0f73c650-365e241b
+Complete migrate-0f73c650-365e241b
+Run seed-0f73c650-06156924
+Complete seed-0f73c650-06156924
+Run migrate-0f73c650-7d323648
+Complete migrate-0f73c650-7d323648
+api-867c8d8647-256rz ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d
+api-867c8d8647-jxp2g ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d
+worker-6848f9dd45-xw59l ci-registry-1231:5000/pianoforma/worker@sha256:586311b2c9413202e1d655033a0aab942744d7bfab60be5aea7aabea3c1d4285
+web-7d7b44d4cd-dvrxw ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395
+web-7d7b44d4cd-gkv4q ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Принудительный сбой. Для кандидата 19fab1ad указано ошибочное ожидание legacy.
+Роль deploy. Автоматический возврат при ошибке HTTPS. Из трассировки взят текст ошибки.
+External smoke passed (duration)
+Run migrate-19fab1ad-2a3b4186
+Complete migrate-19fab1ad-2a3b4186
+Deploy api ci-registry-1231:5000/pianoforma/api@sha256:7b6e5be1854ea7fee949696e89dded761bbf593218c49bc78df74720dc3ff677
+Deploy worker ci-registry-1231:5000/pianoforma/worker@sha256:8f95bfbd41384baa30492f56e389f6e13a9551e6971ebef462e57846e0ce948f
+Deploy web ci-registry-1231:5000/pianoforma/web@sha256:81ab32ccc761c28f26d6fb8d7d4f3115fa590c7864e1b918adcad3f0813a17da
+Deployment failed. Restoring previous digests.
+Deploy web ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395
+Deploy worker ci-registry-1231:5000/pianoforma/worker@sha256:586311b2c9413202e1d655033a0aab942744d7bfab60be5aea7aabea3c1d4285
+Deploy api ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d
+External smoke passed (duration)
+RuntimeError: /api/scores?sort=duration&limit=5 returned 200, expected 400
+
+Штатное обновление и явный возврат к 0f73c65.
+deploy cannot read secrets
+External smoke passed (duration)
+External smoke passed (duration)
+Automatic rollback verified for all three workloads.
+deploy 19fab1ad05a9297f801ac63ddb47b17007604c02
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+Run migrate-19fab1ad-b0ea7003
+Complete migrate-19fab1ad-b0ea7003
+Deploy api ci-registry-1231:5000/pianoforma/api@sha256:7b6e5be1854ea7fee949696e89dded761bbf593218c49bc78df74720dc3ff677
+Deploy worker ci-registry-1231:5000/pianoforma/worker@sha256:8f95bfbd41384baa30492f56e389f6e13a9551e6971ebef462e57846e0ce948f
+Deploy web ci-registry-1231:5000/pianoforma/web@sha256:81ab32ccc761c28f26d6fb8d7d4f3115fa590c7864e1b918adcad3f0813a17da
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+rollback 0f73c6508e64695528dc115551c27cfd90fbf963
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+Deploy web ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395
+Deploy worker ci-registry-1231:5000/pianoforma/worker@sha256:586311b2c9413202e1d655033a0aab942744d7bfab60be5aea7aabea3c1d4285
+Deploy api ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Имитация прерывания после обновления шаблона web.
+Имя образа сохранено, digest заменён отсутствующим в реестре.
+Попытка следующего deploy отклонена. Явный rollback к 0f73c65 разрешён.
+Before: api 0f73c6508e64695528dc115551c27cfd90fbf963
+Before: worker 0f73c6508e64695528dc115551c27cfd90fbf963
+Before: web 0f73c6508e64695528dc115551c27cfd90fbf963
+RuntimeError: Unexpected replica count for web
+No migration or image switch started.
+No healthy rollback point: Unexpected replica count for web
+Deploy web ci-registry-1231:5000/pianoforma/web@sha256:6ffc155ae60810e1725c54d1c7ec85445673f9dfc4678cc097c76a91cb149395
+Deploy worker ci-registry-1231:5000/pianoforma/worker@sha256:586311b2c9413202e1d655033a0aab942744d7bfab60be5aea7aabea3c1d4285
+Deploy api ci-registry-1231:5000/pianoforma/api@sha256:143718bb0c5ec8cf3c7bc971009dd0d80d7cc5db89e8f49646e0e1897c6da70d
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Повторная проверка готовности всех сервисов после переключения последнего Deployment.
+SHA-256 deploy/cluster.py 5d723f196cb54e1ced858b37a1c691739a8b1f70a7ddced23a136eab7dbd6c97
+Протокол второй серии от ошибочного smoke до восстановления web. Повторяющиеся строки пропущены.
+deploy cannot read secrets
+External smoke passed (duration)
+External smoke passed (duration)
+RuntimeError: /api/scores?sort=duration&limit=5 returned 200, expected 400
+Automatic rollback verified for all three workloads.
+deploy 19fab1ad05a9297f801ac63ddb47b17007604c02
+External smoke passed (duration)
+Run migrate-19fab1ad-bcc14ff0
+Complete migrate-19fab1ad-bcc14ff0
+External smoke passed (duration)
+rollback 0f73c6508e64695528dc115551c27cfd90fbf963
+External smoke passed (duration)
+External smoke passed (duration)
+RuntimeError: Unexpected replica count for web
+No migration or image switch started.
+No healthy rollback point: Unexpected replica count for web
+External smoke passed (duration)

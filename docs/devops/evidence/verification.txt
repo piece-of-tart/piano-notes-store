@@ -123,3 +123,47 @@ Ran 16 tests in 0.101s
 No vulnerabilities found.
 found 0 vulnerabilities
 7:02AM INF no leaks found
+
+После усиления импортёра и проверки отката, с обработчиками сбоев Playwright.
+make ci
+OpenAPI examples match schemas
+All matched files use Prettier code style!
+Go process and domain dependencies verified
+0 issues.
+0 issues.
+ok  	piano/internal/bootstrap	0.003s
+ok  	piano/internal/platform/objectstore	0.002s
+      Tests  262 passed (262)
+ok  	piano/internal/bootstrap	1.013s
+ok  	piano/internal/platform/objectstore	1.008s
+ok  	piano/internal/bootstrap	0.003s	coverage: 6.5% of statements
+ok  	piano/internal/platform/objectstore	0.003s	coverage: 6.2% of statements
+total:							(statements)		34.8%
+      Tests  262 passed (262)
+Lines        : 23.35% ( 1138/4872 )
+No vulnerabilities found.
+found 0 vulnerabilities
+7:33AM INF no leaks found
+Ran 12 tests in 0.160s
+Ran 14 tests in 0.017s
+Ran 16 tests in 0.094s
+      Tests  1 passed (1)
+ok  	piano/internal/bootstrap	0.023s	coverage: 11.8% of statements
+ok  	piano/internal/platform/objectstore	0.011s	coverage: 22.9% of statements
+ok  	piano/tests/api	33.026s	coverage: [no statements]
+total:							(statements)		48.9%
+total:							(statements)		69.5%
+Smoke passed: nginx, SPA routes, catalog, article, image, internal paths
+  442 passed (8.8m)
+
+Повторная сверка всех реплик после выкладки. Добавлен тест отказа worker при обновлении web.
+make infra-check security
+All checks passed!
+Success! 4 passed, 0 failed.
+Success! 1 passed, 0 failed.
+Ran 13 tests in 0.175s
+Ran 14 tests in 0.023s
+Ran 16 tests in 0.097s
+No vulnerabilities found.
+found 0 vulnerabilities
+7:40AM INF no leaks found
