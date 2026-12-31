@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strings"
 	"time"
 
 	"piano/contracts"
+	"piano/internal/checkout"
 )
 
 const orderSelect = `SELECT o.id,o.score_id,s.title,s.composer,s.arranger,s.excerpt,s.level,s.pages,
@@ -87,15 +87,16 @@ func (s *Server) getOrder(_ http.ResponseWriter, r *http.Request, u *contracts.U
 }
 
 func (s *Server) createOrder(w http.ResponseWriter, r *http.Request, u *contracts.User) (any, error) {
-	var p struct {
+	var input struct {
 		ScoreID string `json:"scoreId"`
 		Key     string `json:"key"`
 	}
-	if err := readJSON(w, r, &p); err != nil {
+	if err := readJSON(w, r, &input); err != nil {
 		return nil, err
 	}
-	if p.ScoreID == "" || len(p.ScoreID) > 160 || strings.TrimSpace(p.Key) == "" || len(p.Key) > 128 || strings.ContainsRune(p.ScoreID+p.Key, 0) {
-		return nil, invalid("Укажите версию и ключ заказа")
+	p := checkout.Request{ScoreID: input.ScoreID, Key: input.Key}
+	if err := p.Validate(); err != nil {
+		return nil, invalid(err.Error())
 	}
 	ctx := r.Context()
 	var id string
@@ -110,8 +111,8 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request, u *contract
 			SELECT o.id,o.score_id FROM order_keys k JOIN orders o ON o.id=k.order_id
 			WHERE k.buyer_id=$1 AND k.idem_key=$2`, u.ID, p.Key).Scan(&id, &scoreID)
 		if err == nil {
-			if p.ScoreID != scoreID {
-				return failure{http.StatusConflict, "Ключ использован для другого издания"}
+			if err := p.CheckRetry(scoreID); err != nil {
+				return failure{http.StatusConflict, err.Error()}
 			}
 			return nil
 		}
@@ -126,11 +127,8 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request, u *contract
 			WHERE s.id=$1 AND s.state='published' FOR SHARE OF s`, p.ScoreID).Scan(&price, &seller); err != nil {
 			return err
 		}
-		if seller == u.ID {
-			return invalid("Это ваше издание")
-		}
-		if price == 0 {
-			return invalid("Бесплатные ноты можно скачать без заказа")
+		if err := checkout.CheckEdition(u.ID, seller, price); err != nil {
+			return invalid(err.Error())
 		}
 
 		err = tx.QueryRowContext(ctx, `
@@ -143,7 +141,9 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request, u *contract
 			if err := tx.QueryRowContext(ctx, readPause+" FOR SHARE").Scan(&paused); err != nil {
 				return err
 			}
-			if paused {
+			// Until there is a real provider, a deployment without the
+			// simulator cannot accept a new payment. Existing orders survive.
+			if !checkout.NewOrdersAllowed(paused, s.SimulationEnabled()) {
 				return failure{http.StatusServiceUnavailable, "Приём новых заказов временно приостановлен. Попробуйте позже"}
 			}
 			err = tx.QueryRowContext(ctx, `

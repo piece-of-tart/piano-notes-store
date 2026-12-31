@@ -1,3 +1,5 @@
+import { guideData } from '../app/content'
+import type { PrintedBlock } from '../app/guides'
 import { demoId } from '../collections'
 import { duetCues, type DuetCue } from '../player/practice'
 
@@ -15,12 +17,7 @@ type Block = {
 
 export type Phrase = Block & { cue: DuetCue }
 
-function block(
-  high: number,
-  lead: [top: number, left: number, right: number],
-  systems: [top: number, ...boundaries: number[]][],
-  numbered = false,
-): Block {
+function block({ high, lead, systems, numbered }: PrintedBlock): Block {
   const [top, left, right] = lead
   const bars = systems.flatMap(([top, ...cuts]) =>
     cuts.slice(1).map((right, i) => ({ top, left: cuts[i], width: right - cuts[i] })),
@@ -49,61 +46,11 @@ function edition(number: number, opening: Block, answer: Block): [string, Phrase
   return [id, duetCues.get(id)!.map((cue) => ({ ...blocks.get(cue.first)!, cue }))]
 }
 
-export const phrases = new Map<string, Phrase[]>([
-  edition(
-    106,
-    block(161, [141, 99, 199], [[141, 199, 356, 494, 655, 791]]),
-    block(
-      161,
-      [141, 99, 199],
-      [
-        [141, 791, 952],
-        [325.7, 102, 279, 444, 631],
-      ],
-    ),
-  ),
-  edition(
-    107,
-    block(161, [96, 99, 199], [[96, 199, 311, 419, 551, 685]]),
-    block(
-      153,
-      [104, 99, 199],
-      [
-        [104, 685, 818, 952],
-        [279.7, 110, 256, 406],
-      ],
-    ),
-  ),
-  edition(
-    108,
-    block(165, [92, 99, 199], [[92, 199, 387, 578, 773, 952]], true),
-    block(165, [285, 31, 109], [[285, 109, 315, 526, 748, 961]], true),
-  ),
-  edition(
-    123,
-    block(147, [104, 99, 195], [[104, 195, 325, 478, 659, 804]]),
-    block(
-      147,
-      [104, 99, 195],
-      [
-        [104, 804, 952],
-        [279.7, 103, 242, 381, 520],
-      ],
-    ),
-  ),
-  edition(
-    124,
-    block(147, [104, 99, 195], [[104, 195, 330, 465, 599, 734]]),
-    block(
-      147,
-      [104, 99, 195],
-      [
-        [104, 734, 843, 952],
-        [279.7, 103, 234, 372],
-      ],
-    ),
-  ),
-])
+export const phrases = new Map<string, Phrase[]>(
+  guideData.phrases
+    .filter(({ number }) => duetCues.has(demoId(number)))
+    .map(({ number, opening, answer }) => edition(number, block(opening), block(answer))),
+)
 
 export function beatAt(ms: number, cue: DuetCue) {
   let beat = 0

@@ -1,3 +1,5 @@
+//go:build integration
+
 package market
 
 import (
@@ -30,7 +32,7 @@ func TestCatalogArrangements(t *testing.T) {
 		v := contracts.Score{
 			ID: a.ID, WorkID: "work-" + a.ID, Title: "Piano", Composer: "Tutor",
 			Level: a.Level, Price: a.Price, Arranger: a.Arranger, Cover: 1,
-			Genres: DemoGenres(18), Pages: a.Pages, DurationMs: a.DurationMs, Keyboard: a.Keyboard, PreviewMs: 5000,
+			Genres: metadata(t).Tags(18), Pages: a.Pages, DurationMs: a.DurationMs, Keyboard: a.Keyboard, PreviewMs: 5000,
 		}
 		if err := f.PublishDemoArrangement(t.Context(), seller.ID, v, a.ID, parent); err != nil {
 			t.Fatal(err)

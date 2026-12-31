@@ -12,7 +12,9 @@ const sales = (command: 'pause' | 'resume') => {
   ) {
     throw new Error('Включать паузу разрешено только в изолированном тесте make e2e')
   }
-  execFileSync(fileURLToPath(new URL('../../.local/piano', import.meta.url)), ['sales', command], {
+  const admin =
+    process.env.PIANO_ADMIN_BIN || fileURLToPath(new URL('../../.local/bin/admin', import.meta.url))
+  execFileSync(admin, ['sales', command], {
     timeout: 5000,
   })
 }

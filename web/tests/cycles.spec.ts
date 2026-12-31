@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { demoId } from '../src/collections'
-import { cycles } from '../src/cycles'
-import classics from '../../internal/media/classical/catalog.json' with { type: 'json' }
 import { instrument, peak } from './audio'
+import { cycles, classics } from '../test-support/seed'
 
 test('BWV 849 · прелюдия всегда звучит первой, поиск можно уточнить до фуги', async ({ page }) => {
   const query = page.getByRole('searchbox')
@@ -369,8 +368,8 @@ test('Шуберт · два цикла экспромтов и перелист
   await page.getByRole('link', { name: 'Четыре экспромта, D 935' }).click()
   await expect(page).toHaveURL('/?collection=schubert-d935')
   const cover = page.locator('.cycle-hero > .art')
-  await expect(cover).toHaveCSS('background-image', /\/covers\.webp/)
-  await expect(cover).toHaveCSS('background-size', '400% 300%')
+  await expect(cover).toHaveAttribute('src', '/media/images/25/small')
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   const cards = page.getByRole('article')
   await expect(cards.locator('h3')).toHaveText([/D 935 № 1$/, /D 935 № 2$/, /D 935 № 3$/, /D 935 № 4$/])
   await expect(cards.getByText('Бесплатно', { exact: true })).toHaveCount(4)

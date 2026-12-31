@@ -1,13 +1,36 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ChevronRight, ListMusic, Play, AudioLines } from 'lucide-react'
-import { Cover, clock, type Score } from './shared'
-import { collections, type Collection } from './collections'
+import { Cover, clock, publicEditions, type Score } from './shared'
+import { collections, demoId, type Collection } from './collections'
 import { cycles } from './cycles'
-import { Modal } from './Dialogs'
+import { Modal } from './shared/Modal'
 import type { Playback } from './Playback'
-import { Favorite, FavoriteStatus, type Actions } from './Catalog'
+import type { Actions } from './app/actions'
+import { Favorite, FavoriteStatus } from './shared/ScoreControls'
+
+// The foreground is the editor's illustration. Other sheets in the fan
+// follow the current covers of their editions, including seller editions.
+const shelfEditions = collections.flatMap((c) => c.editions.slice(1, 2).map(demoId))
+function useCollectionArt() {
+  const [covers, setCovers] = useState<Map<string, number>>()
+  useEffect(() => {
+    if (!shelfEditions.length) return
+    const controller = new AbortController()
+    void publicEditions(shelfEditions, controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) setCovers(new Map(items.map((s) => [s.id, s.cover])))
+      })
+      .catch(() => {
+        // The collection's own illustration is enough to open it.
+      })
+    return () => controller.abort()
+  }, [])
+  return covers
+}
 
 export function CollectionShelf({ go }: { go: (path: string) => void }) {
+  const covers = useCollectionArt()
+  if (!collections.length) return null
   return (
     <section className="wrap shelf" aria-label="Подборки">
       {collections.map((c) => (
@@ -21,8 +44,8 @@ export function CollectionShelf({ go }: { go: (path: string) => void }) {
           }}
         >
           <span className="covers">
-            <Cover n={c.editions[1]} />
-            <Cover n={c.editions[0]} />
+            <Cover n={covers?.get(demoId(c.editions[1] ?? c.editions[0])) ?? c.cover} />
+            <Cover n={c.cover} />
           </span>
           <span>
             <b>{c.title}</b>
@@ -35,7 +58,15 @@ export function CollectionShelf({ go }: { go: (path: string) => void }) {
   )
 }
 
-export function CollectionHero({ collection: c, home }: { collection: Collection; home: () => void }) {
+export function CollectionHero({
+  collection: c,
+  home,
+  items,
+}: {
+  collection: Collection
+  home: () => void
+  items?: Score[]
+}) {
   const cycle = cycles.find((item) => item.key === c.key)
   return (
     <section className={'wrap feature feature-' + c.key + (cycle ? ' cycle-hero' : '')}>
@@ -52,11 +83,12 @@ export function CollectionHero({ collection: c, home }: { collection: Collection
       ) : (
         <div className="album-fan" aria-hidden="true">
           {c.editions
-            .slice(0, 3)
+            .slice(1, 3)
             .reverse()
             .map((n) => (
-              <Cover key={n} n={n} />
+              <Cover key={n} n={items?.find((s) => s.id === demoId(n))?.cover ?? c.cover} />
             ))}
+          <Cover n={c.cover} />
         </div>
       )}
     </section>

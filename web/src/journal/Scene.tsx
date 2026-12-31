@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { BookOpen, LoaderCircle, Play, Repeat2, Square, Volume2, VolumeX } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { demoId } from '../collections'
+import { guideData } from '../app/content'
 import { pageAt } from '../reader/pageCues'
 import { clock, levels, type Score } from '../shared'
 import { scene, type Story } from './articles'
@@ -9,11 +10,7 @@ import './scene.css'
 
 const duration = 12000
 const guesses = ['Старый друг', 'Незнакомец', 'Никого']
-const quiet = [
-  'Кто-то оставил дверь открытой для вас. Что вы сыграете вместе?',
-  'Свет выдаёт, что в коридоре кто-то есть. Откуда мы это знаем, если ничего не слышно?',
-  'Присмотритесь к пустой скамье. Рояль давно закрыли бы, если бы никто не собирался вернуться.',
-]
+const quiet = guideData.sceneQuiet
 type Key = (typeof scene)[number]['key']
 interface SceneProps {
   story: Story
@@ -59,7 +56,7 @@ export function Scene({ story, items, failed, retry, actions }: SceneProps) {
         <p>{story.lead}</p>
       </div>
       <div className="scene-screen">
-        <img src="/journal/door.webp" width="1200" height="800" alt={story.alt} />
+        <img src={'/media/images/' + story.art + '/large'} width="1200" height="800" alt={story.alt} />
         <div className="scene-timeline" aria-hidden="true">
           <div style={{ width: Math.min(100, (elapsed / duration) * 100) + '%' }} />
         </div>

@@ -16,11 +16,13 @@ export function readKeys(source: string | null) {
   if (!source || !/^\d{1,3}-\d{1,3}$/.test(source)) return
   const [low, high] = source.split('-').map(Number)
   if (low < high && high < 128) return { low, high }
+  return undefined
 }
 
 const storage = 'pianoforma.instrument'
 export function catalogKeys() {
   if (location.pathname === '/') return readKeys(new URLSearchParams(location.search).get('keys'))
+  return undefined
 }
 export function currentKeys() {
   const filter = catalogKeys()

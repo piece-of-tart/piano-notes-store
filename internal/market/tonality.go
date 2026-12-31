@@ -1,35 +1,12 @@
 package market
 
 import (
-	_ "embed"
-	"encoding/json"
 	"net/url"
 	"regexp"
 	"strings"
 )
 
 var tonalityCode = regexp.MustCompile(`^[A-G][#b]?m?$`)
-
-//go:embed tonalities.json
-var tonalityFile []byte
-
-var demoTonalities = func() map[int]string {
-	var keys map[int]string
-	if err := json.Unmarshal(tonalityFile, &keys); err != nil {
-		panic(err)
-	}
-	for number, key := range keys {
-		if number <= 0 || !tonalityCode.MatchString(key) {
-			panic("invalid demo tonality: " + key)
-		}
-	}
-	return keys
-}()
-
-// DemoTonality describes this edition only. An arrangement can be transposed.
-func DemoTonality(number int) string {
-	return demoTonalities[number]
-}
 
 func tonalityFilter(params url.Values) (string, error) {
 	if !params.Has("tonality") {

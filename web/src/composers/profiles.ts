@@ -1,217 +1,25 @@
-import composers from '../../../internal/market/composers.json'
+import { entries } from '../app/content'
 import { demoId } from '../collections'
+import type { Edition } from '../shared/editorial'
 import type { Score } from '../shared'
 
 export type Profile = {
   key: string
   name: string
-  editions: number[]
+  editions: Edition[]
   intro: string
-  pick: number
+  pick: Edition
   cover: number
   journal?: string
 }
-
-// Order in the portrait sheet, left to right and top to bottom.
-export const portraits = ['beethoven', 'bach', 'chopin', 'grieg', 'mozart', 'joplin']
-
-const guides: Record<string, Pick<Profile, 'intro' | 'pick' | 'cover' | 'journal'>> = {
-  beethoven: {
-    pick: 13,
-    cover: 24,
-    intro:
-      'Узнали первые такты «К Элизе»? Сосчитайте, сколько раз вернётся знакомая тема. А в финале «Аппассионаты» попробуйте уловить, где Бетховен ускоряет движение.',
-  },
-  bach: {
-    pick: 86,
-    cover: 13,
-    intro:
-      'У прелюдии и фуги до-диез минор один номер — BWV 849. Запомните начало фуги на слух и попробуйте узнать тему при вступлении каждого из пяти голосов.',
-  },
-  chopin: {
-    pick: 16,
-    journal: '/journal/chopin',
-    cover: 19,
-    intro:
-      'Напойте мелодию Прелюдии ми минор. Затем включите финал Второй сонаты. Легко ли в потоке звуков выделить одну линию и спеть её?',
-  },
-  grieg: {
-    pick: 18,
-    cover: 15,
-    journal: '/journal/grieg',
-    intro:
-      'Как долго получится идти в ногу с горным королём? Отстукивайте пульс вместе с роялем, а для разбора ускорения откройте средний уровень.',
-  },
-  mozart: {
-    pick: 71,
-    cover: 4,
-    journal: '/journal/geneva-2027',
-    intro:
-      'Сравните певучее Adagio из сонаты до минор с подвижным началом сонаты до мажор. В какой из первых фраз легче услышать место для вдоха?',
-  },
-  joplin: {
-    pick: 22,
-    cover: 9,
-    journal: '/journal/tuner',
-    intro:
-      'В «Артисте эстрады» отбивайте ровные доли вместе с басом. Повторите это в Pineapple Rag. Где вам легче уловить вступление мелодии между ударами?',
-  },
-  petzold: {
-    pick: 106,
-    cover: 22,
-    journal: '/journal/petzold',
-    intro:
-      'Сыграйте два менуэта подряд, сохраняя один танцевальный шаг. В минорном менуэте послушайте, как левая рука подхватывает движение правой.',
-  },
-  burgmuller: {
-    pick: 17,
-    cover: 21,
-    intro:
-      'Первые два этюда занимают по странице. В «Искренности» поработайте над связностью мелодии, а в «Арабеске» проверьте, как ровно бегут пальцы.',
-  },
-  tchaikovsky: {
-    pick: 14,
-    cover: 16,
-    journal: '/journal/childrens-album',
-    intro:
-      'Напойте «Старинную французскую песенку» и отметьте, где хочется взять дыхание. Для контраста сыграйте «Марш деревянных солдатиков» коротким, чётким штрихом.',
-  },
-  schubert: {
-    pick: 31,
-    cover: 18,
-    intro:
-      'Начните с «Музыкального момента» № 3. Затем сравните два цикла экспромтов, D 899 и D 935. В первом ля-бемоль мажор звучит в финале, во втором — уже в пьесе № 2.',
-  },
-  debussy: {
-    pick: 15,
-    cover: 1,
-    intro:
-      'Дайте затихнуть последнему созвучию «Лунного света», прежде чем включить первую «Арабеску». В какой пьесе вам легче удержать в памяти мелодию?',
-  },
-  schumann: {
-    pick: 19,
-    cover: 17,
-    journal: '/journal/schumann',
-    intro:
-      'Сыграйте первую фразу «Грёз» дважды. Во второй раз пусть она прозвучит чуть тише, словно издалека.',
-  },
-  handel: {
-    pick: 125,
-    cover: 14,
-    intro:
-      'Сыграйте трио, а затем вернитесь к первому менуэту ре минор. Что изменится в знакомом танце, если после трио начать его чуть тише?',
-  },
-  czerny: {
-    pick: 127,
-    cover: 20,
-    intro:
-      'Начните с восьми тактов из соч. 821. Найдите место, где пальцы торопятся, и сыграйте его в ровном темпе. Затем откройте первый мелодический этюд из соч. 840.',
-  },
-  rameau: {
-    pick: 57,
-    cover: 7,
-    intro:
-      'И «Нежные жалобы», и «Тамбурин» звучат около трёх минут. Послушайте их подряд и сравните, в какой пьесе сильнее хочется двигаться в такт.',
-  },
-  mendelssohn: {
-    pick: 24,
-    cover: 5,
-    intro:
-      'В «Венецианской песне гондольера» попробуйте одной рукой показать покачивание лодки, а голосом вести мелодию. Затем перенесите её на клавиши.',
-  },
-  haydn: {
-    pick: 90,
-    cover: 23,
-    intro:
-      'Послушайте менуэты из двух соседних сонат. Если хотите сыграть без перелистывания, откройте Hob. XVI:28 — весь менуэт на одной странице.',
-  },
-  brahms: {
-    pick: 42,
-    cover: 6,
-    intro:
-      'В Интермеццо ля мажор выберите голос между басом и верхней мелодией и проследите за ним до конца фразы. Попробуйте услышать средний голос и в Вальсе соль мажор.',
-  },
-  scriabin: {
-    pick: 48,
-    cover: 3,
-    intro:
-      'Прелюдия до мажор длится меньше минуты. Прослушайте её дважды и во второй раз попробуйте заранее угадать вершину каждой фразы.',
-  },
-  strauss: {
-    pick: 76,
-    cover: 19,
-    intro:
-      'Где в польке «Гром и молнии» вы слышите раскат грома, а где вспышку? Попробуйте передать разницу длиной звука и силой акцента.',
-  },
-  kuhlau: {
-    pick: 66,
-    cover: 10,
-    intro:
-      'Здесь можно сыграть вторую часть сонатины отдельно. В коротком Andante прислушайтесь к концу первой фразы и решите, похож ли он на запятую или на точку.',
-  },
-  behr: {
-    pick: 20,
-    cover: 11,
-    intro:
-      'Напойте мелодию пьесы «В мае» и выберите фразу, которую хочется выделить. Начните чуть тише, оставив для неё запас звучности.',
-  },
-  smallwood: {
-    pick: 41,
-    cover: 13,
-    intro:
-      'В «Колокольчике» две страницы. Чтобы сыграть их без остановки, начните со стыка — последней строки первой страницы и первой строки второй.',
-  },
-  hayden: {
-    pick: 117,
-    cover: 9,
-    intro:
-      'Вместе со Скоттом Джоплином Хейден написал Sun Flower Slow Drag. Послушайте его рядом с «Кленовым листом» и сравните, как ложится мелодия на шаг баса.',
-  },
-  scarlatti: {
-    pick: 232,
-    cover: 15,
-    intro:
-      'В сонате до мажор размер 12/8. Сгруппируйте двенадцать восьмых по три и отметьте рукой четыре доли каждого такта. Как они ложатся на мелодию?',
-  },
-  'cpe-bach': {
-    pick: 233,
-    cover: 24,
-    intro:
-      'Напойте начало рондо ми-бемоль мажор. Каждый раз, когда тема возвращается, отмечайте в нотах место, где вы её узнали.',
-  },
-  clementi: {
-    pick: 234,
-    cover: 25,
-    intro:
-      'В сонатине до мажор три части. Сравните первые такты Spiritoso и Vivace. Как меняется ощущение движения, когда между ними звучит Andante?',
-  },
-  vetrova: {
-    pick: 12,
-    cover: 12,
-    intro:
-      'Покачивайте рукой в такт «Колыбельной», считая до трёх. В «Снеге за окном» попробуйте сохранить такую же мягкость на четыре доли.',
-  },
-  lanskaya: {
-    pick: 2,
-    cover: 2,
-    intro:
-      'В «Садах Киото» на каждый такт приходятся две длинные ноты баса. Когда мелодия зазвучит свободно, попробуйте более подвижную левую руку в пьесе «Море в тумане».',
-  },
-  lisov: {
-    pick: 8,
-    cover: 8,
-    intro:
-      'Сначала держите ровный шаг в «Рассвете в горах». Затем попробуйте не потерять этот пульс на подъёмах и спусках арпеджио в «Северном сиянии».',
-  },
-  panov: {
-    pick: 4,
-    cover: 4,
-    intro:
-      'Отметьте басом первую долю «Осеннего вальса», а две следующие сыграйте совсем легко. Повторите это в более быстром «Вечернем Париже».',
-  },
-}
-
-export const profiles: Profile[] = composers.map((composer) => ({ ...composer, ...guides[composer.key] }))
+export const profiles = entries.flatMap((item): Profile[] =>
+  item.kind === 'composer' && item.body.pick
+    ? [{ ...item.body, key: item.slug, name: item.title, pick: item.body.pick, cover: item.assetId }]
+    : [],
+)
+export const portraits = entries
+  .filter((item) => item.kind === 'composer' && item.assetKind === 'portrait')
+  .map((item) => item.slug)
 
 // Use the full catalogue credit, including co-authors in their printed order.
 // Neither a familiar name on a new edition nor a stale ID is enough on its own.
@@ -221,6 +29,12 @@ for (const author of profiles) {
     const id = demoId(n)
     credits.set(id, [...(credits.get(id) ?? []), author])
   }
+}
+
+// Profile membership is curated even if an editor updates a biography's
+// heading. The score itself keeps its printed credit until a complete match.
+export function profilesForEdition(id: string): readonly Profile[] {
+  return credits.get(id) ?? []
 }
 
 export function authorsOf(score: Pick<Score, 'id' | 'composer'>): Profile[] {

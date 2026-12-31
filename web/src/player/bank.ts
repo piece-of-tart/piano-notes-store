@@ -127,6 +127,7 @@ export class SampleBank {
       if (!pinned.has(path)) this.evict(path, sample)
     }
     if (blocked) return Promise.race(this.pending.values())
+    return undefined
   }
 
   get(note: Note) {

@@ -63,9 +63,18 @@ function localFiles(name: string, files: Map<string, string>): Plugin {
   }
 }
 
+const api = { target: process.env.PIANO_API_URL || 'http://127.0.0.1:8080', changeOrigin: false }
 export default defineConfig({
   // All fonts must be served from this origin, including small subsets.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    assetsInlineLimit: 0,
+    rollupOptions: {
+      onwarn(warning, warn) {
+        if (warning.code === 'CIRCULAR_DEPENDENCY') throw new Error(warning.message)
+        warn(warning)
+      },
+    },
+  },
   plugins: [piano(), readerAssets()],
-  server: { proxy: { '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false } } },
+  server: { proxy: { '/api': api, '/media/images': api } },
 })

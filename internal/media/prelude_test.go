@@ -1,8 +1,9 @@
+//go:build !integration
+
 package media
 
 import (
 	"encoding/json"
-	"os"
 	"testing"
 )
 
@@ -10,12 +11,13 @@ import (
 // including its one-quarter pickup. Validate against exact MIDI attacks,
 // not the displayed mm:ss duration or an assumed constant tempo.
 func TestPreludePractice(t *testing.T) {
+	t.Parallel()
 	var guides []struct {
 		Number, DurationMs, BPM int
 		Starts, Climax          []int
 		Meter                   string
 	}
-	data, err := os.ReadFile("../../web/src/prelude.json")
+	data, err := readGuideFixture("prelude")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +31,7 @@ func TestPreludePractice(t *testing.T) {
 		}
 		seen[g.Number] = true
 		var track Track
-		for _, d := range append(Classics(), Arrangements()...) {
+		for _, d := range append(Classics(t), Arrangements(t)...) {
 			if d.Number != g.Number {
 				continue
 			}

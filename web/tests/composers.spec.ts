@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
-import classics from '../../internal/media/classical/catalog.json' with { type: 'json' }
-import composers from '../../internal/market/composers.json' with { type: 'json' }
+import { classics, composers } from '../test-support/seed'
 
 const about = (page: Page) => page.getByRole('region', { name: 'Об авторе' })
 const directory = (page: Page) => page.getByRole('region', { name: 'Композиторы' })
@@ -267,14 +266,11 @@ test('Начало занятия · от первых восьми тактов
   await expect(page).toHaveURL('/?composer=czerny')
   const cards = page.getByRole('article')
   await expect(cards).toHaveCount(count)
-  const covers = await cards.locator('.cover > .art').evaluateAll((tiles) =>
-    tiles.map((tile) => {
-      const style = getComputedStyle(tile.firstElementChild ?? tile)
-      return style.backgroundImage + style.backgroundPosition
-    }),
-  )
+  const covers = await cards
+    .locator('.cover > img.art')
+    .evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute('src') ?? ''))
   expect(new Set(covers).size).toBe(count)
-  expect(covers.some((cover) => cover.includes('/covers.webp'))).toBe(true)
+  expect(covers.every((cover) => /^\/media\/images\/[1-9]\d*\/small$/.test(cover))).toBe(true)
   await expect(page.getByRole('link', { name: 'Восьмитактовые упражнения' })).toHaveAttribute(
     'href',
     '/?collection=czerny-821',

@@ -2,9 +2,10 @@ import { expect, it } from 'vitest'
 import { demoId } from '../collections'
 import type { Score } from '../shared'
 import { matchThemes, themeVersions } from './themes'
-import cues from './themeCues.json'
-import originals from '../../../internal/media/classical/catalog.json'
-import studies from '../../../internal/media/arrangements/catalog.json'
+import { guideData } from '../app/content'
+const cues = guideData.themeCues
+import originals from '../../../seed/editions/classical/catalog.json'
+import studies from '../../../seed/editions/arrangements/catalog.json'
 
 const editions = cues.map(({ number, end }) => {
   const score = [...originals, ...studies].find((d) => d.number === number)!

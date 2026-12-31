@@ -3,36 +3,11 @@ package market
 import (
 	"context"
 	"database/sql"
-	_ "embed"
+
 	"encoding/json"
 	"net/url"
 	"regexp"
 )
-
-//go:embed composers.json
-var composerFile []byte
-
-// The editorial index can credit one edition to several composers. Names
-// in user uploads and search aliases do not confer an editorial credit.
-var composerEditions = func() map[string][]string {
-	var list []struct {
-		Key      string
-		Editions []int
-	}
-	if err := json.Unmarshal(composerFile, &list); err != nil {
-		panic(err)
-	}
-	byKey := make(map[string][]string, len(list))
-	for _, c := range list {
-		if c.Key == "" || len(c.Editions) == 0 || byKey[c.Key] != nil {
-			panic("invalid or duplicate composer key: " + c.Key)
-		}
-		for _, n := range c.Editions {
-			byKey[c.Key] = append(byKey[c.Key], DemoScoreID(n))
-		}
-	}
-	return byKey
-}()
 
 var catalogDecimal = regexp.MustCompile(`^[0-9]+$`)
 

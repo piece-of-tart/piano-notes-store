@@ -1,9 +1,8 @@
 import { demoId } from '../collections'
-import czerny from '../czerny.json' with { type: 'json' }
-import duets from './duets.json' with { type: 'json' }
+import { guideData } from '../app/content'
 import type { Note } from './track'
 
-export { czerny }
+const { duets } = guideData
 
 export interface Segment {
   start: number
@@ -21,61 +20,8 @@ export const practiceChanged = 'pianoforma:practice'
 // Map each reviewed edition to its upper and lower voice. MIDI channel 1
 // is the left hand in most exports but the right hand in the inventions.
 const standardChannels = { right: 0, left: 1 }
-const verified = new Map(
-  [
-    16,
-    19,
-    29,
-    34,
-    44,
-    53,
-    66,
-    77,
-    90,
-    101,
-    102,
-    103,
-    104,
-    105,
-    ...duets.map((d) => d.number),
-    120,
-    122,
-    125,
-    126,
-    127,
-    128,
-    129,
-    130,
-    ...czerny.map((s) => s.number),
-    ...Array.from({ length: 14 }, (_, i) => 149 + i), // Aylesford, up/down staves
-    176, // BWV 928 uses channels 0 and 1, unlike the other notebook editions.
-    179, // Haydn Hob. XVI:27, first movement
-    182, // Haydn Hob. XVI:28, finale
-    183,
-    184,
-    193,
-    194,
-    195,
-    196,
-    197,
-    198, // Czerny, Op. 840 Nos. 5–10
-    199,
-    200, // Chopin, Op. 10 No. 9 and Op. 25 No. 2
-    207, // Beethoven, Op. 90 II
-    213, // Bach, BWV 855, fugue
-    216, // Bach, BWV 861, prelude
-    223, // Beethoven, Op. 10 No. 1 I
-    231, // Aylesford, HWV 584
-    234, // Clementi, Op. 36 No. 1
-    235, // Brahms, Op. 39 No. 10
-  ].map((n) => [demoId(n), standardChannels]),
-)
-for (const n of [
-  93, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 177, 178, 187, 188, 201, 202, 204, 214,
-  222,
-]) {
-  verified.set(demoId(n), { right: 1, left: 2 })
-}
+const verified = new Map(guideData.standardChannels.map((n) => [demoId(n), standardChannels]))
+for (const n of guideData.invertedChannels) verified.set(demoId(n), { right: 1, left: 2 })
 export const supportsHands = (edition: string) => verified.has(edition)
 export const handChannels = (edition: string) => verified.get(edition) ?? standardChannels
 
@@ -180,4 +126,5 @@ export function readPractice(
   } catch {
     // The local bookmark is optional, including in private browsing.
   }
+  return undefined
 }

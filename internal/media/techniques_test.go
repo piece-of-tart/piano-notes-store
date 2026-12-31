@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -5,7 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"os"
+	"io/fs"
 	"testing"
 
 	"piano/contracts"
@@ -19,6 +21,7 @@ type techniqueBar struct {
 }
 
 func TestTechniqueTrials(t *testing.T) {
+	t.Parallel()
 	// Compare the relevant gesture, including the intentional differences
 	// between the free exercise and the paid piece. No pitch comparison.
 	bass := techniqueBar{1, []int{1, 0, 0, 1, 1, 0, 0, 0}, []int{1, 0, 0, 0, 1, 0, 0, 0}}
@@ -48,7 +51,7 @@ func TestTechniqueTrials(t *testing.T) {
 		11: {124, 5, 5760, 11520, techniqueBar{1, []int{1, 1, 1, 0, 1, 1, 1, 0}, eighths}, held},
 		12: {124, 5, 5760, 11520, techniqueBar{20, held.right, three}, held},
 	}
-	data, err := os.ReadFile("../../web/src/player/techniques.json")
+	data, err := readGuideFixture("techniques")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +112,7 @@ func techniqueTrack(t *testing.T, number int) Track {
 	} else if number == 103 {
 		folder = "arrangements"
 	}
-	raw, err := demos.ReadFile(fmt.Sprintf("%s/%02d.mid", folder, number))
+	raw, err := fs.ReadFile(demos, fmt.Sprintf("%s/%02d.mid", folder, number))
 	if err != nil {
 		t.Fatal(err)
 	}

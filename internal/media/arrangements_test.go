@@ -1,3 +1,5 @@
+//go:build integration
+
 package media
 
 import (
@@ -26,14 +28,14 @@ func TestArrangementCatalog(t *testing.T) {
 	}
 	originals := map[int]Demo{}
 	pdfs := map[[32]byte]int{}
-	for _, d := range Classics() {
+	for _, d := range Classics(t) {
 		originals[d.Number] = d
 		pdfs[sha256.Sum256(d.PDF)] = d.Number
 	}
 
 	// A slower playback of the same notes isn't a simpler arrangement.
 	attacks := map[int][4]int{}
-	for _, d := range Arrangements() {
+	for _, d := range Arrangements(t) {
 		expected, ok := want[d.Number]
 		if !ok {
 			t.Fatalf("unexpected or repeated edition %d", d.Number)

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
-import pairs from '../src/player/techniques.json' with { type: 'json' }
+import { guides } from '../test-support/seed'
 import { practiceKey } from '../src/player/practice'
 import { instrument, peak } from './audio'
+const pairs = guides.techniques
 
 test('Все 12 демопьес · бесплатный приём открывается без автозапуска и закрывается обратно к цене', async ({
   page,

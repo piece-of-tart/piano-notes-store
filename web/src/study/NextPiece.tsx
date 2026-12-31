@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { PlayButton } from '../Playback'
 import { currentKeys, keyCode, spanLabel } from '../instrument/keyboard'
 import { api, clock, Cover, levels, type Schema, type Score } from '../shared'

@@ -1,3 +1,5 @@
+//go:build integration
+
 // Package api_test exercises the pilot through its public HTTP interface.
 // Set PIANO_TEST_URL only for a disposable database and bucket with demo accounts.
 package api_test
@@ -33,7 +35,7 @@ func browser(t *testing.T) client {
 	t.Helper()
 	base := strings.TrimRight(os.Getenv("PIANO_TEST_URL"), "/")
 	if base == "" {
-		t.Skip("set PIANO_TEST_URL to run HTTP integration tests")
+		t.Fatal("missing sandbox configuration: run make integration")
 	}
 	jar, err := cookiejar.New(nil)
 	if err != nil {

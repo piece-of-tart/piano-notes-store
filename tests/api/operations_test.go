@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -22,7 +24,7 @@ type availability struct {
 func TestSalesDrill(t *testing.T) {
 	logFile := os.Getenv("PIANO_TEST_LOG")
 	if logFile == "" {
-		t.Skip("run via make integration")
+		t.Fatal("missing sandbox configuration: run make integration")
 	}
 	if bucket := os.Getenv("STORAGE_BUCKET"); !strings.HasPrefix(bucket, "qa") || !strings.HasSuffix(os.Getenv("DATABASE_URL"), "&search_path="+bucket) {
 		t.Fatal("expected disposable test database")
@@ -30,7 +32,13 @@ func TestSalesDrill(t *testing.T) {
 	customer := browser(t)
 	cli := func(stdin string, success bool, args ...string) []byte {
 		t.Helper()
-		cmd := exec.CommandContext(t.Context(), "../../.local/piano", args...)
+		admin := os.Getenv("PIANO_ADMIN_BIN")
+		if admin == "" {
+			admin = "../../.local/bin/admin"
+		}
+		cmd := exec.CommandContext(t.Context(), admin, args...)
+		// Operator actions must remain available during object store outages.
+		cmd.Env = append(os.Environ(), "STORAGE_ADDR=127.0.0.1:1")
 		cmd.Stdin = strings.NewReader(stdin)
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr
@@ -53,7 +61,13 @@ func TestSalesDrill(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if bytes.Contains(b, []byte("event="+event)) {
+			for line := range bytes.Lines(b) {
+				var entry struct {
+					Event string `json:"event"`
+				}
+				if err := json.Unmarshal(line, &entry); err != nil || entry.Event != event {
+					continue
+				}
 				counters := customer.check(t, "/metrics", nil, 200)
 				if !bytes.Contains(counters, []byte(fmt.Sprintf("piano_overdue_orders %d\n", overdue))) {
 					t.Fatalf("unexpected metrics: %s", counters)

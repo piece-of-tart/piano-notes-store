@@ -1,16 +1,18 @@
+//go:build !integration
+
 package media
 
 import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"os"
 	"testing"
 )
 
 // The printed bar numbers on page two were checked against these exact
 // editions. Recheck the page break before accepting replacement files.
 func TestDemoSecondPageStarts(t *testing.T) {
+	t.Parallel()
 	checked := map[int]struct {
 		bar       int
 		pdf, midi string
@@ -20,7 +22,7 @@ func TestDemoSecondPageStarts(t *testing.T) {
 		9:  {26, "36afba11dadccc16b76082cacd602fe879ee8d28b3efc1f9a7b33bc6f90f7610", "e0f6d4beaecdc1cd56060d67db5d51513a2bd877e81f36c458b75e6502a8bff2"},
 		11: {25, "524d5f24c1b968edeeee471215f29c516faad2cbac854abba601156b26f371d6", "06a0c48811b2c7251f2fc9f8041fa731e8c82e864c26930803d2f8965f59bf60"},
 	}
-	data, err := os.ReadFile("../../web/src/reader/pageStarts.json")
+	data, err := readGuideFixture("pageStarts")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +30,7 @@ func TestDemoSecondPageStarts(t *testing.T) {
 	if err := json.Unmarshal(data, &starts); err != nil {
 		t.Fatal(err)
 	}
-	demos := Demos()
+	demos := Demos(t)
 	for _, cue := range starts {
 		w, ok := checked[cue.Number]
 		if !ok || cue.Number > len(demos) {

@@ -6,8 +6,10 @@ import { load } from 'js-yaml'
 import { demoLibrary } from './verify-search.mjs'
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
-const tonalityIndex = JSON.parse(read('internal/market/tonalities.json'))
-const composers = JSON.parse(read('internal/market/composers.json'))
+const tonalityIndex = JSON.parse(read('seed/tonalities.json'))
+const composers = JSON.parse(read('seed/editorial.json'))
+  .filter((item) => item.kind === 'composer')
+  .map((item) => ({ key: item.slug, name: item.title, editions: item.body.editions }))
 const genres = load(read('contracts/openapi.yaml')).components.schemas.Genre.enum
 const url = process.env.PIANO_TEST_URL ?? 'http://127.0.0.1:8080'
 const ids = (scores) => scores.map((s) => s.id)

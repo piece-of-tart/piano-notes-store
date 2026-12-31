@@ -414,8 +414,9 @@ footer span,
   display: block;
   width: 100%;
   aspect-ratio: 3/2;
-  background: var(--tint) url('/prints.webp') no-repeat;
-  background-size: 400% 300%;
+  background: var(--tint);
+  object-fit: cover;
+  min-width: 0;
 }
 .cover .art {
   transition: transform 0.35s;

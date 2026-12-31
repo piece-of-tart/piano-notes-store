@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import catalog from '../../internal/media/scores/catalog.json'
+import catalog from '../../seed/editions/scores/catalog.json'
 import { demoId } from './collections'
-import cues from './lessonCues.json'
+import { guideData } from './app/content'
+const cues = guideData.lessonCues
 import { usePlayback } from './Playback'
 import { ScoreGuide } from './ScoreGuide'
 import type { Score } from './shared'

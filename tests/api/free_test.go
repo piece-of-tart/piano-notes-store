@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -7,6 +9,7 @@ import (
 
 	"piano/contracts"
 	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 func demoID(number int) string {
@@ -15,17 +18,19 @@ func demoID(number int) string {
 
 func TestFreeCatalog(t *testing.T) {
 	guest := browser(t)
-	paid, free := media.Demos(), media.Classics()
+	seed := testseed.Editions(t)
+	paid, free := seed.Originals, seed.Classics
 	first := request[catalog](t, guest, "/api/scores", nil)
 	if want := len(paid) + len(free); first.Total != want || len(first.Items) != 12 {
 		t.Fatalf("expected %d works and a page of 12, got %d and %d", want, first.Total, len(first.Items))
 	}
-	firstIDs := map[string]bool{}
+	firstIDs := map[string]media.Demo{}
 	for _, d := range paid {
-		firstIDs[demoID(d.Number)] = true
+		firstIDs[demoID(d.Number)] = d
 	}
 	for _, score := range first.Items {
-		if score.Price <= 0 || score.Owned || !firstIDs[score.ID] {
+		d, ok := firstIDs[score.ID]
+		if !ok || score.Owned || score.Price != d.Price || score.Level != d.Level {
 			t.Fatalf("unexpected preview %s on the first page", score.ID)
 		}
 		delete(firstIDs, score.ID)

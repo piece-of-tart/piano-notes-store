@@ -1,3 +1,5 @@
+//go:build !integration
+
 package market
 
 import (
@@ -5,11 +7,10 @@ import (
 	"net/url"
 	"slices"
 	"testing"
-
-	"piano/contracts"
 )
 
 func TestTonalityArguments(t *testing.T) {
+	t.Parallel()
 	form := url.Values{
 		"title": {"Study"}, "composer": {"Tutor"}, "level": {"1"},
 		"price": {"100"}, "rights": {"true"},
@@ -45,6 +46,7 @@ func TestTonalityArguments(t *testing.T) {
 }
 
 func TestTonalitySearchTerms(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		query        string
 		terms, tones []string
@@ -77,46 +79,6 @@ func TestTonalitySearchTerms(t *testing.T) {
 	} {
 		if _, got := searchTerms(query); !slices.Equal(got, []string{want}) {
 			t.Errorf("%s: got %q, want %s", query, got, want)
-		}
-	}
-}
-
-func TestTonalityMigrationAndReseed(t *testing.T) {
-	f := openFixture(t)
-	ctx := t.Context()
-	owner, seller := f.as(t, "seller")
-	base := contracts.Score{ID: DemoScoreID(18), Title: "Клавир", Composer: "Композитор",
-		Level: 3, Cover: 1, Pages: 1, DurationMs: 20000, PreviewMs: 5000}
-	intro := base
-	intro.ID, intro.Level = DemoScoreID(102), 1
-	seed := func() {
-		t.Helper()
-		if err := f.PublishDemo(ctx, owner.ID, base, "demo/"+base.ID); err != nil {
-			t.Fatal(err)
-		}
-		if err := f.PublishDemoArrangement(ctx, owner.ID, intro, "demo/"+intro.ID, base.ID); err != nil {
-			t.Fatal(err)
-		}
-	}
-	seed()
-	if _, err := f.db.ExecContext(ctx, "ALTER TABLE scores DROP COLUMN tonality"); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
-	revision := f.postArrangement(t, seller, "", "1", map[string]string{"workId": intro.ID, "tonality": "Dm"}, 200)
-	base.Tonality, intro.Tonality = DemoTonality(18), DemoTonality(102)
-	for range 2 {
-		if err := f.Migrate(ctx); err != nil {
-			t.Fatal(err)
-		}
-		seed()
-		for id, want := range map[string]string{base.ID: "Bm", intro.ID: "Am", revision.ID: "Dm"} {
-			v, err := f.getScore(ctx, owner, id)
-			if err != nil || v.Tonality != want {
-				t.Fatalf("edition %s: got %q, want %q (%v)", id, v.Tonality, want, err)
-			}
 		}
 	}
 }

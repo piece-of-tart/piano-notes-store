@@ -9,7 +9,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"strings"
+
+	"piano/internal/checkout"
 )
 
 type testProvider struct{ key []byte }
@@ -33,16 +34,13 @@ func (p testProvider) verify(payload []byte, signature string) (paymentEvent, er
 	if len(p.key) == 0 || !hmac.Equal([]byte(p.sign(payload)), []byte(signature)) {
 		return event, failure{http.StatusUnauthorized, "Подпись уведомления не совпадает"}
 	}
-	if json.Unmarshal(payload, &event) != nil || event.EventID == "" || event.OrderID == "" ||
-		len(event.EventID) > 160 || len(event.OrderID) > 160 || strings.ContainsRune(event.EventID+event.OrderID, 0) {
-		return event, invalid("Некорректное уведомление")
+	if json.Unmarshal(payload, &event) != nil {
+		return event, invalid(checkout.ErrNotification.Error())
 	}
-	switch event.Status {
-	case "paid", "failed", "cancelled":
-		return event, nil
-	default:
-		return event, invalid("Неизвестный статус платежа")
+	if err := checkout.ValidateNotification(event.EventID, event.OrderID, event.Status); err != nil {
+		return event, invalid(err.Error())
 	}
+	return event, nil
 }
 
 func (s *Server) webhook(w http.ResponseWriter, r *http.Request) {
@@ -70,14 +68,14 @@ func (s *Server) acceptPayment(ctx context.Context, payload []byte, signature st
 }
 
 func recordPayment(ctx context.Context, tx *sql.Tx, e paymentEvent) error {
-	var amount int
-	var status, currency string
+	var order checkout.Order
 	if err := tx.QueryRowContext(ctx, `
-		SELECT amount,currency,status FROM orders WHERE id=$1 FOR UPDATE`, e.OrderID).Scan(&amount, &currency, &status); err != nil {
+		SELECT amount,currency,status FROM orders WHERE id=$1 FOR UPDATE`, e.OrderID).Scan(&order.Amount, &order.Currency, &order.Status); err != nil {
 		return err
 	}
-	if e.Amount != amount || e.Currency != currency {
-		return invalid("Сумма или валюта не совпадает с заказом")
+	change, err := order.ApplyPayment(e.Amount, e.Currency, e.Status)
+	if err != nil {
+		return invalid(err.Error())
 	}
 	result, err := tx.ExecContext(ctx, `
 		INSERT INTO payment_events(event_id,order_id,status) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`,
@@ -100,14 +98,13 @@ func recordPayment(ctx context.Context, tx *sql.Tx, e paymentEvent) error {
 		}
 		return nil
 	}
-	// Terminal states never regress, including a late decline after payment.
-	if status != "pending" {
+	if change.Status == "" {
 		return nil
 	}
-	if _, err = tx.ExecContext(ctx, "UPDATE orders SET status=$2 WHERE id=$1", e.OrderID, e.Status); err != nil {
+	if _, err = tx.ExecContext(ctx, "UPDATE orders SET status=$2 WHERE id=$1", e.OrderID, change.Status); err != nil {
 		return err
 	}
-	if e.Status == "paid" {
+	if change.GrantPurchase {
 		_, err = tx.ExecContext(ctx, `
 			INSERT INTO purchases(buyer_id,score_id,order_id)
 			SELECT buyer_id,score_id,id FROM orders WHERE id=$1`, e.OrderID)

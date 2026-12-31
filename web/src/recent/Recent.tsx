@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, History, Pause, Trash2, X } from 'lucide-react'
-import { Favorite, FavoriteStatus, type Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
+import { Favorite, FavoriteStatus } from '../shared/ScoreControls'
 import { Mute, PlayButton } from '../Playback'
 import { api, clock, Cover, levels, price, type Schema, type Score } from '../shared'
 import { historyKey, limit, readList, saveList } from './listening'

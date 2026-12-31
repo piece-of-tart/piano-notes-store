@@ -2,7 +2,7 @@ import { ArrowUpRight, Piano } from 'lucide-react'
 import { demoId } from '../collections'
 import type { Keys } from '../instrument/keyboard'
 import { exerciseUrl } from './exercise'
-import pairs from './techniques.json'
+import { guideData } from '../app/content'
 import type { Score } from '../shared'
 import './technique.css'
 
@@ -17,12 +17,8 @@ export type Technique = {
   keyboard: Keys
   hash: string
 }
-const sources = new Map<number, [string, number]>([
-  [103, ['Григ · В пещере горного короля', 191106]],
-  [108, ['Моцарт · Менуэт KV 2', 72000]],
-  [123, ['Менуэт BWV Anh. 113', 48000]],
-  [124, ['Менуэт BWV Anh. 116', 57600]],
-])
+const pairs = guideData.techniques
+const sources = new Map(guideData.techniqueSources)
 
 export default function TechniqueButton({
   score,

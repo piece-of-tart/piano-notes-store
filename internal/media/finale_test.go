@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -5,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"os"
 	"slices"
 	"testing"
 )
@@ -13,6 +14,7 @@ import (
 // Printed page starts were matched to the unfolded MIDI, including first
 // and second endings. A replacement engraving requires checking both again.
 func TestClassicalTurns(t *testing.T) {
+	t.Parallel()
 	checked := map[int]struct {
 		pages     int
 		velocity  int         // zero keeps the source dynamics
@@ -101,7 +103,7 @@ func TestClassicalTurns(t *testing.T) {
 		236: {6, 127, map[int]int{1: 1015, 2: 565}, "0fda613c5c6c933ebcfcf7da702919ff2f079d5d150f322ad186cb7a1f6c8e97", "2064d38e3695316036ac256692eec8cbb50a8aa825ebf57254831a980a3e140a"},
 		237: {4, 90, map[int]int{0: 580, 1: 441}, "1abb54fdd4f0e6361573ce8a589331e2e8fbdfe00e8962d6ac69e70d7fe54f13", "11ac88d38c2977212cd7dc29efec85f29c575aa1b736a9122aae27fc513f8d7d"},
 	}
-	data, err := os.ReadFile("../../web/src/reader/classicalTurns.json")
+	data, err := readGuideFixture("classicalTurns")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +114,7 @@ func TestClassicalTurns(t *testing.T) {
 	if err := json.Unmarshal(data, &tables); err != nil {
 		t.Fatal(err)
 	}
-	pieces := Classics()
+	pieces := Classics(t)
 	for _, table := range tables {
 		n := table.Number
 		want, ok := checked[n]

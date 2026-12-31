@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -14,6 +16,7 @@ import (
 
 	"piano/contracts"
 	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 type catalog struct {
@@ -82,7 +85,7 @@ func TestMarketplace(t *testing.T) {
 	other.check(t, "/api/moderation", nil, 403)
 	guest.check(t, "/api/library", nil, 401)
 
-	demos := media.Demos()
+	demos := testseed.Editions(t).Originals
 	p := publication{composer: "Композитор " + suffix, pdf: demos[0].PDF, midi: fixture(t, "tempo.mid")}
 	score := publish(t, guest, seller, moderator, other, p)
 	checkPreview(t, guest, score)

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
 import { instrument, peak } from './audio'
+import { orderedEditions } from './score-requests'
 
 test('Детские сцены · свои заголовки остаются в статье, открываются обе версии', async ({
   page,
@@ -102,7 +103,7 @@ test('Шуман · разбор середины и финала, без обя
 })
 
 test('Шуман · без записей можно прочитать статью, после ошибки можно вернуть сравнение', async ({ page }) => {
-  await page.route('**/api/scores?ids=*', (route) => route.abort(), { times: 1 })
+  await page.route(orderedEditions, (route) => route.abort(), { times: 1 })
   await page.goto('/journal/schumann')
   await expect(page.getByRole('button', { name: 'Загрузить записи ещё раз' })).toBeVisible()
   await page.getByRole('button', { name: /Открыть названия/ }).click()

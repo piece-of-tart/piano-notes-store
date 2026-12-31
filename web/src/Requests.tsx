@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ListMusic, LoaderCircle, RefreshCw, Search, Send, Trash2 } from 'lucide-react'
-import { Difficulty } from './Catalog'
+import { Difficulty } from './shared/ScoreControls'
 import { api, ApiError, levels, type Schema, type User } from './shared'
 import { MatchReport, RequestResult } from './RequestResults'
 import { requestLimit as limit, sameRequest } from './requestMatches'

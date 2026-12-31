@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
 import type { Schema } from '../src/shared'
 import { instrument, peak } from './audio'
+import { orderedEditions } from './score-requests'
 
 const links = (page: Page) => page.getByRole('dialog').getByRole('region', { name: 'В журнале' })
 const back = (page: Page) => page.getByRole('button', { name: /^Вернуться к нотам ·/ })
@@ -122,7 +123,7 @@ test('Прямая ссылка, соседняя статья и недосту
   const other = links(page).getByRole('link', { name: 'Кто за дверью?' })
   await expect(other).toHaveAttribute('href', '/journal/door')
   await expect(links(page).getByRole('link')).toHaveCount(1)
-  await page.route('**/api/scores?ids=*', async (route) => {
+  await page.route(orderedEditions, async (route) => {
     const response = await route.fetch()
     const data: Schema['Catalog'] = await response.json()
     data.items = data.items.filter((item) => item.id !== demoId(103))

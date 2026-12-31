@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -7,6 +9,7 @@ import (
 )
 
 func TestKeyboardRange(t *testing.T) {
+	t.Parallel()
 	track := Track{DurationMs: 2000, Events: []Event{
 		{Type: "sustain", Value: 127},
 		{Type: "noteOn", Note: 12, Channel: 1, Velocity: 50},
@@ -36,6 +39,7 @@ func TestKeyboardRange(t *testing.T) {
 }
 
 func TestCatalogKeyboards(t *testing.T) {
+	t.Parallel()
 	expected := map[int]contracts.Keyboard{
 		13: {Low: 33, High: 100}, 101: {Low: 43, High: 77},
 		16: {Low: 28, High: 84}, 128: {Low: 46, High: 79},
@@ -46,8 +50,8 @@ func TestCatalogKeyboards(t *testing.T) {
 		123: {Low: 40, High: 84}, 124: {Low: 38, High: 81}, 125: {Low: 33, High: 83},
 		126: {Low: 38, High: 81}, 127: {Low: 41, High: 93},
 	}
-	pieces := append(Demos(), Classics()...)
-	pieces = append(pieces, Arrangements()...)
+	pieces := append(Demos(t), Classics(t)...)
+	pieces = append(pieces, Arrangements(t)...)
 	for _, piece := range pieces {
 		track, err := parseMIDI(piece.MIDI)
 		if err != nil {

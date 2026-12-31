@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, Play, RefreshCw, X } from 'lucide-react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { guideData } from '../app/content'
 import { demoId } from '../collections'
 import { duetExample, type Duet } from '../player/practice'
 import type { Playback } from '../Playback'
@@ -12,7 +13,7 @@ import './sight-reading.css'
 
 // Alternate the two collections without keeping a history of attempts.
 // The pupil decides whether a particular piece is still unfamiliar.
-const sequence = [106, 123, 107, 124, 108].map(demoId)
+const sequence = guideData.sightSequence.map(demoId)
 export const SightNavigation = createContext<((path: string) => void) | undefined>(undefined)
 
 export function canRead(score: Score) {

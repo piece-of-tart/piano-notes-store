@@ -11,7 +11,7 @@
   padding: clamp(24px, 3vw, 40px);
   background:
     linear-gradient(90deg, #fff0d9 0%, #fff0d9c9 42%, transparent 68%),
-    #fff0d9 url('/landscape.webp') no-repeat right 56% / cover;
+    #fff0d9 var(--landscape, none) no-repeat right 56% / cover;
   border-radius: 20px;
 }
 .request-page h1 {
@@ -390,7 +390,7 @@
     margin-block: 4px 20px;
     padding: 22px 18px;
     background-image:
-      linear-gradient(90deg, #fff0d9 0%, #fff0d9e8 63%, #fff0d91a 94%), url('/landscape.webp');
+      linear-gradient(90deg, #fff0d9 0%, #fff0d9e8 63%, #fff0d91a 94%), var(--landscape, none);
     background-position:
       center,
       75% center;

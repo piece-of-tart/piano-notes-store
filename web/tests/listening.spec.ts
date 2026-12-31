@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { allowLateScoreResponse } from './score-requests'
 
 test('Подборка · фильтры, ссылка на пьесу, возврат к выдаче и прямой вход', async ({
   page,
@@ -105,6 +106,7 @@ test('Очередь · автоматическая смена, навигац�
 
 test('Прямая ссылка · поздний ответ не прерывает следующую пьесу', async ({ page }) => {
   const id = '10000000-0000-4000-8000-000000000001'
+  await allowLateScoreResponse(page, id)
   const path = '/api/scores/' + id
   let release!: () => void
   const wait = new Promise<void>((resolve) => {

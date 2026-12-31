@@ -1,7 +1,7 @@
 import { keyName, symbol } from '../tonality/keys'
 import { useState, useLayoutEffect, useRef } from 'react'
 import { ChevronDown, Piano, TriangleAlert } from 'lucide-react'
-import { Difficulty } from '../Catalog'
+import { Difficulty } from '../shared/ScoreControls'
 import { clock, editionCredit, levels, price, type Score } from '../shared'
 import { catalogKeys, currentKeys, keyCode, mismatch, rememberKeys, spanLabel, type Keys } from './keyboard'
 import { InstrumentPicker, RangeInfo, scaleFor } from './Keyboard'

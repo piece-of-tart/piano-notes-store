@@ -6,7 +6,7 @@ const title = 'Лунная дорожка'
 const search = (q: string) => '/?q=' + encodeURIComponent(q)
 const media = (n: number, file: string) => '/api/media/' + demoId(n) + '/' + file
 const card = (page: Page, name = title) => page.getByRole('article').filter({ hasText: name })
-const sample = (article: Locator) => article.locator('.gallery-sample img')
+const sample = (article: Locator) => article.locator('.gallery-leaf img')
 const play = (article: Locator) => article.getByRole('button', { name: /^Слушать —/ }).click()
 
 function watchMedia(page: Page) {

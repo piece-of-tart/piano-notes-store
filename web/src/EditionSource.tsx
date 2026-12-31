@@ -1,10 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
-import classics from '../../internal/media/classical/catalog.json'
-import versions from '../../internal/media/arrangements/catalog.json'
+import { classics, entries, arrangements as versions } from './app/content'
 import type { Score } from './shared'
 import { demoId } from './collections'
 
-// Resolve only the exact bundled edition. A title, cover, or even a related
+// Resolve only the exact attributed edition. A title, cover, or even a related
 // work is insufficient to identify a seller's score as public domain.
 const originals = new Map(classics.map((s) => [demoId(s.number), s]))
 const bases = new Map(versions.map((s) => [demoId(s.number), demoId(s.base)]))
@@ -18,7 +17,7 @@ export function EditionSource({
 }) {
   const base = bases.get(score.id)
   const entry = originals.get(base ?? score.id)
-  if (!entry || entry.composer !== score.composer || entry.title !== score.title) return null
+  if (!entry?.mutopia || entry.composer !== score.composer || entry.title !== score.title) return null
   return (
     <details className="edition-source">
       <summary>
@@ -57,17 +56,19 @@ export function EditionSource({
             В нотах стоит имя И. С. Баха. Менуэт сохранился в тетради Анны Магдалены Бах, а его автором
             сегодня считают Кристиана Петцольда.
           </p>
-          <a
-            href="/journal/petzold"
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
-                return
-              event.preventDefault()
-              browse('/journal/petzold')
-            }}
-          >
-            История двух менуэтов
-          </a>
+          {entries.some((e) => e.kind === 'article' && e.slug === 'petzold') && (
+            <a
+              href="/journal/petzold"
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+                  return
+                event.preventDefault()
+                browse('/journal/petzold')
+              }}
+            >
+              История двух менуэтов
+            </a>
+          )}
         </>
       )}
     </details>

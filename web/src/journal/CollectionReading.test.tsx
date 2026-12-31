@@ -6,7 +6,7 @@ import { CollectionReading } from './CollectionReading'
 import { stories } from './articles'
 import { headlines } from './previews'
 
-function piece(n: number, overrides: Partial<Score> = {}): Score {
+function piece(n: number | string, overrides: Partial<Score> = {}): Score {
   return {
     id: demoId(n),
     workId: demoId(n),

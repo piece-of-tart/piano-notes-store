@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -6,8 +8,9 @@ import (
 )
 
 func TestClassicalVoicing(t *testing.T) {
+	t.Parallel()
 	total, originalEditions, originalAttacks := 0, 0, 0
-	for _, d := range Classics() {
+	for _, d := range Classics(t) {
 		raw, err := parseMIDI(d.MIDI)
 		if err != nil {
 			t.Fatal(err)
@@ -80,6 +83,7 @@ func hasHandVoicing(mutopia int) bool {
 }
 
 func TestClassicalVoicingOptIn(t *testing.T) {
+	t.Parallel()
 	track := Track{DurationMs: 2000, Events: []Event{
 		{Type: "noteOn", Note: 72, Velocity: 90},
 		{Type: "noteOn", Note: 48, Channel: 1, Velocity: 90},
@@ -97,6 +101,7 @@ func TestClassicalVoicingOptIn(t *testing.T) {
 }
 
 func TestVoicingHeldMelody(t *testing.T) {
+	t.Parallel()
 	// Both upper voices are in use. At 1 s the lower note is played before
 	// the release of the original melody in file order, but on the same beat.
 	track := Track{DurationMs: 5000, Events: []Event{
@@ -115,6 +120,7 @@ func TestVoicingHeldMelody(t *testing.T) {
 }
 
 func TestRagtimePulse(t *testing.T) {
+	t.Parallel()
 	// Maple Leaf Rag has a 500 ms quarter. Give the displaced melody a
 	// small accent while the accompaniment keeps its weight.
 	var events []Event
@@ -135,6 +141,7 @@ func TestRagtimePulse(t *testing.T) {
 }
 
 func TestVoicingCharacter(t *testing.T) {
+	t.Parallel()
 	peak := func(track Track, start, end int) int {
 		v := 0
 		for _, e := range track.Events {
@@ -145,7 +152,7 @@ func TestVoicingCharacter(t *testing.T) {
 		return v
 	}
 	var opening, middle, closing, soldiers int
-	for _, d := range Classics() {
+	for _, d := range Classics(t) {
 		if d.Number != 15 && d.Number != 38 {
 			continue
 		}

@@ -57,7 +57,7 @@ func scoreFields(r *http.Request) (contracts.Score, error) {
 	if v.Level, err = number(f, "level", 0, 1, 3); err != nil || v.Level == 0 {
 		return v, invalid("Выберите сложность от 1 до 3")
 	}
-	if v.Cover, err = number(f, "cover", 1, 1, 36); err != nil {
+	if v.Cover, err = number(f, "cover", 1, 1, 2147483647); err != nil {
 		return v, err
 	}
 	if v.Price, err = number(f, "price", 0, 1, 100000000); err != nil || v.Price == 0 {
@@ -110,13 +110,24 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u *contracts.Use
 		return nil, invalid("PDF и MIDI загружаются вместе")
 	}
 	ctx := r.Context()
+	prefix := ""
+	if pdf != nil {
+		prefix, err = s.stageUpload(ctx, pdf, midi)
+		if err != nil {
+			return nil, err
+		}
+	}
 	err = transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if err := requireCover(ctx, tx, v.Cover); err != nil {
+			return err
+		}
+		var previous string
 		if v.ID != "" {
 			var work, state, tonality string
 			var excerpt bool
 			err := tx.QueryRowContext(ctx, `
-				SELECT w.id,s.state,s.excerpt,s.tonality FROM scores s JOIN works w ON w.id=s.work_id WHERE s.id=$1 AND w.seller_id=$2 FOR UPDATE OF s`,
-				v.ID, u.ID).Scan(&work, &state, &excerpt, &tonality)
+				SELECT w.id,s.state,s.excerpt,s.tonality,s.prefix FROM scores s JOIN works w ON w.id=s.work_id WHERE s.id=$1 AND w.seller_id=$2 FOR UPDATE OF s`,
+				v.ID, u.ID).Scan(&work, &state, &excerpt, &tonality, &previous)
 			if err != nil {
 				return err
 			}
@@ -168,16 +179,9 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u *contracts.Use
 			}
 		}
 
-		// Choose a fresh prefix on every attempt. A stale worker can never
-		// overwrite files for a corrected or already purchased edition.
-		prefix := ""
 		v.State = "draft"
-		if pdf != nil {
-			prefix = "uploads/" + randomID()
-			if err := s.store.Put(ctx, prefix+"/score.pdf", pdf); err != nil {
-				return err
-			}
-			if err := s.store.Put(ctx, prefix+"/score.mid", midi); err != nil {
+		if prefix != "" {
+			if err := attachUpload(ctx, tx, prefix, previous); err != nil {
 				return err
 			}
 			v.State = "processing"

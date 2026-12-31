@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { demoId } from '../src/collections'
+import { allowLateScoreResponse } from './score-requests'
 
 const notice = (page: Page) => page.getByRole('region', { name: 'Ссылка на ноты' })
 const retry = (page: Page) => notice(page).getByRole('button', { name: 'Повторить' })
@@ -120,6 +121,7 @@ test('Ссылка · после обрыва, 503 и неверного отв�
 test('Ссылка · возврат назад во время повтора сохраняет фильтры, поздний ответ не подменяет ноты', async ({
   page,
 }) => {
+  await allowLateScoreResponse(page, demoId(103))
   const path = '**/api/scores/' + demoId(103)
   await page.route(path, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 })
   await page.goto('/?arranged=true&genre=horror')

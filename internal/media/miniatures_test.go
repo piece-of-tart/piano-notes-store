@@ -1,19 +1,21 @@
+//go:build !integration
+
 package media
 
 import (
 	"encoding/json"
-	"os"
 	"slices"
 	"testing"
 )
 
 func TestMiniatureDynamics(t *testing.T) {
+	t.Parallel()
 	// Attacks per stave, counted in the corresponding engravings.
 	want := map[int][2]int{
 		53: {94, 49}, 106: {129, 75}, 107: {118, 81}, 108: {85, 45},
 		123: {159, 100}, 124: {166, 144}, 125: {194, 92}, 126: {91, 80}, 127: {121, 31},
 	}
-	for _, d := range Classics() {
+	for _, d := range Classics(t) {
 		counts, ok := want[d.Number]
 		if !ok {
 			continue
@@ -59,7 +61,8 @@ func TestMiniatureDynamics(t *testing.T) {
 // These five editions have a constant quarter-note pulse. A displayed
 // exercise must start and finish on an actual, clean downbeat in the MIDI.
 func TestMiniatureLessons(t *testing.T) {
-	data, err := os.ReadFile("../../web/src/miniatures.json")
+	t.Parallel()
+	data, err := readGuideFixture("miniatures")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +74,7 @@ func TestMiniatureLessons(t *testing.T) {
 		t.Fatal(err)
 	}
 	pieces := map[int]Demo{}
-	for _, d := range Classics() {
+	for _, d := range Classics(t) {
 		if d.Number >= 123 && d.Number <= 127 {
 			pieces[d.Number] = d
 		}

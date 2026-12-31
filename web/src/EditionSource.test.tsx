@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import classics from '../../internal/media/classical/catalog.json'
-import versions from '../../internal/media/arrangements/catalog.json'
+import classics from '../../seed/editions/classical/catalog.json'
+import versions from '../../seed/editions/arrangements/catalog.json'
 import { demoId } from './collections'
 import { EditionSource } from './EditionSource'
 

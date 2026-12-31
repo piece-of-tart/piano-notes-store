@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -7,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 // Compare all pages, including cycles that exceed the default page size.
@@ -47,7 +49,7 @@ func TestCatalogSearch(t *testing.T) {
 	guest := browser(t)
 	id := demoID
 	notebook := []int{23, 32, 37, 50, 58, 63, 72, 106, 107, 123, 124, 126, 177, 178}
-	classics := media.Classics()
+	classics := testseed.Editions(t).Classics
 	exercises := classicalNumbers(classics, "Карл Черни", "соч. 821")
 	handel := classicalNumbers(classics, "Георг Фридрих Гендель", "")
 	sample := handelSample()

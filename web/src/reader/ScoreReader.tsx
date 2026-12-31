@@ -339,6 +339,7 @@ const Reader = memo(function Reader({
       return
     const page: number = place.page
     if (Number.isSafeInteger(page) && page >= 1 && page <= score.pages) return page
+    return undefined
   })
   const [manualPage, setPage] = useState(initialPage ?? storyPage)
   const [shown, setShown] = useState(0)

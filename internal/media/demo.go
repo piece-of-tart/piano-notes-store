@@ -1,16 +1,13 @@
 package media
 
 import (
-	"embed"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 )
 
-//go:embed scores/*.pdf scores/*.mid scores/catalog.json
-//go:embed classical/*.pdf classical/*.mid classical/catalog.json
-//go:embed arrangements/*.pdf arrangements/*.mid arrangements/catalog.json
-var demos embed.FS
-
+// Demo is a seed edition. Number is stable across releases and Price is in kopecks.
 type Demo struct {
 	Number    int    `json:"number"`
 	Base      int    `json:"base"`
@@ -19,40 +16,71 @@ type Demo struct {
 	Title     string `json:"title"`
 	Composer  string `json:"composer"`
 	Level     int    `json:"level"`
+	Price     int    `json:"price"`
 	Mutopia   int    `json:"mutopia"`
 	Source    string `json:"source"`
-	PDF, MIDI []byte
+	PDF, MIDI []byte `json:"-"`
 }
 
-// Only the original pilot pieces follow the 32-bar form used by PerformDemo.
-func Demos() []Demo { return loadScores("scores") }
-
-// Classics pairs each public-domain edition with its own performance.
-func Classics() []Demo { return loadScores("classical") }
-
-func Arrangements() []Demo { return loadScores("arrangements") }
-
-func loadScores(dir string) []Demo {
-	file := func(path string) []byte {
-		b, err := demos.ReadFile(path)
+// LoadEditions reads the three catalogs only when seeding. Validate the entire
+// set before publication so a missing file cannot leave a partial catalog.
+func LoadEditions(root string) (originals, classics, arrangements []Demo, err error) {
+	numbers := make(map[int]string)
+	for _, group := range []struct {
+		dir string
+		dst *[]Demo
+	}{
+		{"scores", &originals},
+		{"classical", &classics},
+		{"arrangements", &arrangements},
+	} {
+		pieces, err := loadScores(root, group.dir)
 		if err != nil {
-			panic(err)
+			return nil, nil, nil, err
 		}
-		return b
+		for _, d := range pieces {
+			if prev := numbers[d.Number]; prev != "" {
+				return nil, nil, nil, fmt.Errorf("%s: duplicate edition %d in %s and %s", root, d.Number, prev, group.dir)
+			}
+			if group.dir == "arrangements" && numbers[d.Base] != "classical" {
+				return nil, nil, nil, fmt.Errorf("%s: arrangement %d references unknown classical edition %d", root, d.Number, d.Base)
+			}
+			numbers[d.Number] = group.dir
+		}
+		*group.dst = pieces
+	}
+	return originals, classics, arrangements, nil
+}
+
+func loadScores(root, dir string) ([]Demo, error) {
+	path := filepath.Join(root, dir, "catalog.json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
 	}
 	var pieces []Demo
-	if err := json.Unmarshal(file(dir+"/catalog.json"), &pieces); err != nil {
-		panic(err)
+	if err := json.Unmarshal(data, &pieces); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if len(pieces) == 0 {
+		return nil, fmt.Errorf("%s: empty catalog", path)
 	}
 	for i := range pieces {
-		// The original generator numbers scores by position. New editions
-		// keep explicit numbers so reordering never changes a saved link.
-		if dir == "scores" {
-			pieces[i].Number = i + 1
+		d := &pieces[i]
+		if d.Number < 1 || d.Title == "" || d.Composer == "" || d.Level < 1 || d.Level > 3 {
+			return nil, fmt.Errorf("%s: invalid metadata at entry %d", path, i+1)
 		}
-		name := fmt.Sprintf("%s/%02d", dir, pieces[i].Number)
-		pieces[i].PDF = file(name + ".pdf")
-		pieces[i].MIDI = file(name + ".mid")
+		// The original generator and page cues number paid scores by position.
+		if dir == "scores" && (d.Number != i+1 || d.Price <= 0) {
+			return nil, fmt.Errorf("%s: incorrect number or price at entry %d", path, i+1)
+		}
+		name := filepath.Join(root, dir, fmt.Sprintf("%02d", d.Number))
+		if d.PDF, err = os.ReadFile(name + ".pdf"); err != nil {
+			return nil, err
+		}
+		if d.MIDI, err = os.ReadFile(name + ".mid"); err != nil {
+			return nil, err
+		}
 	}
-	return pieces
+	return pieces, nil
 }

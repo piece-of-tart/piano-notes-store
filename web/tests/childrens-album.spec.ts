@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
 import type { Schema } from '../src/shared'
 import { instrument, peak } from './audio'
+import { orderedEditions } from './score-requests'
 
 const story = '/journal/childrens-album'
 const title = 'Где вдохнуть, где сделать шаг?'
@@ -83,7 +84,7 @@ test('Чайковский · из профиля в статью, затем к
 })
 
 test('Детский альбом · пропавшую песенку не подменяют другой пьесой начального уровня', async ({ page }) => {
-  await page.route('**/api/scores?ids=*', async (route) => {
+  await page.route(orderedEditions, async (route) => {
     const response = await route.fetch()
     const data: Schema['Catalog'] = await response.json()
     data.items = data.items.filter((item) => item.id !== demoId(14))

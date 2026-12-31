@@ -1,15 +1,18 @@
+//go:build !integration
+
 package media
 
 import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"os"
+	"io/fs"
 	"slices"
 	"testing"
 )
 
 func TestSchumannInterpretation(t *testing.T) {
+	t.Parallel()
 	for _, w := range []struct {
 		number, mutopia, duration, soprano, last int
 		hands                                    [2]int
@@ -18,7 +21,7 @@ func TestSchumannInterpretation(t *testing.T) {
 		{34, 354, 36667, 50, 35000, [2]int{102, 120}},
 	} {
 		t.Run(fmt.Sprint(w.number), func(t *testing.T) {
-			track := schumannTrack(t, Classics(), w.number)
+			track := schumannTrack(t, Classics(t), w.number)
 			in := Result{Full: boundedTrack(track, track.DurationMs), Preview: boundedTrack(track, 15000)}
 			before := slices.Clone(in.Full.Events)
 			out := PerformClassical(w.mutopia, in)
@@ -93,7 +96,8 @@ type schumannGuide struct {
 }
 
 func TestSchumannReductions(t *testing.T) {
-	rawGuides, err := os.ReadFile("../../web/src/schumann.json")
+	t.Parallel()
+	rawGuides, err := readGuideFixture("schumann")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,10 +123,10 @@ func TestSchumannReductions(t *testing.T) {
 		{130, 34, 2, 0, 1, lands, map[int]int{1: 66, 9: 62, 14: 56, 15: 66, 21: 58}, [2]int{50, 40}},
 	} {
 		t.Run(fmt.Sprint(w.number), func(t *testing.T) {
-			source := schumannTrack(t, Classics(), w.base)
+			source := schumannTrack(t, Classics(t), w.base)
 			top := schumannSoprano(source)
-			track := schumannTrack(t, Arrangements(), w.number)
-			raw, err := demos.ReadFile(fmt.Sprintf("arrangements/%d.mid", w.number))
+			track := schumannTrack(t, Arrangements(t), w.number)
+			raw, err := fs.ReadFile(demos, fmt.Sprintf("arrangements/%d.mid", w.number))
 			if err != nil || !bytes.Contains(raw, []byte{0xff, 0x58, 4, byte(w.beats), 2, 24, 8, 0, 0xff, 0x59, 2, byte(w.fifths), 0}) {
 				t.Fatal("incorrect meter or major key")
 			}

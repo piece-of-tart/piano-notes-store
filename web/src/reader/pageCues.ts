@@ -1,7 +1,7 @@
 import { demoId } from '../collections'
 import type { Score } from '../shared'
-import classicalTurns from './classicalTurns.json'
-import pageStarts from './pageStarts.json'
+import { guideData } from '../app/content'
+const { classicalTurns, pageStarts } = guideData
 
 type Edition = Pick<Score, 'id' | 'pages'>
 type Turn = [time: number, page: number]
@@ -21,7 +21,7 @@ for (const { number, turns } of classicalTurns) {
   )
 }
 
-// Breaks authored in internal/media/arrangements/arrange.py.
+// Breaks authored in seed/editions/arrangements/arrange.py.
 add(103, [
   [0, 1],
   [62500, 2],

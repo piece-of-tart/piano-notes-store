@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -6,7 +8,7 @@ import (
 	"testing"
 
 	"piano/contracts"
-	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 // Keep the comparison about the very same editions as their individual pages.
@@ -62,8 +64,9 @@ func TestInstrumentSelection(t *testing.T) {
 // works published by other integration tests. Catalogue numbers can have gaps.
 func TestDemoKeyboardCoverage(t *testing.T) {
 	guest := browser(t)
-	editions := append(media.Demos(), media.Classics()...)
-	editions = append(editions, media.Arrangements()...)
+	seed := testseed.Editions(t)
+	editions := append(seed.Originals, seed.Classics...)
+	editions = append(editions, seed.Arrangements...)
 	seen := map[int]bool{}
 	originalCoverage := 0
 	for batch := range slices.Chunk(editions, 100) {

@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Play, Square } from 'lucide-react'
 import { stories, type Story, type Comparison } from './articles'
-import { api, Cover, levels, type Schema, type Score } from '../shared'
-import { demoId } from '../collections'
+import { Cover, levels, publicEditions, type Score } from '../shared'
+import { collections, demoId } from '../collections'
+import { cycles } from '../cycles'
 import { PlayButton } from '../Playback'
-import { Favorite, type Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
+import { Favorite } from '../shared/ScoreControls'
 import { PlaySelection } from '../Listening'
 import { validSegment } from '../player/practice'
 import { Scene } from './Scene'
 import { BassGuide, PreludeLesson } from './Prelude'
 import { Kinderszenen, SceneEditions } from './Kinderszenen'
+import { guideData } from '../app/content'
+import { filmEditions } from './films'
 import { FilmIndex } from './FilmIndex'
 import { JournalThemes } from '../instrument/ThemeComparison'
 import { Kicker, Link, Print, StoryCard, type Go } from './JournalShelf'
@@ -25,10 +29,9 @@ function useStoryMusic(s: Story) {
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    const params = new URLSearchParams({ ids: s.numbers.map(demoId).join(','), sort: 'selection' })
-    void api<Schema['Catalog']>('/scores?' + params, { signal })
-      .then((result) => {
-        if (!signal.aborted) setItems(result.items)
+    void publicEditions(s.numbers.map(demoId), signal, { sort: 'selection' })
+      .then((items) => {
+        if (!signal.aborted) setItems(items)
       })
       .catch(() => {
         if (!signal.aborted) setFailed(true)
@@ -220,8 +223,11 @@ export function Journal({ path, go, actions }: { path: string; go: Go; actions: 
             ))}
           </div>
         </div>
+        {!first && <p className="empty">В журнале пока нет статей.</p>}
         {first && <StoryCard story={first} lead go={go} />}
-        {(category === 'Все статьи' || category === 'Кино') && <FilmIndex actions={actions} />}
+        {filmEditions.size > 0 && (category === 'Все статьи' || category === 'Кино') && (
+          <FilmIndex actions={actions} />
+        )}
         <div className="story-grid">
           {rest.map((s) => (
             <StoryCard key={s.slug} story={s} go={go} />
@@ -254,7 +260,8 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
     if (location.hash === '#notes') focusNotes()
     else if (fromScore) article.current?.focus({ preventScroll: true })
   }, [fromScore])
-  const childhood = story.slug === 'schumann'
+  const childhood =
+    story.slug === 'schumann' && guideData.schumann.length > 0 && guideData.themeCues.length > 0
   const [revealed, reveal] = useState(
     () => !childhood || new URLSearchParams(location.search).has('score') || location.hash === '#notes',
   )
@@ -292,7 +299,7 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
           revealed={revealed}
           reveal={() => reveal(true)}
         />
-      ) : story.slug === 'door' ? (
+      ) : story.slug === 'door' && guideData.scene.length ? (
         <Scene story={story} actions={actions} {...music} />
       ) : (
         <div className="story-intro">
@@ -333,7 +340,7 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
                 {section.text.map((text) => (
                   <p key={text}>{text}</p>
                 ))}
-                {childhood && number && music.items && (
+                {childhood && typeof number === 'number' && music.items && (
                   <SceneEditions actions={actions} number={number} items={music.items} />
                 )}
                 {section.comparison && (
@@ -365,23 +372,26 @@ function Article({ story, go, actions }: { story: Story; go: Go; actions: Action
               </section>
             )
           })}
-          {story.collection && (
-            <Link className="story-edition" path={'/?collection=' + story.collection.key} go={go}>
-              {story.collection.label} <ArrowRight size={17} />
-            </Link>
-          )}
+          {story.collection &&
+            [...collections, ...cycles].some((item) => item.key === story.collection?.key) && (
+              <Link className="story-edition" path={'/?collection=' + story.collection.key} go={go}>
+                {story.collection.label} <ArrowRight size={17} />
+              </Link>
+            )}
           {story.slug === 'chopin' && music.items && <PreludeLesson items={music.items} go={go} />}
           <div id="notes" tabIndex={-1}>
             <StoryMusic story={story} actions={actions} music={music} />
           </div>
-          <Link go={go} path={'/journal/' + next.slug} className="story-next">
-            <Print story={next} />
-            <span>
-              <small>Читать дальше</small>
-              <b>{next.title}</b>
-            </span>
-            <ArrowRight size={20} />
-          </Link>
+          {next !== story && (
+            <Link go={go} path={'/journal/' + next.slug} className="story-next">
+              <Print story={next} />
+              <span>
+                <small>Читать дальше</small>
+                <b>{next.title}</b>
+              </span>
+              <ArrowRight size={20} />
+            </Link>
+          )}
         </div>
       )}
     </article>

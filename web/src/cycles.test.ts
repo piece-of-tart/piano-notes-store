@@ -1,3 +1,4 @@
+import { assets } from '../test-support/seed'
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -17,9 +18,9 @@ type Edition = {
   level: number
 }
 const catalog: Edition[] = JSON.parse(
-  readFileSync(new URL('../../internal/media/classical/catalog.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../seed/editions/classical/catalog.json', import.meta.url), 'utf8'),
 )
-const editions = new Map(catalog.map((score) => [score.number, score]))
+const editions = new Map<number | string, Edition>(catalog.map((score) => [score.number, score]))
 
 // Use the source IDs printed in the scores as an independent reference.
 // The storefront number of each edition must resolve to the right source.
@@ -304,19 +305,27 @@ it('keeps printed movement numbers and names the missing part in each Beethoven 
 
 it('uses a distinct illustration for every collection', () => {
   expect(new Set(cycles.map((cycle) => cycle.cover)).size).toBe(cycles.length)
-  expect(cycles.every((c) => Number.isInteger(c.cover) && c.cover >= 1 && c.cover <= 36)).toBe(true)
+  expect(cycles.every((c) => assets.some((a) => a.id === c.cover && a.kind === 'cover'))).toBe(true)
 })
 
-it('uses all twelve 4 × 3 cover positions for covers 25–36 and preserves both earlier sheets', () => {
-  const cover = (n: number) => renderToStaticMarkup(createElement(Cover, { n }))
-  const positions = new Set<string>()
-  for (let i = 1; i <= 12; i++) {
-    expect(cover(i)).toContain('class="art"')
-    expect(cover(i + 12)).toContain('class="art cycle-art"')
-    expect(cover(i + 24)).toBe(cover(i).replace('class="art"', 'class="art cover-art"'))
-    positions.add(cover(i + 24))
+it('serves every seeded cover and arbitrary uploaded covers by exact asset ID', () => {
+  const covers = assets.filter((a) => a.kind === 'cover').map((a) => a.id)
+  expect(covers).toHaveLength(36)
+  for (const n of [...covers, 1307]) {
+    const markup = renderToStaticMarkup(createElement(Cover, { n }))
+    expect(markup).toContain('<img')
+    expect(markup).toContain('class="art"')
+    expect(markup).toContain('src="/media/images/' + n + '/small"')
   }
-  expect(positions.size).toBe(12)
-  expect(cover(25)).toContain('background-position:0% 0%')
-  expect(cover(36)).toContain('background-position:100% 100%')
+})
+
+it('keeps distinct arrangements of one work in the editorial order, without repeating a fallback', () => {
+  const base = { id: '924a927e-ac6c-4001-95c9-bc20ed571461' } as Score
+  const alternate = {
+    id: '925a927e-ac6c-4001-95c9-bc20ed571461',
+    arrangements: [{ id: base.id, original: true }],
+  } as Score
+  const cycle = { ...cycles[0], editions: [alternate.id, base.id] }
+  expect(inProgramOrder(cycle, [base, alternate])?.items).toEqual([alternate, base])
+  expect(inProgramOrder(cycle, [{ ...base, id: 'unrelated' }, alternate])).toBeUndefined()
 })

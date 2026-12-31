@@ -1,18 +1,19 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Library, Search, X } from 'lucide-react'
 import { clock, Cover, levels, publicEditions, type Score } from '../shared'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { PlayButton } from '../Playback'
+import { guideData } from '../app/content'
 import { demoId } from '../collections'
 import { cycles } from '../cycles'
 import { headlines as stories } from '../journal/previews'
-import { authorsOf, portraits, profiles, type Profile } from './profiles'
+import { authorsOf, profilesForEdition, portraits, profiles, type Profile } from './profiles'
 import './composers.css'
 
 type Go = (path: string) => void
-const featured = portraits.map((key) => profiles.find((p) => p.key === key)!)
-const notebook = cycles.find((c) => c.key === 'anna-magdalena')!
-const notebookIds = notebook.editions.map(demoId)
+const featured = profiles.filter((p) => portraits.includes(p.key)).slice(0, 6)
+const notebook = cycles.find((c) => c.key === 'anna-magdalena')
+const notebookIds = notebook?.editions.map(demoId) ?? []
 export const profileFor = (key: string | null) => profiles.find((p) => p.key === key)
 const profileURL = (p: Profile) => '/?composer=' + p.key
 
@@ -104,7 +105,7 @@ function Portrait({ author }: { author: Profile }) {
     )
   return (
     <span aria-hidden="true" className="composer-portrait">
-      <span style={{ backgroundPosition: (i % 3) * 50 + '% ' + (i < 3 ? 0 : 100) + '%' }} />
+      <Cover n={author.cover} />
     </span>
   )
 }
@@ -136,7 +137,7 @@ function usePublicWorks(full: boolean, visible: boolean) {
       const anonymous = new Set<string>()
       for (const score of await publicEditions(ids, signal)) {
         if (score.composer === 'Неизвестный автор') anonymous.add(score.id)
-        for (const author of authorsOf(score)) {
+        for (const author of profilesForEdition(score.id)) {
           const works = authorWorks.get(author) ?? new Set<string>()
           works.add(score.arrangements?.[0]?.id ?? score.id)
           authorWorks.set(author, works)
@@ -173,16 +174,7 @@ const normalizeName = (s: string) =>
     .replace(/[^a-zа-я0-9]+/g, ' ')
     .trim()
 const surname = (p: Profile) => p.name.split(' (')[0].split(' ').at(-1)!
-const spellings: Record<string, string> = {
-  bach: 'Johann Sebastian JS ИС',
-  'cpe-bach': 'Carl Karl Philipp Philip Emanuel Emmanuel КФЭ Эммануэль',
-  scarlatti: 'Domenico',
-  clementi: 'Muzio',
-  brahms: 'Johannes',
-  petzold: 'Christian Pezold Пецольд',
-  handel: 'Georg Friedrich George Frideric Haendel',
-  czerny: 'Carl Karl',
-}
+const { spellings } = guideData
 
 // The notebook is a source, never a composer. Only suggest its anonymous
 // selection for a relevant empty search, with all ten editions still listed.
@@ -301,7 +293,7 @@ export function Composers({ go, directory = false }: { go: Go; directory?: boole
         <div className="empty" role="status">
           Загружаем список авторов…
         </div>
-      ) : directory && !shown.length && hasNotebook && matchesNotebook(terms) ? (
+      ) : directory && !shown.length && notebook && hasNotebook && matchesNotebook(terms) ? (
         <div className="composer-grid">
           <Link className="composer-tile" go={go} href={'/?collection=' + notebook.key}>
             <Cover n={notebook.cover} />
@@ -362,7 +354,7 @@ export function ComposerHero({
         return own.length > 0 && own.every((n) => ids.has(demoId(n)))
       })
   const story = stories.find((s) => '/journal/' + s.slug === p.journal)
-  const studio = p.editions.every((n) => n <= 12)
+  const studio = p.editions.every((n) => typeof n === 'number' && n <= 12)
   return (
     <div className="wrap">
       <div className="composer-trail">

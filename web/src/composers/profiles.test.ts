@@ -1,3 +1,4 @@
+import { assets } from '../../test-support/seed'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { demoId } from '../collections'
@@ -8,7 +9,7 @@ import { authorsOf, portraits, profiles } from './profiles'
 type Credit = { composer: string }
 type Edition = Credit & { number: number }
 function catalog<T>(folder: string): T[] {
-  const file = new URL('../../../internal/media/' + folder + '/catalog.json', import.meta.url)
+  const file = new URL('../../../seed/editions/' + folder + '/catalog.json', import.meta.url)
   return JSON.parse(readFileSync(file, 'utf8'))
 }
 
@@ -17,7 +18,8 @@ const classics = catalog<Edition>('classical')
 const arrangements = catalog<Edition & { base: number }>('arrangements')
 const editions = new Map([...studio, ...classics, ...arrangements].map((s) => [s.number, s.composer]))
 
-function keys(n: number) {
+function keys(n: number | string) {
+  if (typeof n !== 'number') throw new Error('Expected seed edition number')
   return authorsOf({ id: demoId(n), composer: editions.get(n)! }).map((p) => p.key)
 }
 
@@ -81,7 +83,9 @@ describe('Страницы авторов', () => {
       expect(profile.key).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
       expect(profile.intro.trim().length).toBeGreaterThan(0)
       expect(profile.intro.length).toBeLessThanOrEqual(180)
-      expect(Number.isInteger(profile.cover) && profile.cover >= 1 && profile.cover <= 36).toBe(true)
+      expect(assets.find((a) => a.id === profile.cover)?.kind).toBe(
+        portraits.includes(profile.key) ? 'portrait' : 'cover',
+      )
       expect(new Set(profile.editions).size).toBe(profile.editions.length)
       expect(keys(profile.pick)).toContain(profile.key)
       if (profile.journal) {

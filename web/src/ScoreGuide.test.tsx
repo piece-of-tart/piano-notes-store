@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { demoId } from './collections'
 import { cycles } from './cycles'
-import czerny from './czerny.json' with { type: 'json' }
+import { guideData } from './app/content'
+const czerny = guideData.czerny
 import { supportsHands, validSegment } from './player/practice'
 import { ScoreGuide } from './ScoreGuide'
 
-const scores = new URL('../../internal/media/scores/', import.meta.url)
-const versions = new URL('../../internal/media/arrangements/', import.meta.url)
-const classics = new URL('../../internal/media/classical/', import.meta.url)
+const scores = new URL('../../seed/editions/scores/', import.meta.url)
+const versions = new URL('../../seed/editions/arrangements/', import.meta.url)
+const classics = new URL('../../seed/editions/classical/', import.meta.url)
 const guidedClassics = (
   JSON.parse(readFileSync(new URL('catalog.json', classics), 'utf8')) as {
     number: number

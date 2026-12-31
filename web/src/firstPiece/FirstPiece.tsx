@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Piano } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { PlayButton } from '../Playback'
 import { currentKeys, spanLabel, type Keys } from '../instrument/keyboard'
 import { api, clock, Cover, type Schema, type Score } from '../shared'
@@ -45,6 +45,7 @@ export function FirstPiece({ actions, instrument, pickKeys }: Props) {
     return () => controller.abort()
   }, [expanded, account, retry])
 
+  if (!goals.length) return null
   function toggle() {
     setExpanded(!expanded)
     setScores(undefined)

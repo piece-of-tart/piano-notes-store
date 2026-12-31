@@ -1,15 +1,17 @@
+//go:build !integration
+
 package media
 
 import (
 	"encoding/json"
-	"os"
 	"slices"
 	"testing"
 )
 
 func TestThemeCues(t *testing.T) {
+	t.Parallel()
 	type cue struct{ Number, Start, End int }
-	data, err := os.ReadFile("../../web/src/instrument/themeCues.json")
+	data, err := readGuideFixture("themeCues")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +27,7 @@ func TestThemeCues(t *testing.T) {
 		byNumber[c.Number] = c
 	}
 	editions := map[int]Demo{}
-	for _, d := range append(Classics(), Arrangements()...) {
+	for _, d := range append(Classics(t), Arrangements(t)...) {
 		editions[d.Number] = d
 	}
 

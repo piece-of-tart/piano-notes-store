@@ -93,4 +93,5 @@ export function genrePairForQuery(query: string): [Genre, Genre] | undefined {
     if (!last || forms.includes(first) === forms.includes(last)) continue
     return forms.includes(first) ? [first, last] : [last, first]
   }
+  return undefined
 }

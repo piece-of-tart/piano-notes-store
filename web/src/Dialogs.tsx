@@ -1,17 +1,6 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type FormEvent,
-} from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   CheckCircle2,
-  X,
   Download,
   FileMusic,
   Clock,
@@ -35,7 +24,8 @@ import {
   type Order,
   type User,
 } from './shared'
-import { Difficulty, Favorite, FavoriteStatus, type Actions } from './Catalog'
+import type { Actions } from './app/actions'
+import { Difficulty, Favorite, FavoriteStatus } from './shared/ScoreControls'
 import { PlayerBar } from './Playback'
 import { Share } from './ShareLink'
 import { SharedExercise, useSharedExercise } from './player/SharedExercise'
@@ -88,7 +78,7 @@ export function useSalesStatus(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
     void check()
-    const timer = window.setInterval(check, 30_000)
+    const timer = window.setInterval(() => void check(), 30_000)
     return () => {
       request.current?.abort()
       window.clearInterval(timer)
@@ -114,46 +104,6 @@ export function SalesNotice({ sales }: { sales: SalesStatus }) {
         {sales.checking ? 'Проверяем…' : 'Обновить статус'}
       </button>
     </div>
-  )
-}
-
-export function Modal({
-  children,
-  close,
-  wide = false,
-  title,
-}: {
-  children: ReactNode
-  close: () => void
-  wide?: boolean
-  title: string
-}) {
-  const node = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    const dialog = node.current!
-    dialog.showModal()
-    return () => dialog.close()
-  }, [])
-  return (
-    <dialog
-      className={wide ? 'wide' : ''}
-      aria-label={title}
-      ref={node}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-      onClick={(e) => {
-        if (e.target === node.current) close()
-      }}
-    >
-      <div className="dialogBody">
-        <button type="button" className="icon dismiss" aria-label="Закрыть" onClick={close}>
-          <X />
-        </button>
-        {children}
-      </div>
-    </dialog>
   )
 }
 

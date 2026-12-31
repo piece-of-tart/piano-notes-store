@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -7,7 +9,7 @@ import (
 	"testing"
 
 	"piano/contracts"
-	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 type tonalCatalog struct {
@@ -97,7 +99,7 @@ func TestSellerTonality(t *testing.T) {
 	}
 	p.id, p.workID = draft.ID, draft.WorkID
 	p.tonalities = nil
-	p.pdf, p.midi = media.Demos()[0].PDF, fixture(t, "tempo.mid")
+	p.pdf, p.midi = testseed.Editions(t).Originals[0].PDF, fixture(t, "tempo.mid")
 	if got := p.upload(t, seller, "ready"); got.Tonality != "F#m" {
 		t.Fatal("omitting tonality on file replacement lost the previous value")
 	}

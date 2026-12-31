@@ -1,3 +1,5 @@
+//go:build integration
+
 package market
 
 import (
@@ -12,12 +14,8 @@ func TestStorageRetries(t *testing.T) {
 	v := f.postScore(t, seller, "", "", true, 200)
 
 	// Upgrade the previous schema with an upload already queued.
-	if _, err := f.db.ExecContext(ctx, "ALTER TABLE scores DROP COLUMN storage_failures"); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
+	f.simulatePilot(t, "ALTER TABLE scores DROP COLUMN storage_failures")
+	f.migrate(t)
 	claim := func(attempt int) *Job {
 		t.Helper()
 		job, err := f.Claim(ctx)
@@ -48,9 +46,7 @@ func TestStorageRetries(t *testing.T) {
 	if job, err := f.Claim(ctx); err != nil || job != nil {
 		t.Fatalf("unexpected immediate retry: %+v, %v", job, err)
 	}
-	if err := f.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
+	f.migrate(t)
 	expire()
 	second := claim(2)
 	// A replacement worker inherits the budget of the crashed process.

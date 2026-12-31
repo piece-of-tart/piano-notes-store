@@ -4,9 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
 	"net/url"
+	"piano/internal/editorial"
 	"regexp"
 	"strconv"
 	"strings"
@@ -192,13 +193,6 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 	if params.Has("withGenre") && (len(params["withGenre"]) != 1 || genre == "" || genre == withGenre || !validGenre(withGenre)) {
 		return nil, invalid("Выберите второй, отличный от первого, жанр или настроение")
 	}
-	composer := []string{}
-	if params.Has("composer") {
-		composer = composerEditions[params.Get("composer")]
-		if len(params["composer"]) != 1 || len(composer) == 0 {
-			return nil, invalid("Выберите композитора из списка")
-		}
-	}
 	arranged, err := catalogFlag(params, "arranged")
 	if err != nil {
 		return nil, err
@@ -267,6 +261,8 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 		// matches. Keep the usual edition preference for simultaneous releases.
 		order = "s.published_at DESC NULLS LAST"
 		editionOrder = order + ", " + editionOrder
+	case "duration":
+		order = "s.duration_ms ASC"
 	case "asc":
 		order = "s.price ASC"
 	case "desc":
@@ -291,7 +287,7 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 				AND a.state='published' AND a.level<>s.level)`
 	}
 	terms, tones := searchTerms(q)
-	args := []any{terms, level, price, ids, genre, aliases, low, high, pages, duration * 1000, complete, composer, tonality, tones}
+
 	// A publish or withdrawal halfway through this request must not give
 	// the customer a page that disagrees with its total or filter counts.
 	tx, err := s.catalogSnapshot(ctx)
@@ -299,6 +295,20 @@ func (s *Server) catalog(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 		return nil, err
 	}
 	defer tx.Rollback()
+	composer := []string{}
+	if params.Has("composer") {
+		if len(params["composer"]) != 1 {
+			return nil, invalid("Выберите композитора из списка")
+		}
+		composer, err = editorial.ComposerEditions(ctx, tx, params.Get("composer"))
+		if errors.Is(err, sql.ErrNoRows) || err == nil && len(composer) == 0 {
+			return nil, invalid("Выберите композитора из списка")
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	args := []any{terms, level, price, ids, genre, aliases, low, high, pages, duration * 1000, complete, composer, tonality, tones}
 	totals, err := catalogTotals(ctx, tx, filter, args, withGenre, facets, tonalityFacets)
 	if err != nil {
 		return nil, err
@@ -349,120 +359,4 @@ func (s *Server) library(_ http.ResponseWriter, r *http.Request, u *contracts.Us
 		return nil, conflict
 	}
 	return s.scores(r.Context(), u, " WHERE p.order_id IS NOT NULL ORDER BY p.purchased_at DESC")
-}
-
-func DemoScoreID(number int) string {
-	return fmt.Sprintf("10000000-0000-4000-8000-%012d", number)
-}
-
-// Keep the twelve dedicated illustrations. Reassign repeated prints within
-// a composer or a default gallery page. The old twelve-print rotation lets
-// the seed recognise unchanged demo artwork.
-var demoIllustrations = map[int]int{
-	21: 13, 74: 14, 49: 15, 26: 16, 34: 17, 62: 18,
-	59: 19, 40: 20, 17: 21, 58: 22, 86: 23, 19: 24,
-
-	// Beethoven: minuet, Sonata No. 19 and the outer movements of the Pathétique.
-	60: 14, 73: 22, 109: 15, 110: 8, 111: 21,
-	// Burgmüller: eight repeated prints among the first eighteen studies.
-	47: 16, 55: 20, 85: 14, 92: 17, 95: 18, 97: 24, 99: 23, 100: 19,
-	// Tchaikovsky, Debussy, Handel, Bach, Grieg, Schubert, Chopin and Joplin.
-	38: 21, 39: 23, 53: 24, 77: 13, 68: 2, 82: 18, 114: 17, 115: 20, 118: 1,
-	// Pineapple Rag and the Beethoven and Chopin sonata finales.
-	120: 14, 121: 19, 122: 23,
-	// Anna Magdalena's notebook, Handel's trio and Czerny's exercise.
-	123: 15, 124: 16, 125: 18, 126: 21, 127: 13,
-	131: 1, 132: 2, 133: 3, 134: 5, 135: 6, 136: 8,
-	137: 9, 138: 10, 139: 12, 140: 14, 141: 15, 142: 16,
-	143: 17, 144: 18, 145: 19, 146: 21, 147: 22, 148: 23,
-	149: 1, 150: 2, 151: 3, 152: 4, 153: 6, 154: 7,
-	155: 9, 156: 10, 157: 11, 158: 14, 159: 15, 160: 16,
-	161: 17, 162: 19,
-	163: 1, 164: 3, 165: 4, 166: 5, 167: 6, 168: 9,
-	169: 10, 170: 11, 171: 15, 172: 16, 173: 17,
-	174: 18, 175: 19, 176: 20, 177: 21, 178: 22,
-	179: 1, 180: 2, 181: 3, 182: 4, 183: 5, 184: 7,
-	185: 6, 186: 8, 187: 10, 188: 11,
-	189: 1, 190: 2, 191: 3, 192: 4,
-	193: 24, 194: 25, 195: 26, 196: 27, 197: 28, 198: 29,
-	199: 6, 200: 8,
-	201: 2, 202: 5, 203: 6, 204: 7, 205: 13, 206: 16,
-	207: 17,
-	208: 24, 209: 25, 210: 26, 211: 27, 212: 28, 213: 29,
-	214: 30, 215: 31, 216: 32, 217: 33, 218: 34, 219: 35,
-	220: 18, 221: 20, 222: 23, 223: 24, 224: 25, 225: 26,
-	226: 27, 227: 28, 228: 29, 229: 30, 230: 31,
-	231: 20, 232: 1, 233: 2, 234: 3, 235: 4, 236: 5,
-	237: 2,
-}
-
-func DemoCover(number int) int {
-	if cover, ok := demoIllustrations[number]; ok {
-		return cover
-	}
-	return (number-1)%12 + 1
-}
-
-func (s *Server) PublishDemo(ctx context.Context, sellerID string, v contracts.Score, prefix string) error {
-	return s.PublishDemoArrangement(ctx, sellerID, v, prefix, "")
-}
-
-func (s *Server) PublishDemoArrangement(ctx context.Context, sellerID string, v contracts.Score, prefix, parent string) error {
-	if v.WorkID == "" {
-		v.WorkID = v.ID
-	}
-	return transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if parent != "" {
-			// A repeated seed only refreshes metadata on the exact edition.
-			// Withdrawn or superseded editions must stay withdrawn.
-			var existing bool
-			if err := tx.QueryRowContext(ctx, `
-				SELECT EXISTS(SELECT 1 FROM scores WHERE id=$1 AND work_id=$2)`, v.ID, v.WorkID).Scan(&existing); err != nil {
-				return err
-			}
-			if !existing {
-				root, err := newArrangementRoot(ctx, tx, parent, sellerID, v)
-				switch err {
-				case missing, arrangementTitleConflict, arrangementLevelConflict:
-					// Respect sales and editorial changes made since the original seed.
-					return nil
-				case nil:
-					parent = root
-				default:
-					return err
-				}
-			}
-		}
-		_, err := tx.ExecContext(ctx, "INSERT INTO works(id,seller_id,arrangement_of) VALUES ($1,$2,NULLIF($3,'')) ON CONFLICT DO NOTHING", v.WorkID, sellerID, parent)
-		if err != nil {
-			return err
-		}
-		low, high := keyboardBounds(v.Keyboard)
-		_, err = tx.ExecContext(ctx, `
-			INSERT INTO scores(id,work_id,title,composer,arranger,level,price,cover,pages,duration_ms,preview_ms,prefix,genres,
-				keyboard_low,keyboard_high,excerpt,tonality,state,published_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,COALESCE($13::text[],'{}'),$14,$15,$16,$17,'published',now())
-			ON CONFLICT (id) DO UPDATE SET genres=EXCLUDED.genres,excerpt=EXCLUDED.excerpt,tonality=EXCLUDED.tonality,
-				keyboard_low=EXCLUDED.keyboard_low,keyboard_high=EXCLUDED.keyboard_high
-			WHERE scores.work_id=EXCLUDED.work_id AND scores.prefix=EXCLUDED.prefix
-				AND (scores.genres,scores.keyboard_low,scores.keyboard_high,scores.excerpt,scores.tonality)
-				IS DISTINCT FROM (EXCLUDED.genres,EXCLUDED.keyboard_low,EXCLUDED.keyboard_high,EXCLUDED.excerpt,EXCLUDED.tonality)`,
-			v.ID, v.WorkID, v.Title, v.Composer, v.Arranger, v.Level, v.Price, v.Cover, v.Pages, v.DurationMs, v.PreviewMs, prefix, v.Genres, low, high, v.Excerpt, v.Tonality)
-		if err != nil || parent != "" || v.ID != v.WorkID || prefix != "demo/"+v.ID {
-			return err
-		}
-		// On reseed, replace only the original default on the seeded edition.
-		// Preserve custom artwork, even when refreshing other metadata.
-		for number, cover := range demoIllustrations {
-			if v.Cover == cover && v.ID == DemoScoreID(number) {
-				_, err = tx.ExecContext(ctx, `
-					UPDATE scores SET cover=$2 FROM works w
-					WHERE scores.id=$1 AND scores.work_id=w.id AND w.id=$1 AND w.seller_id=$3
-						AND scores.prefix=$4 AND scores.cover=$5`,
-					v.ID, cover, sellerID, prefix, (number-1)%12+1)
-				break
-			}
-		}
-		return err
-	})
 }

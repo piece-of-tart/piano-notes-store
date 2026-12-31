@@ -5,7 +5,7 @@ import (
 	"sort"
 )
 
-// PerformDemo voices the 32-bar A A' B A” scores from scores/compose.py.
+// PerformDemo voices the 32-bar A A' B A” scores from seed/editions/scores/compose.py.
 // Only seed calls this. Downloads and seller-supplied performances retain the
 // original MIDI, even when a seller uploads a copy of an embedded score.
 func PerformDemo(result Result) Result {

@@ -1,0 +1,86 @@
+[
+  {
+    "title": "Лунная дорожка",
+    "composer": "Анна Ветрова",
+    "number": 1,
+    "level": 2,
+    "price": 29000
+  },
+  {
+    "title": "Сады Киото",
+    "composer": "Мария Ланская",
+    "number": 2,
+    "level": 1,
+    "price": 19000
+  },
+  {
+    "title": "Северное сияние",
+    "composer": "Иван Лисов",
+    "number": 3,
+    "level": 3,
+    "price": 39000
+  },
+  {
+    "title": "Осенний вальс",
+    "composer": "Даниил Панов",
+    "number": 4,
+    "level": 2,
+    "price": 25000
+  },
+  {
+    "title": "Море в тумане",
+    "composer": "Мария Ланская",
+    "number": 5,
+    "level": 2,
+    "price": 29000
+  },
+  {
+    "title": "Снег за окном",
+    "composer": "Анна Ветрова",
+    "number": 6,
+    "level": 1,
+    "price": 15000
+  },
+  {
+    "title": "Вечерний Париж",
+    "composer": "Даниил Панов",
+    "number": 7,
+    "level": 3,
+    "price": 35000
+  },
+  {
+    "title": "Рассвет в горах",
+    "composer": "Иван Лисов",
+    "number": 8,
+    "level": 2,
+    "price": 24000
+  },
+  {
+    "title": "Этюд до мажор",
+    "composer": "Иван Лисов",
+    "number": 9,
+    "level": 2,
+    "price": 31000
+  },
+  {
+    "title": "Тихая гавань",
+    "composer": "Мария Ланская",
+    "number": 10,
+    "level": 1,
+    "price": 19000
+  },
+  {
+    "title": "Весенний дождь",
+    "composer": "Даниил Панов",
+    "number": 11,
+    "level": 3,
+    "price": 39000
+  },
+  {
+    "title": "Колыбельная",
+    "composer": "Анна Ветрова",
+    "number": 12,
+    "level": 1,
+    "price": 19000
+  }
+]

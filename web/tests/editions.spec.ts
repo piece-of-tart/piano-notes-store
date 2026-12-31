@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { instrument, peak } from './audio'
 import { demoId } from '../src/collections'
-import arrangements from '../../internal/media/arrangements/catalog.json' with { type: 'json' }
+import arrangements from '../../seed/editions/arrangements/catalog.json' with { type: 'json' }
 
 const grieg = 'В пещере горного короля'
 

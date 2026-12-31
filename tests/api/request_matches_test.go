@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -14,6 +16,7 @@ import (
 
 	"piano/contracts"
 	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 func matchBuyer(t *testing.T) (client, string) {
@@ -186,7 +189,7 @@ func TestRequestMatches(t *testing.T) {
 // have the same title, composer, key, page count and full-length status.
 func TestTeachingRequestDownloads(t *testing.T) {
 	guest := browser(t)
-	for batch := range slices.Chunk(media.Arrangements(), 20) {
+	for batch := range slices.Chunk(testseed.Editions(t).Arrangements, 20) {
 		buyer, account := matchBuyer(t)
 		type expected struct {
 			edition media.Demo
@@ -249,7 +252,7 @@ func TestRequestMatchesPublication(t *testing.T) {
 	}
 	// Use independent works with the same title. Only these temporary editions
 	// will be unlisted. No seeded edition or other seller's work is changed.
-	p := publication{composer: "Се\u0308стры\u202f  Юнг", pdf: media.Demos()[0].PDF, midi: fixture(t, "tempo.mid")}
+	p := publication{composer: "Се\u0308стры\u202f  Юнг", pdf: testseed.Editions(t).Originals[0].PDF, midi: fixture(t, "tempo.mid")}
 	var published []contracts.Score
 	for i := 0; i < 8; i++ {
 		if i == 7 {

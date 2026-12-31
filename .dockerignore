@@ -21,3 +21,10 @@ web/playwright-report/
 **/.env*
 **/*.log
 **/__pycache__/
+!deploy/
+!deploy/nginx/
+!deploy/nginx/nginx.conf
+**/*_test.go
+web/tests/
+web/test-support/
+web/coverage/

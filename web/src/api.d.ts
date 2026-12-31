@@ -201,8 +201,8 @@ export interface paths {
                     maxPrice?: number;
                     /** @description Limit search to the published editions in this list. Omit missing editions and duplicates. */
                     ids?: string[];
-                    /** @description Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested. */
-                    sort?: "popular" | "new" | "asc" | "desc" | "selection";
+                    /** @description Use duration for full length ascending, then edition ID. Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested. */
+                    sort?: "popular" | "new" | "asc" | "desc" | "duration" | "selection";
                     page?: number;
                     limit?: number;
                 };
@@ -1450,10 +1450,585 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Moderator asset library */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    kind?: "cover" | "portrait" | "illustration" | "banner";
+                    status?: "pending" | "processing" | "ready" | "failed";
+                    deleted?: boolean;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Asset page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            total: number;
+                            items: components["schemas"]["Asset"][];
+                        };
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        /** Queue a JPEG, PNG or WebP upload for processing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                        /** @enum {unknown} */
+                        kind: "cover" | "portrait" | "illustration" | "banner";
+                        name: string;
+                        alt?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready covers for the seller or moderator */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Available covers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"][];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Asset details */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assets/{id}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                action: "edit" | "delete" | "restore" | "retry";
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                    action: "edit" | "delete" | "restore" | "retry";
+                };
+                cookie?: never;
+            };
+            /** @description Required only for edit */
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        alt: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated asset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Asset"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/media/images/{id}/{variant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                variant: "thumbnail" | "small" | "medium" | "large";
+            };
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                    variant: "thumbnail" | "small" | "medium" | "large";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Public rendition */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/webp": string;
+                    };
+                };
+                /** @description Cached immutable image still matches the supplied ETag */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Include archived entries (moderator only) */
+                    all?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Editorial content in display order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["EditorialEntry"][];
+                            classics: components["schemas"]["EditionSource"][];
+                            arrangements: components["schemas"]["EditionSource"][];
+                            guideData: {
+                                [key: string]: unknown;
+                            };
+                        };
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        /** Create, update or archive an editorial entry as a moderator */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EditorialEntry"];
+                };
+            };
+            responses: {
+                /** @description Published revision */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EditorialEntry"];
+                    };
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editorial/{kind}/{slug}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path: {
+                    kind: string;
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        revision: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Previous content published as a new revision */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EditorialEntry"];
+                    };
+                };
+                /** @description Revision conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/editorial/scores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update the cover of a published edition as a moderator */
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        cover: number;
+                        previousCover: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Assigned cover */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            cover: number;
+                        };
+                    };
+                };
+                /** @description Cover has changed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AssetVariant: {
+            /** @enum {unknown} */
+            name: "thumbnail" | "small" | "medium" | "large";
+            url: string;
+            width: number;
+            height: number;
+            size: number;
+        };
+        AssetUse: {
+            /** @enum {unknown} */
+            type: "score" | "editorial";
+            id: string;
+            name: string;
+            url: string;
+        };
+        Asset: {
+            id: number;
+            /** @enum {unknown} */
+            kind: "cover" | "portrait" | "illustration" | "banner";
+            name: string;
+            alt: string;
+            /** @enum {unknown} */
+            status: "pending" | "processing" | "ready" | "failed";
+            width: number;
+            height: number;
+            size: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deletedAt?: string;
+            error?: string;
+            variants: components["schemas"]["AssetVariant"][];
+            uses: components["schemas"]["AssetUse"][];
+        };
+        EditionSource: {
+            number: number;
+            base?: number;
+            title: string;
+            composer: string;
+            level: number;
+            mutopia?: number;
+            source: string;
+            arranger?: string;
+            excerpt?: boolean;
+        };
+        EditionRef: number | string;
+        EditionRefs: components["schemas"]["EditionRef"][];
+        EditorialComposer: {
+            intro: string;
+            editions: components["schemas"]["EditionRefs"];
+            pick: components["schemas"]["EditionRef"];
+            journal?: string;
+        };
+        EditorialCollection: {
+            caption: string;
+            description: string;
+            editions: components["schemas"]["EditionRefs"];
+            movements?: boolean;
+        };
+        EditorialComparison: {
+            edition: number;
+            question: string;
+            clips: {
+                edition?: number;
+                bars: string;
+                title: string;
+                start: number;
+                end: number;
+            }[];
+            pulse?: {
+                bpm: number;
+                beatsPerBar: number;
+                directions: string[];
+            };
+        };
+        EditorialArticle: {
+            /** @enum {unknown} */
+            category: "Практика" | "События" | "Кино";
+            /** @enum {unknown} */
+            linkLabel: "Практика" | "На слух" | "В подборке";
+            lead: string;
+            alt: string;
+            listening: string;
+            numbers: components["schemas"]["EditionRefs"];
+            collection?: {
+                key: string;
+                label: string;
+            };
+            sections: {
+                heading: string;
+                text: string[];
+                edition?: components["schemas"]["EditionRef"];
+                listen?: boolean;
+                source?: {
+                    name: string;
+                    url: string;
+                };
+                comparison?: components["schemas"]["EditorialComparison"];
+            }[];
+        };
+        EditorialEntry: {
+            /** @enum {unknown} */
+            kind: "article" | "composer" | "collection" | "cycle" | "banner";
+            slug: string;
+            title: string;
+            assetId: number;
+            /** @enum {unknown} */
+            readonly assetKind?: "cover" | "portrait" | "illustration" | "banner";
+            position: number;
+            archived: boolean;
+            /** @description Zero for create. Otherwise send the last known revision. */
+            revision: number;
+            /** @description Content for this kind. Banners carry an empty object. */
+            body: components["schemas"]["EditorialArticle"] | components["schemas"]["EditorialComposer"] | components["schemas"]["EditorialCollection"] | Record<string, never>;
+        } & (unknown & unknown & unknown & unknown);
         User: {
             id: string;
             name: string;
@@ -1515,6 +2090,7 @@ export interface components {
             level: number;
             /** @description RUB kopecks. Zero means free access while published. */
             price: number;
+            /** @description Ready cover asset ID */
             cover: number;
             pages: number;
             durationMs: number;
@@ -1696,6 +2272,7 @@ export interface components {
             ];
             level: number;
             price: number;
+            /** @description Ready cover asset ID */
             cover: number;
             /** @constant */
             rights: true;

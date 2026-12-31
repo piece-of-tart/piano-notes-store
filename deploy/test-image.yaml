@@ -1,0 +1,5 @@
+# Optional offline override for deploy/test-stack.sh. Both images must exist locally.
+services:
+  storage:
+    image: ${TEST_STORAGE_IMAGE:?set TEST_STORAGE_IMAGE}
+    pull_policy: never

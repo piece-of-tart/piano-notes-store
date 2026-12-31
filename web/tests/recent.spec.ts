@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { instrument, peak } from './audio'
 import { demoId } from '../src/collections'
-import { cycles } from '../src/cycles'
+import { cycles } from '../test-support/seed'
 import { historyKey } from '../src/recent/listening'
+import { orderedEditions } from './score-requests'
 
 const recent = (p: Page) => p.getByRole('button', { name: 'Недавно слушали' })
 const sheet = (p: Page) => p.getByRole('dialog', { name: 'Недавно слушали' })
@@ -223,7 +224,7 @@ test('История · недоступные издания и сбой сет
     key: historyKey(),
     ids: [demoId(999999), demoId(103)],
   })
-  await page.route('**/api/scores?ids=*', (r) => r.abort(), { times: 1 })
+  await page.route(orderedEditions, (r) => r.abort(), { times: 1 })
   await recent(page).click()
   await expect(sheet(page).getByRole('alert')).toBeVisible()
   await expect(entries(page)).toHaveCount(0)

@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import { demoId } from '../collections'
 import { pageAt } from './pageCues'
-import pageStarts from './pageStarts.json'
+import { guideData } from '../app/content'
+const pageStarts = guideData.pageStarts
 
 it.each(pageStarts)(
   'turns edition $number at the first attack and follows backward seeks',

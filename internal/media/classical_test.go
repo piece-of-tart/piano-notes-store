@@ -1,22 +1,31 @@
+//go:build !integration
+
 package media
 
 import (
 	"bytes"
 	"crypto/sha256"
+	"io/fs"
+	"os"
 	"testing"
 )
 
+var demos = os.DirFS(demoRoot)
+
 func TestClassicalCatalog(t *testing.T) {
-	pieces := Classics()
+	t.Parallel()
+	pieces := Classics(t)
 	if len(pieces) < 128 {
 		t.Fatalf("got %d classical editions", len(pieces))
 	}
-	entries, err := demos.ReadDir("classical")
-	if err != nil || len(entries) != 2*len(pieces)+1 { // PDF, MIDI and a shared manifest
-		t.Fatalf("found %d embedded files for %d editions: %v", len(entries), len(pieces), err)
+	for _, ext := range []string{"pdf", "mid"} {
+		entries, err := fs.Glob(demos, "classical/*."+ext)
+		if err != nil || len(entries) != len(pieces) {
+			t.Fatalf("found %d %s files for %d editions: %v", len(entries), ext, len(pieces), err)
+		}
 	}
 	numbers, sources := map[int]bool{}, map[int]bool{}
-	for _, d := range append(Demos(), Arrangements()...) {
+	for _, d := range append(Demos(t), Arrangements(t)...) {
 		numbers[d.Number] = true
 	}
 	titles := map[string]bool{}

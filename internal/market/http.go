@@ -10,12 +10,12 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"strings"
 	"sync/atomic"
 	"unicode/utf8"
 
 	"piano/contracts"
+	"piano/internal/httpguard"
 )
 
 type failure struct {
@@ -54,17 +54,6 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 
 // Browser cookies must never authorize cross-origin mutations. In particular,
 // a seller upload uses a multipart form and does not trigger a CORS preflight.
-func sameOrigin(r *http.Request) bool {
-	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" && site != "none" {
-		return false
-	}
-	if raw := r.Header.Get("Origin"); raw != "" {
-		u, err := url.Parse(raw)
-		return err == nil && (u.Scheme == "http" || u.Scheme == "https") && strings.EqualFold(u.Host, r.Host)
-	}
-	return true
-}
-
 func randomID() string {
 	var buf [24]byte
 	rand.Read(buf[:])
@@ -89,8 +78,14 @@ type Server struct {
 	paymentErrors atomic.Int64
 }
 
-func New(db *sql.DB, store contracts.Storage, secret string) *Server {
-	return &Server{db: db, store: store, provider: testProvider{key: []byte(secret)}}
+// New enables the local checkout simulator only with an explicit test secret.
+// The API signing key for private downloads is configured separately.
+func New(db *sql.DB, store contracts.Storage, simulationSecret string) *Server {
+	return &Server{db: db, store: store, provider: testProvider{key: []byte(simulationSecret)}}
+}
+
+func (s *Server) SimulationEnabled() bool {
+	return len(s.provider.key) != 0
 }
 
 type endpoint func(http.ResponseWriter, *http.Request, *contracts.User) (any, error)
@@ -102,7 +97,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 				writeError(w, r, missing)
 				return
 			}
-			if r.Method == http.MethodPost && !sameOrigin(r) {
+			if r.Method == http.MethodPost && !httpguard.SameOrigin(r) {
 				writeError(w, r, forbidden)
 				return
 			}
@@ -124,6 +119,10 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			}
 		})
 	}
+	register("GET /api/editorial", "", s.content)
+	register("POST /api/editorial", "moderator", s.publish)
+	register("POST /api/editorial/{kind}/{slug}/rollback", "moderator", s.rollback)
+	register("POST /api/editorial/scores/{id}", "moderator", s.assignCover)
 	register("POST /api/register", "", s.register)
 	register("POST /api/login", "", s.login)
 	register("POST /api/logout", "", s.logout)
@@ -151,8 +150,10 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	register("GET /api/orders", "user", s.orders)
 	register("POST /api/orders", "user", s.createOrder)
 	register("GET /api/orders/{id}", "user", s.getOrder)
-	register("POST /api/orders/{id}/simulate", "user", s.simulate)
-	mux.HandleFunc("POST /api/payments/webhook", s.webhook)
+	if s.SimulationEnabled() {
+		register("POST /api/orders/{id}/simulate", "user", s.simulate)
+		mux.HandleFunc("POST /api/payments/webhook", s.webhook)
+	}
 }
 
 func (s *Server) Metrics(ctx context.Context) (queued, paymentErrors int, err error) {

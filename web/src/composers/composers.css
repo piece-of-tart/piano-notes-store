@@ -64,7 +64,7 @@
   align-self: center;
   isolation: isolate;
 }
-.composer-portrait > span,
+.composer-portrait > .art,
 .composer-print .art {
   position: absolute;
   inset: -1%;
@@ -72,15 +72,11 @@
   height: 102%;
   transition: transform 0.35s;
 }
-.composer-portrait > span {
-  background-image: url('/composers.webp');
-  background-size: 300% 200%;
-}
 .composer-print .art {
   width: 153%;
   left: -26.5%;
 }
-.composer-tile:hover .composer-portrait > span {
+.composer-tile:hover .composer-portrait > .art {
   transform: scale(1.05);
 }
 .composer-shelf .composer-portrait {

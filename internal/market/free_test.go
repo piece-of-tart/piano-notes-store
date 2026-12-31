@@ -1,3 +1,5 @@
+//go:build integration
+
 package market
 
 import (
@@ -16,13 +18,9 @@ func TestFreeEditionAccess(t *testing.T) {
 	_, moderator := f.as(t, "moderator")
 
 	// Reproduce the constraint on a pilot database before adding free scores.
-	if _, err := f.db.ExecContext(ctx, `ALTER TABLE scores DROP CONSTRAINT scores_price_range,
-		ADD CONSTRAINT scores_price_check CHECK (price BETWEEN 1 AND 100000000)`); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
+	f.simulatePilot(t, `ALTER TABLE scores DROP CONSTRAINT scores_price_range,
+		ADD CONSTRAINT scores_price_check CHECK (price BETWEEN 1 AND 100000000)`)
+	f.migrate(t)
 	score := contracts.Score{ID: "free", Title: "Study", Composer: "Tutor", Level: 1, Cover: 1, Pages: 1, DurationMs: 20000, PreviewMs: 5000}
 	if err := f.PublishDemo(ctx, owner.ID, score, "demo/free"); err != nil {
 		t.Fatal(err)

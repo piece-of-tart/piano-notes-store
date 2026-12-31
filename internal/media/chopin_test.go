@@ -1,19 +1,23 @@
+//go:build !integration
+
 package media
 
 import (
 	"crypto/sha256"
 	"fmt"
+	"io/fs"
 	"maps"
 	"slices"
 	"testing"
 )
 
 func TestChopinPrelude(t *testing.T) {
+	t.Parallel()
 	// This interpretation follows the pickup, tempo and stave assignments
 	// of a particular engraving. Recheck all three on a source replacement.
 	source := func(ext, checksum string) []byte {
 		t.Helper()
-		data, err := demos.ReadFile("classical/16." + ext)
+		data, err := fs.ReadFile(demos, "classical/16."+ext)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != checksum {
 			t.Fatalf("recheck the Chopin prelude against the new %s: %v", ext, err)
 		}

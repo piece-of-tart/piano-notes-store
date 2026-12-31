@@ -32,7 +32,7 @@ test('Учебный фрагмент · отметка относится к и
   await page.getByLabel('Аранжировщик').fill(arranger)
   await page.getByLabel('Цена, ₽').fill('185')
   const file = (ext: string) =>
-    fileURLToPath(new URL('../../internal/media/scores/01.' + ext, import.meta.url))
+    fileURLToPath(new URL('../../seed/editions/scores/01.' + ext, import.meta.url))
   await page.getByLabel('Ноты в PDF').setInputFiles(file('pdf'))
   await page.getByLabel('Запись MIDI').setInputFiles(file('mid'))
   await expect(flag).not.toBeChecked()

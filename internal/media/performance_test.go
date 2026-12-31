@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -8,7 +10,8 @@ import (
 )
 
 func TestDemoPerformance(t *testing.T) {
-	for _, piece := range Demos() {
+	t.Parallel()
+	for _, piece := range Demos(t) {
 		t.Run(piece.Title, func(t *testing.T) {
 			original, err := parseMIDI(piece.MIDI)
 			if err != nil {

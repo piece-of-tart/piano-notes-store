@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, BookOpen, Bookmark, Check, ChevronDown, CornerUpLeft, Play, Trash2 } from 'lucide-react'
-import { Difficulty, type Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
+import { Difficulty } from '../shared/ScoreControls'
 import { clock, Cover, editionCredit, levels, price, type Score } from '../shared'
 import { currentKeys, mismatch, spanLabel } from '../instrument/keyboard'
 import { pageAt } from '../reader/pageCues'
 import { LoopInfo } from '../player/LoopInfo'
 import { type Entry, forget, readEntry, updatePlan, useRevision, useStudies } from './entries'
 import { demoId, type Collection } from '../collections'
+import { cycles } from '../cycles'
+import { entries as published, guideData } from '../app/content'
+import { bannerImage } from '../shared/editorial'
 import { Notes, writeError } from './StudyTools'
 import { NextPiece } from './NextPiece'
 import './study.css'
@@ -180,10 +184,20 @@ function Lesson({ entry, actions, featured }: Row & { featured?: boolean }) {
 }
 
 function FirstLesson({ go }: Pick<Props, 'go'>) {
+  const first = cycles.find((cycle) => cycle.key === 'first-minuets')
+  if (
+    !first ||
+    first.editions.length !== 3 ||
+    !first.editions.every((id) => guideData.duets.some((duet) => demoId(duet.number) === demoId(id)))
+  ) {
+    return (
+      <p className="empty">Сохраните повтор, заметку или закладку в нотах, чтобы вернуться к пьесе здесь.</p>
+    )
+  }
   return (
     <section className="first-lesson">
       <div className="lesson-art">
-        <Cover n={22} />
+        <Cover n={bannerImage(published, 'practice') ?? first.cover} />
       </div>
       <div>
         <h2>Сыграем в дуэте?</h2>

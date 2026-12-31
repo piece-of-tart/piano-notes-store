@@ -81,7 +81,7 @@
 }
 /* Gallery — printed landscape and a borderless album grid */
 .hero {
-  background: #fae3c2 url('/gallery.webp') no-repeat right 95% / cover;
+  background: #fae3c2 var(--gallery, none) no-repeat right 95% / cover;
   border-radius: 20px;
   overflow: hidden;
   margin-top: 10px;

@@ -477,3 +477,16 @@
     display: none;
   }
 }
+
+.studio-covers .field {
+  margin-top: 12px;
+}
+.studio-choices {
+  max-height: 55dvh;
+  overflow-y: auto;
+  padding: 4px;
+  margin-inline: -4px;
+}
+.studio-choices label {
+  min-width: 0;
+}

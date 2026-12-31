@@ -1,35 +1,19 @@
 import { useEffect } from 'react'
 import { BookOpen, LoaderCircle, Play, Square } from 'lucide-react'
-import classics from '../../internal/media/classical/catalog.json'
-import type { Actions } from './Catalog'
+import { classics, guideData } from './app/content'
+import type { Actions } from './app/actions'
 import { demoId } from './collections'
 import type { Score } from './shared'
 import './minuetComparison.css'
 
 // These are separate works, not levels or different recordings of one score.
 // Stop at the next bar or, for the Beethoven, just before its pickup.
-function opening(number: number, label: string, bars: number, end: number, durationMs: number) {
-  const { title, composer } = classics.find((e) => e.number === number)!
-  return { id: demoId(number), title, composer, label, bars, end, durationMs }
-}
-
-const groups = [
-  [
-    opening(106, 'Петцольд · BWV Anh. 114', 4, 5143, 41143),
-    opening(124, 'Автор неизвестен · BWV Anh. 116', 4, 5760, 57600),
-    opening(46, 'Гайдн · Hob. XVI:27', 4, 7826, 129130),
-    opening(87, 'Бетховен · Соч. 49 № 2', 4, 5373, 160746),
-  ],
-  [
-    opening(108, 'Моцарт · KV 2', 2, 6000, 72000),
-    opening(123, 'Автор неизвестен · BWV Anh. 113', 4, 6000, 48000),
-    opening(157, 'Гендель · Менуэт I', 4, 3611, 20278),
-  ],
-  [
-    opening(77, 'Гендель · Менуэт', 2, 4286, 60000),
-    opening(125, 'Гендель · Менуэт II (Трио)', 2, 5000, 65000),
-  ],
-]
+const groups = guideData.minuets.map((items) =>
+  items.map(({ number, ...item }) => {
+    const edition = classics.find((e) => e.number === number)
+    return { ...item, id: demoId(number), title: edition?.title, composer: edition?.composer }
+  }),
+)
 const ids = new Set(groups.flat().map((entry) => entry.id))
 
 export function matchMinuets(items?: Score[]) {
@@ -53,6 +37,7 @@ export function matchMinuets(items?: Score[]) {
     )
   )
     return samples
+  return undefined
 }
 
 export function MinuetComparison({ items, actions }: { items?: Score[]; actions: Actions }) {

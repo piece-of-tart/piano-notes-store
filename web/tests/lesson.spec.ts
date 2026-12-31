@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
-import lessonCues from '../src/lessonCues.json' with { type: 'json' }
-import pageStarts from '../src/reader/pageStarts.json' with { type: 'json' }
+import { guides } from '../test-support/seed'
 import { practiceKey } from '../src/player/practice'
 import { instrument, peak } from './audio'
+const { lessonCues, pageStarts } = guides
 
 test('Разбор пьесы · после покупки доступны оба повтора, своё занятие меняется только явно', async ({
   page,

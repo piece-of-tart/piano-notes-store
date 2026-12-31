@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { ChevronDown, Clock3, Music2, RefreshCw, Tickets } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { PlaySelection } from '../Listening'
 import { api, clock, Cover, levels, type Schema, type Score } from '../shared'
 import { InstrumentPicker } from '../instrument/Keyboard'

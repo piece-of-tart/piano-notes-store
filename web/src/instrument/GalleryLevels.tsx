@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, LoaderCircle, Pause, Play, Square, TriangleAlert } from 'lucide-react'
-import { Difficulty } from '../Catalog'
+import { Difficulty } from '../shared/ScoreControls'
 import { auditionLength, Mute, type Playback } from '../Playback'
 import { api, clock, Cover, levels, price, type Schema, type Score } from '../shared'
 import { shortest } from '../player/practice'

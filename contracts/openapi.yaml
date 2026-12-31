@@ -16,6 +16,176 @@ components:
       description: Expected signed-in user ID. Missing or stale values return 409. The session determines access.
       schema: { type: string, minLength: 1 }
   schemas:
+    AssetVariant:
+      type: object
+      required: [name, url, width, height, size]
+      properties:
+        name: { enum: [thumbnail, small, medium, large] }
+        url: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        size: { type: integer }
+    AssetUse:
+      type: object
+      required: [type, id, name, url]
+      properties:
+        type: { enum: [score, editorial] }
+        id: { type: string }
+        name: { type: string }
+        url: { type: string }
+    Asset:
+      type: object
+      required: [id, kind, name, alt, status, width, height, size, createdAt, variants, uses]
+      properties:
+        id: { type: integer, minimum: 1 }
+        kind: { enum: [cover, portrait, illustration, banner] }
+        name: { type: string, maxLength: 160 }
+        alt: { type: string, maxLength: 500 }
+        status: { enum: [pending, processing, ready, failed] }
+        width: { type: integer }
+        height: { type: integer }
+        size: { type: integer }
+        createdAt: { type: string, format: date-time }
+        deletedAt: { type: string, format: date-time }
+        error: { type: string }
+        variants: { type: array, items: { $ref: '#/components/schemas/AssetVariant' } }
+        uses: { type: array, items: { $ref: '#/components/schemas/AssetUse' } }
+    EditionSource:
+      type: object
+      required: [number, title, composer, level, source]
+      properties:
+        number: { type: integer, minimum: 1 }
+        base: { type: integer, minimum: 1 }
+        title: { type: string }
+        composer: { type: string }
+        level: { type: integer, minimum: 1, maximum: 3 }
+        mutopia: { type: integer }
+        source: { type: string }
+        arranger: { type: string }
+        excerpt: { type: boolean }
+    EditionRef:
+      oneOf:
+        - { type: integer, minimum: 1, maximum: 4294967295 }
+        - { type: string, format: uuid, pattern: '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$' }
+    EditionRefs:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      items: { $ref: '#/components/schemas/EditionRef' }
+    EditorialComposer:
+      type: object
+      additionalProperties: false
+      required: [intro, editions, pick]
+      properties:
+        intro: { type: string, minLength: 1, maxLength: 2000 }
+        editions: { $ref: '#/components/schemas/EditionRefs' }
+        pick: { $ref: '#/components/schemas/EditionRef' }
+        journal: { type: string, pattern: '^(/journal/[a-z0-9]+(-[a-z0-9]+)*)?$' }
+    EditorialCollection:
+      type: object
+      additionalProperties: false
+      required: [caption, description, editions]
+      properties:
+        caption: { type: string, minLength: 1, maxLength: 300 }
+        description: { type: string, minLength: 1, maxLength: 3000 }
+        editions: { $ref: '#/components/schemas/EditionRefs' }
+        movements: { type: boolean }
+    EditorialComparison:
+      type: object
+      additionalProperties: false
+      required: [edition, question, clips]
+      properties:
+        edition: { type: integer, minimum: 1 }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        clips:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            additionalProperties: false
+            required: [bars, title, start, end]
+            properties:
+              edition: { type: integer, minimum: 1 }
+              bars: { type: string, minLength: 1, maxLength: 100 }
+              title: { type: string, minLength: 1, maxLength: 300 }
+              start: { type: integer, minimum: 0 }
+              end: { type: integer, minimum: 1, maximum: 900000 }
+        pulse:
+          type: object
+          additionalProperties: false
+          required: [bpm, beatsPerBar, directions]
+          properties:
+            bpm: { type: integer, minimum: 20, maximum: 300 }
+            beatsPerBar: { type: integer, minimum: 1, maximum: 16 }
+            directions: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 200 } }
+    EditorialArticle:
+      type: object
+      additionalProperties: false
+      required: [category, lead, linkLabel, alt, numbers, sections, listening]
+      properties:
+        category: { enum: [Практика, События, Кино] }
+        linkLabel: { enum: [Практика, На слух, В подборке] }
+        lead: { type: string, minLength: 1, maxLength: 2000 }
+        alt: { type: string, minLength: 1, maxLength: 500 }
+        listening: { type: string, minLength: 1, maxLength: 2000 }
+        numbers: { $ref: '#/components/schemas/EditionRefs' }
+        collection:
+          type: object
+          additionalProperties: false
+          required: [key, label]
+          properties:
+            key: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+            label: { type: string, minLength: 1, maxLength: 200 }
+        sections:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [heading, text]
+            properties:
+              heading: { type: string, minLength: 1, maxLength: 300 }
+              text: { type: array, minItems: 1, items: { type: string, minLength: 1, maxLength: 8000 } }
+              edition: { $ref: '#/components/schemas/EditionRef' }
+              listen: { type: boolean }
+              source:
+                type: object
+                additionalProperties: false
+                required: [name, url]
+                properties:
+                  name: { type: string, minLength: 1, maxLength: 300 }
+                  url: { type: string, pattern: '^https://' }
+              comparison: { $ref: '#/components/schemas/EditorialComparison' }
+    EditorialEntry:
+      type: object
+      required: [kind, slug, title, assetId, position, archived, revision, body]
+      properties:
+        kind: { enum: [article, composer, collection, cycle, banner] }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80 }
+        title: { type: string, maxLength: 200 }
+        assetId: { type: integer, minimum: 1, maximum: 2147483647 }
+        assetKind: { enum: [cover, portrait, illustration, banner], readOnly: true }
+        position: { type: integer, minimum: 0, maximum: 2147483647 }
+        archived: { type: boolean }
+        revision: { type: integer, minimum: 0, maximum: 2147483646, description: Zero for create. Otherwise send the last known revision. }
+        body:
+          description: Content for this kind. Banners carry an empty object.
+          oneOf:
+            - { $ref: '#/components/schemas/EditorialArticle' }
+            - { $ref: '#/components/schemas/EditorialComposer' }
+            - { $ref: '#/components/schemas/EditorialCollection' }
+            - { type: object, additionalProperties: false, maxProperties: 0 }
+      allOf:
+        - if: { properties: { kind: { const: article } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialArticle' } } }
+        - if: { properties: { kind: { const: composer } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialComposer' } } }
+        - if: { properties: { kind: { enum: [collection, cycle] } } }
+          then: { properties: { body: { $ref: '#/components/schemas/EditorialCollection' } } }
+        - if: { properties: { kind: { const: banner } } }
+          then: { properties: { body: { maxProperties: 0 }, slug: { enum: [gallery, landscape, practice] } } }
     User:
       type: object
       required: [id, name, email, role]
@@ -86,7 +256,7 @@ components:
           items: { $ref: '#/components/schemas/Arrangement' }
         level: { type: integer, minimum: 1, maximum: 3 }
         price: { type: integer, minimum: 0, maximum: 100000000, description: RUB kopecks. Zero means free access while published. }
-        cover: { type: integer, minimum: 1, maximum: 36 }
+        cover: { type: integer, minimum: 1, description: Ready cover asset ID }
         pages: { type: integer }
         durationMs: { type: integer }
         keyboard: { $ref: '#/components/schemas/Keyboard' }
@@ -315,7 +485,7 @@ components:
             - { const: [''] }
         level: { type: integer }
         price: { type: integer, minimum: 1, maximum: 100000000 }
-        cover: { type: integer, minimum: 1, maximum: 36 }
+        cover: { type: integer, minimum: 1, description: Ready cover asset ID }
         rights: { const: true }
         workId: { type: string }
         arrangementOf: { type: string, description: Published work ID of the same seller to add a separate arrangement. For new works only. }
@@ -463,8 +633,8 @@ paths:
             items: {type: string, pattern: '^[a-zA-Z0-9-]{1,128}$'}
         - in: query
           name: sort
-          description: Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested.
-          schema: {enum: [popular, new, asc, desc, selection]}
+          description: Use duration for full length ascending, then edition ID. Use selection with ids to preserve the supplied order. With new, show the most recently published matching edition per piece unless exact ids are requested.
+          schema: {enum: [popular, new, asc, desc, duration, selection]}
         - { in: query, name: page, schema: {type: integer} }
         - { in: query, name: limit, schema: {type: integer} }
       responses:
@@ -870,3 +1040,175 @@ paths:
           content:
             application/octet-stream: { schema: {type: string, format: binary} }
         default: { $ref: '#/components/responses/Error' }
+  /assets:
+    get:
+      summary: Moderator asset library
+      parameters:
+        - { in: query, name: q, schema: { type: string, maxLength: 160 } }
+        - { in: query, name: kind, schema: { enum: [cover, portrait, illustration, banner] } }
+        - { in: query, name: status, schema: { enum: [pending, processing, ready, failed] } }
+        - { in: query, name: deleted, schema: { type: boolean } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647, default: 0 } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Asset page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  total: { type: integer }
+                  items: { type: array, items: { $ref: '#/components/schemas/Asset' } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Queue a JPEG, PNG or WebP upload for processing
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind, name]
+              properties:
+                file: { type: string, format: binary }
+                kind: { enum: [cover, portrait, illustration, banner] }
+                name: { type: string, minLength: 1, maxLength: 160 }
+                alt: { type: string, maxLength: 500 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '202':
+          description: Accepted
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /assets/covers:
+    get:
+      summary: Ready covers for the seller or moderator
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Available covers
+          content:
+            application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Asset' } } }
+  /assets/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Asset details
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /assets/{id}/{action}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { in: path, name: action, required: true, schema: { enum: [edit, delete, restore, retry] } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      requestBody:
+        description: Required only for edit
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, alt]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 160 }
+                alt: { type: string, maxLength: 500 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Updated asset
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/Asset' } }
+  /media/images/{id}/{variant}:
+    servers: [{ url: / }]
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+      - { in: path, name: variant, required: true, schema: { enum: [thumbnail, small, medium, large] } }
+    get:
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '304': { description: Cached immutable image still matches the supplied ETag }
+        '200':
+          description: Public rendition
+          content:
+            image/webp: { schema: { type: string, format: binary } }
+  /editorial:
+    get:
+      parameters:
+        - { in: query, name: all, description: Include archived entries (moderator only), schema: { type: boolean } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Editorial content in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, classics, arrangements, guideData]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/EditorialEntry' } }
+                  classics: { type: array, items: { $ref: '#/components/schemas/EditionSource' } }
+                  arrangements: { type: array, items: { $ref: '#/components/schemas/EditionSource' } }
+                  guideData: { type: object, additionalProperties: true }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Create, update or archive an editorial entry as a moderator
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Published revision
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+        '409': { description: Revision conflict }
+  /editorial/{kind}/{slug}/rollback:
+    parameters:
+      - { in: path, name: kind, required: true, schema: { type: string } }
+      - { in: path, name: slug, required: true, schema: { type: string } }
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision]
+              properties:
+                revision: { type: integer, minimum: 2, maximum: 2147483646 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Previous content published as a new revision
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/EditorialEntry' } }
+        '409': { description: Revision conflict }
+  /editorial/scores/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      parameters: [{ $ref: '#/components/parameters/CurrentAccount' }]
+      summary: Update the cover of a published edition as a moderator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cover, previousCover]
+              properties:
+                cover: { type: integer, minimum: 1 }
+                previousCover: { type: integer, minimum: 1 }
+      responses:
+        default: { $ref: '#/components/responses/Error' }
+        '200':
+          description: Assigned cover
+          content:
+            application/json: { schema: { type: object, required: [cover], properties: { cover: { type: integer } } } }
+        '409': { description: Cover has changed }

@@ -1,3 +1,5 @@
+//go:build integration
+
 package api_test
 
 import (
@@ -10,6 +12,7 @@ import (
 
 	"piano/contracts"
 	"piano/internal/media"
+	"piano/internal/testseed"
 )
 
 type facetedCatalog struct {
@@ -39,7 +42,7 @@ func classicalNumbers(classics []media.Demo, composer, title string) []int {
 
 func TestCatalogComposers(t *testing.T) {
 	guest := browser(t)
-	classics := media.Classics()
+	classics := testseed.Editions(t).Classics
 	for _, tc := range []struct {
 		query string
 		want  []int
@@ -126,7 +129,8 @@ func TestCatalogGenreCounts(t *testing.T) {
 func shortCompletePieces(t *testing.T, guest client) map[int][]contracts.Score {
 	t.Helper()
 	pieces := map[int][]contracts.Score{}
-	editions := append(media.Classics(), media.Arrangements()...)
+	seed := testseed.Editions(t)
+	editions := append(seed.Classics, seed.Arrangements...)
 	for batch := range slices.Chunk(editions, 100) {
 		var ids []string
 		for _, d := range batch {
@@ -207,7 +211,7 @@ func TestShortCompletePieces(t *testing.T) {
 func TestTeachingExcerpts(t *testing.T) {
 	guest := browser(t)
 	want := map[string]bool{}
-	for _, d := range media.Arrangements() {
+	for _, d := range testseed.Editions(t).Arrangements {
 		want[demoID(d.Base)] = false
 		want[demoID(d.Number)] = d.Excerpt
 	}

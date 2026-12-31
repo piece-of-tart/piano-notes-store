@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoId } from '../collections'
 import { cycles } from '../cycles'
 import { scene, stories } from './articles'
-import { connectsStory, featured, headlines, journalTitle, previews, storiesForScore } from './previews'
+import { connectsStory, featured, headlines, journalTitle, storiesForScore } from './previews'
 
 describe('Анонсы журнала', () => {
   it('сохраняет порядок и заголовки всех маршрутов до загрузки текстов', () => {
@@ -27,7 +27,9 @@ describe('Анонсы журнала', () => {
 
 describe('Из нот в журнал', () => {
   it('связывает обе стороны по одному списку изданий, включая все примеры в статье', () => {
-    expect(previews.door.numbers).toEqual(scene.map(({ edition }) => edition))
+    expect(headlines.find((story) => story.slug === 'door')!.numbers).toEqual(
+      scene.map(({ edition }) => edition),
+    )
     for (const story of stories) {
       const path = '/journal/' + story.slug
       expect(new Set(story.numbers).size).toBe(story.numbers.length)

@@ -78,20 +78,6 @@
   height: auto;
   object-fit: cover;
 }
-/* Each collection cover occupies one 16:9 panel of the illustration sheet. */
-.story-plate {
-  container-type: size;
-  position: relative;
-  overflow: hidden;
-}
-.story-plate .art {
-  position: absolute;
-  top: 50%;
-  left: 75%;
-  width: max(100cqw, 177.78cqh);
-  aspect-ratio: 16/9;
-  transform: translate(-75%, -50%);
-}
 .story-lead > .story-print,
 .story-intro > .story-print {
   height: 100%;

@@ -1,9 +1,12 @@
+//go:build integration
+
 package market
 
 import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -108,9 +111,7 @@ func TestSalesPause(t *testing.T) {
 	if err := operator.SetSalesPaused(ctx, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.Migrate(ctx); err != nil {
-		t.Fatal(err)
-	}
+	f.migrate(t)
 	if _, err := f.Seed(ctx, buyer.Email, buyer.Name, "test-password", "buyer"); err != nil {
 		t.Fatal(err)
 	}
@@ -169,5 +170,32 @@ func TestSalesPause(t *testing.T) {
 	}
 	if sales := decode[[]contracts.Order](t, f.request(t, "GET", "sales", "", sellerCookie, 200)); len(sales) != 2 {
 		t.Fatal(sales)
+	}
+}
+
+func TestCheckoutWithoutSimulator(t *testing.T) {
+	f := openFixture(t)
+	seller, _ := f.as(t, "seller")
+	_, buyer := f.as(t, "buyer")
+	for _, id := range []string{"before", "after"} {
+		v := contracts.Score{ID: id, Title: "Title", Composer: "Author", Level: 1, Cover: 1, Price: 100, Pages: 1, DurationMs: 2000, PreviewMs: 500}
+		if err := f.PublishDemo(t.Context(), seller.ID, v, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const previous = `{"scoreId":"before","key":"existing"}`
+	order := decode[contracts.Order](t, f.request(t, "POST", "orders", previous, buyer, 200))
+	f.Server = New(f.db, f.store, "")
+	f.mux = http.NewServeMux()
+	f.Routes(f.mux)
+	if f.SimulationEnabled() {
+		t.Fatal("unexpected demo checkout")
+	}
+	f.request(t, "POST", "orders", `{"scoreId":"after","key":"new"}`, buyer, 503)
+	f.request(t, "POST", "orders/"+order.ID+"/simulate", `{"status":"paid"}`, buyer, 404)
+	f.request(t, "POST", "payments/webhook", "{}", nil, 404)
+	got := decode[contracts.Order](t, f.request(t, "POST", "orders", previous, buyer, 200))
+	if got.ID != order.ID || got.Status != "pending" {
+		t.Fatalf("existing order changed after disabling the provider: %+v", got)
 	}
 }

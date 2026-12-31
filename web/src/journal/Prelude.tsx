@@ -3,10 +3,11 @@ import { demoId } from '../collections'
 import { lessonUrl } from '../player/exercise'
 import type { Playback } from '../Playback'
 import type { Score } from '../shared'
-import preludes from '../prelude.json'
+import { guideData } from '../app/content'
 import { Link, type Go } from './JournalShelf'
 import './prelude.css'
 
+const preludes = guideData.prelude
 const tones = ['Соль', 'Фа♯', 'Фа', 'Ми']
 
 export function BassGuide({ items, p }: { items: Score[]; p: Playback }) {
@@ -31,7 +32,8 @@ export function BassGuide({ items, p }: { items: Score[]; p: Playback }) {
 }
 
 export function PreludeLesson({ items, go }: { items: Score[]; go: Go }) {
-  const cue = preludes.find((e) => e.number === 128)!
+  const cue = preludes.find((e) => e.number === 128)
+  if (!cue) return null
   const score = items.find((s) => s.id === demoId(cue.number) && s.durationMs === cue.durationMs)
   if (!score) return null
   const opening = { start: cue.starts[0], end: cue.starts[4] }

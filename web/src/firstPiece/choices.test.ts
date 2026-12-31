@@ -5,7 +5,7 @@ import { presets } from '../instrument/keyboard'
 import type { Score } from '../shared'
 import { firstPieces } from './choices'
 
-const source = new URL('../../../internal/media/classical/catalog.json', import.meta.url)
+const source = new URL('../../../seed/editions/classical/catalog.json', import.meta.url)
 const classics: (Pick<Score, 'title' | 'composer' | 'level'> & { number: number })[] = JSON.parse(
   readFileSync(source, 'utf8'),
 )

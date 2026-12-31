@@ -78,6 +78,7 @@ function difference(first: Score, next: Score) {
   if (Math.abs(delta) >= pauseMs) {
     return { priority: 0, reason: delta > 0 ? 'Вторая запись длиннее первой' : 'Вторая запись короче первой' }
   }
+  return undefined
 }
 
 function playable(score: Score, keys?: Keys) {

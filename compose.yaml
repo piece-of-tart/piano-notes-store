@@ -1,24 +1,30 @@
 name: pianoforma
+
 x-app: &app
   profiles: [app]
-  build:
-    context: .
-    target: app
-  environment:
-    DATABASE_URL: postgres://piano@db:5432/piano?sslmode=disable
-    PGPASSWORD: ${DB_PASSWORD:-piano-local}
-    STORAGE_ADDR: storage:9000
-    STORAGE_PASSWORD: ${STORAGE_PASSWORD:-piano-local}
-    PENDING_ALERT_AFTER: ${PENDING_ALERT_AFTER:-15m}
-    SIM_SECRET: ${SIM_SECRET:-local-demo-simulator-secret}
   read_only: true
-  tmpfs: ["/tmp:size=96m,mode=1777"]
+  tmpfs: ["/tmp:size=192m,mode=1777"]
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
 
+x-owner: &owner
+  DATABASE_URL: postgres://piano@db:5432/piano?sslmode=disable
+  PGPASSWORD: ${DB_PASSWORD:-piano-local}
+
+x-client: &client
+  DATABASE_URL: postgres://piano_app@db:5432/piano?sslmode=disable
+  PGPASSWORD: ${APP_PASSWORD:-piano-app-local}
+  APP_ENV: development
+
+x-files: &files
+  STORAGE_ADDR: storage:9000
+  STORAGE_USER: piano
+  STORAGE_BUCKET: scores
+  STORAGE_PASSWORD: ${STORAGE_PASSWORD:-piano-local}
+
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_DB: piano
       POSTGRES_USER: piano
@@ -31,9 +37,7 @@ services:
       timeout: 2s
       retries: 30
   storage:
-    build:
-      context: .
-      target: storage
+    build: {context: ., target: storage}
     environment:
       ROOT_ACCESS_KEY_ID: piano
       ROOT_SECRET_ACCESS_KEY: ${STORAGE_PASSWORD:-piano-local}
@@ -44,18 +48,50 @@ services:
       interval: 2s
       timeout: 2s
       retries: 30
-  seed:
+  # Works both on an empty database and on the pilot's existing volume.
+  role:
     <<: *app
-    command: ["seed"]
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      <<: *owner
+      APP_PASSWORD: ${APP_PASSWORD:-piano-app-local}
     depends_on:
       db: {condition: service_healthy}
-      storage: {condition: service_healthy}
-  api:
+    entrypoint: [psql, -X, -h, db, -U, piano, -d, piano, -v, ON_ERROR_STOP=1, -f, /role.sql]
+    volumes: ["./deploy/k8s/bootstrap/role.sql:/role.sql:ro"]
+  migrate:
     <<: *app
-    command: ["serve"]
+    build: {context: ., target: migrate}
+    environment: *owner
+    command: [-runtime-role, piano_app]
+    depends_on:
+      role: {condition: service_completed_successfully}
+  seed:
+    <<: *app
+    build: {context: ., target: seed}
+    environment:
+      <<: [*client, *files]
+    command: [-init-storage]
+    volumes: ["./seed:/seed:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      storage: {condition: service_healthy}
+  validate:
+    <<: *app
+    build: {context: ., target: migrate}
+    environment: *owner
+    command: [-runtime-role, piano_app, -strict]
     depends_on:
       seed: {condition: service_completed_successfully}
-    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+  api:
+    <<: *app
+    build: {context: ., target: api}
+    environment:
+      <<: [*client, *files]
+      PENDING_ALERT_AFTER: ${PENDING_ALERT_AFTER:-15m}
+      SIM_SECRET: ${SIM_SECRET:-local-demo-simulator-secret}
+    depends_on:
+      validate: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/ready"]
       interval: 5s
@@ -63,11 +99,31 @@ services:
       retries: 12
   worker:
     <<: *app
-    command: ["worker"]
+    build: {context: ., target: worker}
+    environment:
+      <<: [*client, *files]
     depends_on:
-      seed: {condition: service_completed_successfully}
+      validate: {condition: service_completed_successfully}
     mem_limit: 768m
     cpus: 2
+  web:
+    <<: *app
+    build: {context: ., target: web}
+    depends_on:
+      api: {condition: service_healthy, restart: true}
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/live"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+  admin:
+    <<: *app
+    profiles: [operator]
+    build: {context: ., target: admin}
+    environment: *client
+    depends_on:
+      db: {condition: service_healthy}
 volumes:
   database:
   objects:

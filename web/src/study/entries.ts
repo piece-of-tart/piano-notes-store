@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react'
-import { api, type Schema, type Score } from '../shared'
+import { api, publicEditions, type Score } from '../shared'
 import { practiceChanged, practiceKey, readPractice } from '../player/practice'
 import { bookmarkKey, readBookmark } from '../reader/useBookmark'
 
@@ -35,6 +35,7 @@ function readPlan(key: string, editing = false) {
   } catch {
     // Invalid optional notes don't invalidate a separate loop or bookmark.
   }
+  return undefined
 }
 
 export function readEntry(account: string, score: Score): Entry | undefined {
@@ -105,11 +106,7 @@ async function resolve(account: string, selection: string, signal: AbortSignal) 
   const ids = selection.split(',')
   const config = { signal, headers: { 'X-Piano-Account': account } }
   const scores = new Map<string, Score>()
-  for (let offset = 0; offset < ids.length; offset += 100) {
-    const batch = ids.slice(offset, offset + 100)
-    const { items } = await api<Schema['Catalog']>('/scores?limit=100&ids=' + batch.join(','), config)
-    for (const score of items) scores.set(score.id, score)
-  }
+  for (const score of await publicEditions(ids, signal, { account })) scores.set(score.id, score)
   // An older paid edition can leave the public catalog without leaving its
   // buyer's library. Never substitute a newer edition or a sibling level.
   if (account !== 'guest' && ids.some((id) => !scores.has(id))) {

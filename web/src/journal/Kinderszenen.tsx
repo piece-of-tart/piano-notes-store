@@ -1,16 +1,16 @@
 import { useState, useRef } from 'react'
 import { ArrowDown, LoaderCircle, Play, Square } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { demoId } from '../collections'
 import { clock, type Score } from '../shared'
-import guides from '../schumann.json'
-import themes from '../instrument/themeCues.json'
+import { guideData } from '../app/content'
 import { JournalThemes } from '../instrument/ThemeComparison'
 import { Kicker, Print } from './JournalShelf'
 import { NotesLink } from './NotesLink'
 import type { Story } from './articles'
 import './kinderszenen.css'
 
+const { schumann: guides, themeCues: themes } = guideData
 const scenes = [
   { key: 'А', family: 34, title: 'О чужих странах и людях' },
   { key: 'Б', family: 19, title: 'Грёзы' },

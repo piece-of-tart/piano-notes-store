@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
 import { byMode, isTonality, keyName, readTonality, symbol, tonic } from './keys'
-import editions from '../../../internal/market/tonalities.json'
-import studio from '../../../internal/media/scores/catalog.json'
-import classics from '../../../internal/media/classical/catalog.json'
-import versions from '../../../internal/media/arrangements/catalog.json'
+import editions from '../../../seed/tonalities.json'
+import studio from '../../../seed/editions/scores/catalog.json'
+import classics from '../../../seed/editions/classical/catalog.json'
+import versions from '../../../seed/editions/arrangements/catalog.json'
 
 it('accepts all supported exact spellings in both modes and preserves sharps in URLs', () => {
   const keys = [...byMode.major, ...byMode.minor]

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const json = (file) => JSON.parse(readFileSync(new URL('../internal/' + file, import.meta.url), 'utf8'))
+const json = (file) => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'))
 // Only the original twelve use positional numbering, as in media.Demos().
-const paid = json('media/scores/catalog.json').map((s, i) => ({ number: i + 1, ...s }))
-const classics = json('media/classical/catalog.json')
-const arrangements = json('media/arrangements/catalog.json')
+const paid = json('seed/editions/scores/catalog.json').map((s, i) => ({ number: i + 1, ...s }))
+const classics = json('seed/editions/classical/catalog.json')
+const arrangements = json('seed/editions/arrangements/catalog.json')
 const url = process.env.PIANO_TEST_URL ?? 'http://127.0.0.1:8080'
 const id = (n) => '10000000-0000-4000-8000-' + String(n).padStart(12, '0')
 
@@ -82,7 +82,7 @@ export async function demoLibrary() {
 
 async function verifySearch() {
   const { all, editions } = await demoLibrary()
-  const aliases = json('market/search_aliases.json')
+  const aliases = json('internal/market/search_aliases.json')
   const expected = new Map()
   const query = (q, n) => {
     if (!expected.has(q)) expected.set(q, new Set())

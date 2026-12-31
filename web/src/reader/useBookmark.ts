@@ -17,6 +17,7 @@ export function readBookmark(key: string, count: number) {
   } catch {
     // The open reader also works without persistent browser storage.
   }
+  return undefined
 }
 
 export function useBookmark(key: string, page: number, count: number) {

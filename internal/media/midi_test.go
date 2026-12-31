@@ -1,3 +1,5 @@
+//go:build !integration
+
 package media
 
 import (
@@ -18,6 +20,7 @@ func typeZero(body []byte) []byte {
 }
 
 func TestTypeZero(t *testing.T) {
+	t.Parallel()
 	got, err := parseMIDI(typeZero([]byte{
 		0, 0xc0, 5, 0, 0xd0, 14, // Program and channel pressure have one data byte.
 		0, 0xf0, 2, 1, 0xf7, 0, 0xf7, 0, // Ignore SysEx bytes.
@@ -44,6 +47,7 @@ func TestTypeZero(t *testing.T) {
 }
 
 func TestMalformedTracks(t *testing.T) {
+	t.Parallel()
 	for name, body := range map[string][]byte{
 		"no running status": {0, 70, 30},
 		"truncated event":   {0, 0x90, 60},
@@ -65,6 +69,7 @@ func TestMalformedTracks(t *testing.T) {
 }
 
 func TestMIDIResourceLimits(t *testing.T) {
+	t.Parallel()
 	overDuration := []byte{0, 0x90, 60, 100, 0xff, 0xff, 0xff, 0x7f, 0xff, 0x2f, 0}
 	tooMany := bytes.Repeat([]byte{0, 0xc0, 0}, maxEvents+1)
 	for reason, body := range map[string][]byte{"15 минут": overDuration, "100 000": tooMany} {
@@ -76,7 +81,7 @@ func TestMIDIResourceLimits(t *testing.T) {
 
 func FuzzParseMIDI(f *testing.F) {
 	f.Add(fixture(f, "tempo.mid"))
-	f.Add(Demos()[0].MIDI)
+	f.Add(Demos(f)[0].MIDI)
 	f.Fuzz(func(t *testing.T, data []byte) {
 		tr, err := parseMIDI(data)
 		if err != nil {

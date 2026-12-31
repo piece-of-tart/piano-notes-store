@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import classicalCatalog from '../../internal/media/classical/catalog.json' with { type: 'json' }
+import { demoId } from '../src/collections'
 import { instrument, peak } from './audio'
+import { classics as classicalCatalog } from '../test-support/seed'
+import { allowLateScoreResponse } from './score-requests'
 
 async function downloadScores(page: Page) {
   for (const [label, suffix] of [
@@ -169,6 +171,7 @@ test('Q4, Q6, Q8 · поиск, регистрация, покупка и заг
 })
 
 test('Закрытая карточка не открывается снова при задержке ответа после входа', async ({ page }) => {
+  await allowLateScoreResponse(page, demoId(2))
   await page.goto('/')
   const dialog = page.getByRole('dialog')
   await page.getByRole('button', { name: 'Сады Киото', exact: true }).click()

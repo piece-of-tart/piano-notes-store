@@ -4,30 +4,37 @@ import { clock, Cover, publicEditions, type Score } from './shared'
 import { demoId, type Collection } from './collections'
 import { cycles, wtcPairs } from './cycles'
 import { PlaySelection } from './Listening'
-import type { Actions } from './Catalog'
+import type { Actions } from './app/actions'
 import './cycleShelf.css'
 
 type Go = (path: string) => void
+
+const plural = new Intl.PluralRules('ru')
+const movements = { one: 'часть', few: 'части', many: 'частей' }
+const pieces = { one: 'пьеса', few: 'пьесы', many: 'пьес' }
 
 const programs = cycles
   .map((cycle) => ({ cycle, editions: cycle.editions.map(demoId) }))
   .sort((a, b) => a.editions.length - b.editions.length)
 
 const ids = programs.flatMap((p) => p.editions)
-// These are curated demo cycles. Edition numbers follow the catalog's
-// append-only release order, unlike playback order or the time of a seed.
-const featuredFirst = [...cycles].sort((a, b) => Math.max(...b.editions) - Math.max(...a.editions))
+// Keep the initial recent-classics ordering for numbered editions. Stable
+// sorting leaves cycles without a catalogue number in editorial order.
+const latest = (c: Collection) => Math.max(...c.editions.map((n) => (typeof n === 'number' ? n : 0)))
+const featuredFirst = [...cycles].sort((a, b) => latest(b) - latest(a))
 const workId = (s: Score) => s.arrangements?.find((a) => a.original)?.id ?? s.id
 
 export function commonCycle(items: Score[]) {
   // Prefer the prelude/fugue pair over the longer selection from the same book.
   if (!items.length) return
-  const workIds = items.map(workId)
-  return programs.find((program) => workIds.every((id) => program.editions.includes(id)))?.cycle
+  return programs.find((program) =>
+    items.every((s) => program.editions.includes(s.id) || program.editions.includes(workId(s))),
+  )?.cycle
 }
 
 // Only a complete programme or a complete BWV pair overrides the page order.
 export function inProgramOrder(cycle: Collection, items: Score[]) {
+  const byEdition = new Map(items.map((s) => [s.id, s]))
   const byWork = new Map(items.map((s) => [workId(s), s]))
   const pair =
     cycle.key === 'wtc' && items.length === 2
@@ -35,14 +42,15 @@ export function inProgramOrder(cycle: Collection, items: Score[]) {
       : undefined
   const selection = pair ?? cycle
   if (selection.editions.length !== items.length) return
-  const ordered = selection.editions.map((n) => byWork.get(demoId(n)))
-  if (ordered.every((s) => s !== undefined)) {
+  const ordered = selection.editions.map((n) => byEdition.get(demoId(n)) ?? byWork.get(demoId(n)))
+  if (ordered.every((s) => s !== undefined) && new Set(ordered).size === items.length) {
     return {
       items: ordered,
       title: selection.title,
       label: pair || cycle.key === 'bwv-849' ? 'Слушать обе части' : 'Слушать по порядку',
     }
   }
+  return undefined
 }
 
 function open(event: MouseEvent<HTMLAnchorElement>, go: Go) {
@@ -69,7 +77,9 @@ function CycleLink({ cycle, go }: { cycle: Collection; go: Go }) {
 export function EditionCycles({ score, go }: { score: Score; go: Go }) {
   const current = new URLSearchParams(location.search).get('collection')
   const id = workId(score)
-  const related = programs.filter(({ cycle, editions }) => cycle.key !== current && editions.includes(id))
+  const related = programs.filter(
+    ({ cycle, editions }) => cycle.key !== current && (editions.includes(score.id) || editions.includes(id)),
+  )
   if (!related.length) return null
   return (
     <div className="edition-cycles" role="navigation" aria-label="В сборниках">
@@ -140,8 +150,9 @@ export function CycleShelf({ go, featured = false }: { go: Go; featured?: boolea
         {available.slice(0, expanded ? undefined : 4).map((c) => {
           const selections = c.editions.map((n) => scores.get(demoId(n))!)
           const duration = selections.reduce((sum, s) => sum + (s.owned ? s.durationMs : s.previewMs), 0)
-          const unit =
-            selections.length < 5 ? (c.movements ? 'части' : 'пьесы') : c.movements ? 'частей' : 'пьес'
+          const words = c.movements ? movements : pieces
+          const count = plural.select(selections.length)
+          const unit = words[count === 'one' || count === 'few' ? count : 'many']
           return (
             <a key={c.key} href={'/?collection=' + c.key} onClick={(event) => open(event, go)}>
               <div className="cycle-cover">

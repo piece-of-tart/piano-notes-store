@@ -1,19 +1,21 @@
+//go:build !integration
+
 package media
 
 import (
 	"encoding/json"
-	"os"
 	"testing"
 )
 
 // The twelve pilot scores have 32 equal bars. PerformDemo moves attacks
 // around the beat, so cutting at 4/32 of the file can split a downbeat.
 func TestLessonCues(t *testing.T) {
+	t.Parallel()
 	type cue struct {
 		Number, DurationMs, FirstEnd, MiddleStart, MiddleEnd int
 	}
 	var actual []cue
-	for _, piece := range Demos() {
+	for _, piece := range Demos(t) {
 		source, err := parseMIDI(piece.MIDI)
 		if err != nil {
 			t.Fatal(err)
@@ -57,7 +59,7 @@ func TestLessonCues(t *testing.T) {
 		}
 		actual = append(actual, cue{piece.Number, ms, downbeat(5), downbeat(17), downbeat(21)})
 	}
-	data, err := os.ReadFile("../../web/src/lessonCues.json")
+	data, err := readGuideFixture("lessonCues")
 	if err != nil {
 		t.Fatal(err)
 	}

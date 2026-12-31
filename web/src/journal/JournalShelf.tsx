@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Cover } from '../shared'
 import type { Story } from './articles'
 import { featured } from './previews'
 import './journal.css'
@@ -34,15 +33,14 @@ export function Link({
   )
 }
 export function Print({ story: s }: { story: Story | Teaser }) {
-  if (typeof s.art === 'number') {
-    return (
-      <span className="story-print story-plate" role="img" aria-label={s.alt}>
-        <Cover n={s.art} />
-      </span>
-    )
-  }
   return (
-    <img width={1200} height={800} className="story-print" src={'/journal/' + s.art + '.webp'} alt={s.alt} />
+    <img
+      width={1200}
+      height={800}
+      className="story-print"
+      src={'/media/images/' + s.art + '/large'}
+      alt={s.alt}
+    />
   )
 }
 export function Kicker({ story: s }: { story: Story | Teaser }) {
@@ -89,6 +87,7 @@ export function StoryCard({ story: s, go, lead = false }: { story: Story | Tease
   )
 }
 export function JournalShelf({ go }: { go: Go }) {
+  if (!featured.length) return null
   return (
     <section className="wrap journal-shelf" aria-label="Из журнала">
       <div className="story-header">

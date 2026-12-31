@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BookOpen, Film, Search, X } from 'lucide-react'
-import type { Actions } from '../Catalog'
+import type { Actions } from '../app/actions'
 import { demoId } from '../collections'
 import { PlaySelection } from '../Listening'
 import { PlayButton } from '../Playback'

@@ -17,7 +17,7 @@ let expectedPages = 0
 let initialPages = 0
 for (const { number, base, pages } of free) {
   const dir = base ? 'arrangements' : 'classical'
-  const path = new URL('../internal/media/' + dir + '/' + number + '.pdf', import.meta.url)
+  const path = new URL('../seed/editions/' + dir + '/' + number + '.pdf', import.meta.url)
   const pdf = getDocument({ data: new Uint8Array(readFileSync(path)) })
   try {
     const count = (await pdf.promise).numPages

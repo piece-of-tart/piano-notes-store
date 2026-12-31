@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { demoId } from '../src/collections'
-import tonalities from '../../internal/market/tonalities.json' with { type: 'json' }
-import arrangements from '../../internal/media/arrangements/catalog.json' with { type: 'json' }
+import { arrangements, tonalities } from '../test-support/seed'
 
 // An arrangement may use a different key. Each matching family still has just one card.
 const originals = new Map(arrangements.map((a) => [a.number, a.base]))

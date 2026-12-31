@@ -6,8 +6,9 @@ import { join } from 'node:path'
 import { layers, recording, samplePath } from './src/player/keys.ts'
 import { parseTrack } from './src/player/track.ts'
 import { demoLibrary } from './verify-search.mjs'
-import catalog from '../internal/media/classical/catalog.json' with { type: 'json' }
-import studies from './src/czerny.json' with { type: 'json' }
+import catalog from '../seed/editions/classical/catalog.json' with { type: 'json' }
+import guides from '../seed/guides.json' with { type: 'json' }
+const studies = guides.czerny
 
 const baseURL = process.env.PIANO_TEST_URL ?? 'http://127.0.0.1:8080'
 const before = process.env.PIANO_BEFORE_DIR
