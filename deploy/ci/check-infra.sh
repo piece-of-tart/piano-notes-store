@@ -5,7 +5,12 @@ cd "$(dirname "$0")/../.."
 shellcheck --version
 actionlint
 shellcheck -x -P SCRIPTDIR -S warning deploy/*.sh deploy/ci/*.sh deploy/k8s/*.sh \
-    deploy/monitoring/{check,install}.sh infra/ansible/*.sh
+    deploy/monitoring/{check,install}.sh infra/ansible/*.sh infra/local-vms/*.sh infra/local-vms/guest/*.sh
+python_paths=(deploy infra/local-vms tests/deploy tests/ops tests/release)
+ruff check "${python_paths[@]}"
+ruff format --check "${python_paths[@]}"
+terraform -chdir=infra/local-vms fmt -check -recursive
+terraform -chdir=infra/local-vms validate
 for dir in infra/terraform/cloud labs/terraform-nginx; do
     terraform -chdir="$dir" fmt -check -recursive
     terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
