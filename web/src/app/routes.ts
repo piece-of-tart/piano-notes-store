@@ -6,6 +6,7 @@ export function journalRoute(path: string) {
 }
 
 export function staffLink(user: User | null) {
+  if (user?.role === 'admin') return { path: '/admin/store', label: 'Управление магазином' }
   if (user?.role === 'seller') return { path: '/studio', label: 'Кабинет продавца' }
   if (user?.role === 'moderator') return { path: '/moderation', label: 'Модерация' }
   return undefined
@@ -14,7 +15,7 @@ export function staffLink(user: User | null) {
 export function requiresAccount(path: string) {
   return (
     path.startsWith('/checkout/') ||
-    ['/library', '/orders', '/admin', '/requests', '/studio', '/moderation'].includes(path)
+    ['/library', '/orders', '/admin', '/admin/store', '/requests', '/studio', '/moderation'].includes(path)
   )
 }
 

@@ -47,6 +47,9 @@ const Requests = lazy(() =>
     () => unavailable('заявки'),
   ),
 )
+const Management = lazy(() =>
+  import('../management/Management').catch(() => unavailable('управление магазином')),
+)
 const Admin = lazy(() => import('../admin/Admin').catch(() => unavailable('редакцию')))
 const Studio = lazy(() =>
   import('../studio/Studio').then(
@@ -472,6 +475,16 @@ export function App() {
           </Suspense>
         ) : path.startsWith('/checkout/') && user ? (
           <Checkout id={path.slice(10)} go={go} />
+        ) : (path === '/admin/store' || path === '/admin') && user?.role === 'admin' ? (
+          <Suspense
+            fallback={
+              <div className="empty" role="status">
+                Открываем управление магазином…
+              </div>
+            }
+          >
+            <Management key={user.id} account={user.id} />
+          </Suspense>
         ) : path === '/admin' && user?.role === 'moderator' ? (
           <Suspense
             fallback={

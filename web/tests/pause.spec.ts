@@ -1,23 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-
-const sales = (command: 'pause' | 'resume') => {
-  const { STORAGE_BUCKET, DATABASE_URL } = process.env
-  if (
-    !STORAGE_BUCKET ||
-    !/^qa[0-9]+$/.test(STORAGE_BUCKET) ||
-    !DATABASE_URL?.endsWith('&search_path=' + STORAGE_BUCKET)
-  ) {
-    throw new Error('Включать паузу разрешено только в изолированном тесте make e2e')
-  }
-  const admin =
-    process.env.PIANO_ADMIN_BIN || fileURLToPath(new URL('../../.local/bin/admin', import.meta.url))
-  execFileSync(admin, ['sales', command], {
-    timeout: 5000,
-  })
-}
+import { operator } from '../test-support/management'
 
 test('D2 · остановка новых заказов, обновление статуса и доступ к ранее созданному заказу', async ({
   page,
@@ -33,7 +16,7 @@ test('D2 · остановка новых заказов, обновление �
     expect(pending.ok()).toBe(true)
   }
   try {
-    sales('pause')
+    operator('sales', 'pause')
     await page.goto('/')
     const notice = 'Новые заказы временно недоступны'
     await expect(page.getByRole('status').filter({ hasText: notice })).toBeVisible()
@@ -44,13 +27,13 @@ test('D2 · остановка новых заказов, обновление �
     await expect(dialog.getByRole('status')).toContainText(notice)
     await expect(buy).toBeDisabled()
     await expect(dialog.getByRole('button', { name: /Слушать/ })).toBeEnabled()
-    sales('resume')
+    operator('sales', 'resume')
     await dialog.getByRole('button', { name: 'Обновить статус' }).click()
     await expect(buy).toBeEnabled()
     await expect(dialog.getByRole('status')).toHaveCount(0)
 
     // The operator paused sales after the status check but before POST /orders.
-    sales('pause')
+    operator('sales', 'pause')
     const attempt = page.waitForResponse((resp) => resp.url().endsWith('/api/orders'))
     await buy.click()
     expect((await attempt).status()).toBe(503)
@@ -82,6 +65,6 @@ test('D2 · остановка новых заказов, обновление �
     await page.getByRole('button', { name: 'Сады Киото', exact: true }).click()
     await expect(dialog.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled()
   } finally {
-    sales('resume')
+    operator('sales', 'resume')
   }
 })
