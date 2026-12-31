@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# actionlint also checks embedded Bash, but only when ShellCheck is installed.
+shellcheck --version
 actionlint
+shellcheck -x -P SCRIPTDIR -S warning deploy/*.sh deploy/ci/*.sh deploy/k8s/*.sh \
+    deploy/monitoring/{check,install}.sh infra/ansible/*.sh
 for dir in infra/terraform/cloud labs/terraform-nginx; do
     terraform -chdir="$dir" fmt -check -recursive
     terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly

@@ -51,7 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          export KUBECONFIG="$(mktemp)"
+          KUBECONFIG="$(mktemp)"
+          export KUBECONFIG
           trap 'rm -f -- "$KUBECONFIG"' EXIT
           printf '%s' "$CLUSTER_CONFIG" > "$KUBECONFIG"
           python3 deploy/cluster.py rollback --release .local/release.json --host "$DEMO_HOST" | tee .local/rollout.log

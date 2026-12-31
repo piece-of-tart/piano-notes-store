@@ -22,6 +22,8 @@ case ${1:-all} in
     infra|all)
         go install github.com/yannh/kubeconform/cmd/kubeconform@v0.7.0
         go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.9
+        fetch https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.xz shellcheck.tar.xz 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+        tar xJf "$cache/shellcheck.tar.xz" -C "$GOBIN" --strip-components=1 shellcheck-v0.11.0/shellcheck
         fetch https://dl.k8s.io/release/v1.35.5/bin/linux/amd64/kubectl kubectl 90f75ea6ecc9ea5633262e1c0b83a40560003b30fc94a04cb099404fcef0c224
         install -m755 "$cache/kubectl" "$GOBIN/kubectl"
         fetch https://get.helm.sh/helm-v3.19.2-linux-amd64.tar.gz helm.tar.gz 2114c9dea2844dce6d0ee2d792a9aae846be8cf53d5b19dc2988b5a0e8fec26e
