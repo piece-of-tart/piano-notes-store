@@ -170,35 +170,54 @@ class Cluster:
         if len(live) != desired or not live:
             raise RuntimeError("Unexpected replica count for " + name)
         for pod in live:
-            status = next(
-                c for c in pod["status"]["containerStatuses"] if c["name"] == name
-            )
-            actual = status["imageID"]
+            statuses = pod.get("status", {}).get("containerStatuses", [])
+            status = next((c for c in statuses if c["name"] == name), {})
+            actual = status.get("imageID", "")
             print(pod["metadata"]["name"], actual)
-            if not status["ready"] or not actual.endswith(image.split("@")[-1]):
+            if not status.get("ready") or not actual.endswith(image.split("@")[-1]):
                 raise RuntimeError("Image or readiness mismatch on " + name)
 
-    def switch(self, images, feature, revision, order):
-        for name in order:
-            patch = {
-                "metadata": {"annotations": {FEATURE: feature, REVISION: revision}},
-                "spec": {
-                    "template": {
-                        "spec": {"containers": [{"name": name, "image": images[name]}]}
-                    }
-                },
-            }
-            print("Deploy", name, images[name], flush=True)
-            self.kubectl(
-                "patch",
-                "deployment/" + name,
-                "--type=strategic",
-                "-p",
-                json.dumps(patch),
+    def verify_current(self, images, feature):
+        # Deployment annotations change at PATCH time, before the pods roll out.
+        if not feature:
+            raise RuntimeError(
+                "Interrupted release, roll back to a known good manifest first"
             )
-            self.rollout("deployment/" + name)
+        for name in ORDER:
             self.check_pods(name, images[name])
         verify("https://" + self.host, feature)
+
+    def switch_one(self, name, image, feature, revision):
+        patch = {
+            "metadata": {"annotations": {FEATURE: feature, REVISION: revision}},
+            "spec": {
+                "template": {"spec": {"containers": [{"name": name, "image": image}]}}
+            },
+        }
+        print("Deploy", name, image, flush=True)
+        self.kubectl(
+            "patch", "deployment/" + name, "--type=strategic", "-p", json.dumps(patch)
+        )
+        self.rollout("deployment/" + name)
+        self.check_pods(name, image)
+
+    def switch(self, images, feature, revision, order, *, restoring=False):
+        failures = {}
+        for name in order:
+            try:
+                self.switch_one(name, images[name], feature, revision)
+            except Exception as exc:
+                if not restoring:
+                    raise
+                # A stale frontend must not prevent restoring the backend.
+                failures[name] = exc
+                print("Restore failed:", name, exc, file=sys.stderr)
+        if failures:
+            raise RuntimeError(
+                "Incomplete recovery, check deployments: " + ", ".join(failures)
+            ) from next(iter(failures.values()))
+        # A previously checked worker may have failed while web was rolling out.
+        self.verify_current(images, feature)
 
     def deliver(self, release, rollback=False):
         previous, feature, revision = self.snapshot()
@@ -206,22 +225,25 @@ class Cluster:
             repo = release["images"][name].split("@")[0]
             if not re.fullmatch(re.escape(repo) + "@sha256:[a-f0-9]{64}", image):
                 raise ValueError("Unsafe rollback image for " + name)
+
+        target = release["images"], release["feature"], release["revision"]
+        try:
+            self.verify_current(previous, feature)
+        except Exception as exc:
+            if not rollback:
+                raise
+            # Explicit recovery must work even when the previous release is broken.
+            print("No healthy rollback point:", exc, file=sys.stderr)
+            return self.switch(*target, ORDER[::-1], restoring=True)
+
         if not rollback:
-            if not feature:
-                raise RuntimeError(
-                    "Interrupted release, roll back to a known good manifest first"
-                )
             self.job(release, "migrate")
         order = ORDER[::-1] if rollback else ORDER
         try:
-            self.switch(
-                release["images"], release["feature"], release["revision"], order
-            )
+            self.switch(*target, order)
         except Exception:
-            if not feature:
-                raise
             print("Deployment failed. Restoring previous digests.", file=sys.stderr)
-            self.switch(previous, feature, revision, order[::-1])
+            self.switch(previous, feature, revision, order[::-1], restoring=True)
             raise
 
     def install(self, release, pack):
@@ -236,8 +258,7 @@ class Cluster:
             self.apply(obj)
         for name in ORDER:
             self.rollout("deployment/" + name)
-            self.check_pods(name, release["images"][name])
-        verify("https://" + self.host, release["feature"])
+        self.verify_current(release["images"], release["feature"])
 
 
 def main():

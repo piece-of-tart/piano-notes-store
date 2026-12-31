@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "deploy"))
 from cluster import Cluster, FEATURE, REVISION, IMAGES, ORDER, render, validate_release  # noqa: E402
@@ -26,6 +26,8 @@ class TestDelivery(unittest.TestCase):
         self.previous = {name: release("2")["images"][name] for name in ORDER}
         self.cluster.snapshot = Mock(return_value=(self.previous, "legacy", "2" * 40))
         self.cluster.job = Mock()
+        self.cluster.check_pods = Mock()
+        self.verify = self.enterContext(patch("cluster.verify"))
         self.cluster.switch = Mock()
 
     def test_partial_deploy_is_not_a_rollback_point(self):
@@ -47,8 +49,58 @@ class TestDelivery(unittest.TestCase):
         self.cluster.switch.assert_not_called()
         self.cluster.deliver(release("2"), rollback=True)
         self.cluster.switch.assert_called_once_with(
-            release("2")["images"], "duration", "2" * 40, ORDER[::-1]
+            release("2")["images"], "duration", "2" * 40, ORDER[::-1], restoring=True
         )
+
+    def test_last_patch_does_not_make_an_unready_release_a_rollback_point(self):
+        self.cluster.check_pods.side_effect = [None, None, RuntimeError("web 0/1")]
+        with self.assertRaisesRegex(RuntimeError, "web 0/1"):
+            self.cluster.deliver(release())
+        self.cluster.job.assert_not_called()
+        self.cluster.switch.assert_not_called()
+        self.verify.assert_not_called()
+
+    def test_current_https_failure_blocks_migration_but_allows_manual_recovery(self):
+        self.verify.side_effect = RuntimeError("503")
+        with self.assertRaisesRegex(RuntimeError, "503"):
+            self.cluster.deliver(release())
+        self.verify.assert_called_once_with("https://piano.test", "legacy")
+        self.cluster.job.assert_not_called()
+        self.cluster.switch.assert_not_called()
+        self.cluster.deliver(release(), rollback=True)
+        self.cluster.switch.assert_called_once_with(
+            release()["images"], "duration", "1" * 40, ORDER[::-1], restoring=True
+        )
+        self.cluster.job.assert_not_called()
+
+    def test_persistent_web_failure_does_not_skip_restoring_worker_and_api(self):
+        del self.cluster.switch
+        self.cluster.switch_one = Mock(
+            side_effect=[
+                None,
+                None,
+                RuntimeError("initial web failure"),
+                RuntimeError("still unavailable"),
+                None,
+                None,
+            ]
+        )
+        with self.assertRaisesRegex(RuntimeError, "Incomplete recovery.*web"):
+            self.cluster.deliver(release())
+        self.assertEqual(
+            self.cluster.switch_one.call_args_list,
+            [
+                *(
+                    call(name, release()["images"][name], "duration", "1" * 40)
+                    for name in ORDER
+                ),
+                *(
+                    call(name, self.previous[name], "legacy", "2" * 40)
+                    for name in reversed(ORDER)
+                ),
+            ],
+        )
+        self.verify.assert_called_once_with("https://piano.test", "legacy")
 
     def test_open_demo_must_fail_before_sending_a_password(self):
         from smoke import verify
@@ -62,6 +114,24 @@ class TestDelivery(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "expected 401"):
                 verify("https://cluster.test", "duration")
             self.assertFalse(client.open.call_args.args[0].has_header("Authorization"))
+
+    def test_worker_lost_during_web_rollout_invalidates_the_candidate(self):
+        del self.cluster.switch
+        self.cluster.switch_one = Mock()
+        candidate = release()
+
+        def check(name, image):
+            if name == "worker" and image == candidate["images"]["worker"]:
+                raise RuntimeError("worker lost after rollout")
+
+        self.cluster.check_pods.side_effect = check
+        with self.assertRaisesRegex(RuntimeError, "worker lost after rollout"):
+            self.cluster.deliver(candidate)
+        calls = self.cluster.switch_one.call_args_list
+        self.assertEqual([c.args[0] for c in calls], [*ORDER, *reversed(ORDER)])
+        self.assertEqual(
+            self.verify.call_args_list, [call("https://piano.test", "legacy")] * 2
+        )
 
     def test_mutable_init_image_fails_render(self):
         with patch(
@@ -96,7 +166,7 @@ class TestDelivery(unittest.TestCase):
         self.cluster.job.assert_called_once_with(release(), "migrate")
         self.assertEqual(self.cluster.switch.call_count, 2)
         self.cluster.switch.assert_called_with(
-            self.previous, "legacy", "2" * 40, ("web", "worker", "api")
+            self.previous, "legacy", "2" * 40, ("web", "worker", "api"), restoring=True
         )
 
     def test_rollback_never_runs_migrations_or_seed(self):
@@ -144,6 +214,7 @@ class TestDelivery(unittest.TestCase):
         self.assertEqual(result, IMAGES)
 
     def test_wrong_live_digest_is_a_failure(self):
+        del self.cluster.check_pods
         import json
 
         self.cluster.get = Mock(return_value={"spec": {"replicas": 1}})
