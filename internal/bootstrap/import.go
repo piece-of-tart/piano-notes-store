@@ -18,15 +18,22 @@ import (
 	"piano/internal/seeddata"
 )
 
+// Storage adds metadata checks for already published renditions. Only the
+// importer needs them, so other callers can keep using contracts.Storage.
+type Storage interface {
+	contracts.Storage
+	CheckObject(context.Context, string) error
+}
+
 type importer struct {
 	db       *sql.DB
-	store    contracts.Storage
+	store    Storage
 	server   *market.Server
 	images   *assets.Service
 	metadata seeddata.Metadata
 }
 
-func Import(ctx context.Context, db *sql.DB, store contracts.Storage, root string) error {
+func Import(ctx context.Context, db *sql.DB, store Storage, root string) error {
 	// Serialize imports of the same stable IDs. Rollback releases the
 	// transaction-scoped lock even when a command is interrupted.
 	lock, err := db.BeginTx(ctx, nil)

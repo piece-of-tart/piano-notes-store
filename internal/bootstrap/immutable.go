@@ -25,24 +25,32 @@ func (a *importer) existing(ctx context.Context, seller, id, prefix string, d me
 	if !sameEdition {
 		return true, fmt.Errorf("edition %s belongs to a different publication", id)
 	}
-	return true, verifyOriginals(ctx, a.store, prefix, d)
+	return true, verifyEdition(ctx, a.store, prefix, d)
 }
 
 type reader interface {
 	Get(context.Context, string) ([]byte, error)
+	CheckObject(context.Context, string) error
 }
 
-func verifyOriginals(ctx context.Context, store reader, prefix string, d media.Demo) error {
+func verifyEdition(ctx context.Context, store reader, prefix string, d media.Demo) error {
 	for _, file := range []struct {
 		name string
 		data []byte
 	}{{"score.pdf", d.PDF}, {"score.mid", d.MIDI}} {
 		b, err := store.Get(ctx, prefix+"/"+file.name)
 		if err != nil {
-			return fmt.Errorf("verify %s: %w", file.name, err)
+			return fmt.Errorf("edition %d: verify %s: %w", d.Number, file.name, err)
 		}
 		if !bytes.Equal(b, file.data) {
 			return fmt.Errorf("edition %d: different %s, publish as a new edition", d.Number, file.name)
+		}
+	}
+	// Older releases have no checksums for renditions. Check their presence
+	// without downloading them or replacing already purchased content.
+	for _, name := range []string{"full.json", "preview.json", "preview.png"} {
+		if err := store.CheckObject(ctx, prefix+"/"+name); err != nil {
+			return fmt.Errorf("edition %d: verify %s: %w", d.Number, name, err)
 		}
 	}
 	return nil

@@ -17,6 +17,8 @@ type Storage struct {
 	bucket string
 }
 
+const maxObjectBytes = 64 << 20
+
 func Connect(ctx context.Context, create bool) (*Storage, error) {
 	if os.Getenv("APP_ENV") == "production" {
 		for _, key := range []string{"STORAGE_ADDR", "STORAGE_USER", "STORAGE_PASSWORD", "STORAGE_BUCKET"} {
@@ -61,15 +63,27 @@ func (s *Storage) Put(ctx context.Context, key string, b []byte) error {
 	_, err := s.client.PutObject(ctx, s.bucket, key, bytes.NewReader(b), int64(len(b)), minio.PutObjectOptions{DisableMultipart: true})
 	return err
 }
+
+// CheckObject uses S3 HEAD to reject missing, empty and oversized renditions.
+func (s *Storage) CheckObject(ctx context.Context, key string) error {
+	info, err := s.client.StatObject(ctx, s.bucket, key, minio.StatObjectOptions{})
+	if err != nil {
+		return err
+	}
+	if info.Size <= 0 || info.Size > maxObjectBytes {
+		return errors.New("invalid object size")
+	}
+	return nil
+}
+
 func (s *Storage) Get(ctx context.Context, key string) ([]byte, error) {
 	obj, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
 		return nil, err
 	}
 	defer obj.Close()
-	const max = 64 << 20
-	b, err := io.ReadAll(io.LimitReader(obj, max+1))
-	if len(b) > max {
+	b, err := io.ReadAll(io.LimitReader(obj, maxObjectBytes+1))
+	if len(b) > maxObjectBytes {
 		return nil, errors.New("object too large")
 	}
 	return b, err
