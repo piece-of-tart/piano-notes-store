@@ -65,7 +65,7 @@ func (s *Server) changePieceRequest(ctx context.Context, userID string, v contra
 	return transaction(ctx, s.db, func(tx *sql.Tx) error {
 		// Serialize mutations per account. Check the cap after the conflict
 		// check so retries still succeed even if all 20 slots are taken.
-		if _, err := tx.ExecContext(ctx, "SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE", userID); err != nil {
+		if err := lockActiveUser(ctx, tx, userID); err != nil {
 			return err
 		}
 		if v.ID != "" {

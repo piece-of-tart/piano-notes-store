@@ -56,7 +56,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	}
 }
 
-type endpoint func(http.ResponseWriter, *http.Request) (any, error)
+type endpoint func(http.ResponseWriter, *http.Request, string) (any, error)
 
 func (s *Service) Routes(mux *http.ServeMux, current func(*http.Request) *contracts.User) {
 	register := func(pattern string, seller bool, code int, fn endpoint) {
@@ -74,7 +74,7 @@ func (s *Service) Routes(mux *http.ServeMux, current func(*http.Request) *contra
 			case r.Header.Get("X-Piano-Account") != "" && r.Header.Get("X-Piano-Account") != u.ID:
 				writeError(w, errConflict)
 			default:
-				result, err := fn(w, r)
+				result, err := fn(w, r, u.ID)
 				if err != nil {
 					writeError(w, err)
 					return
@@ -83,17 +83,17 @@ func (s *Service) Routes(mux *http.ServeMux, current func(*http.Request) *contra
 			}
 		})
 	}
-	register("GET /api/assets", false, http.StatusOK, func(_ http.ResponseWriter, r *http.Request) (any, error) {
+	register("GET /api/assets", false, http.StatusOK, func(_ http.ResponseWriter, r *http.Request, _ string) (any, error) {
 		q, err := parseFilter(r.URL.Query())
 		if err != nil {
 			return nil, err
 		}
 		return s.list(r.Context(), q)
 	})
-	register("GET /api/assets/covers", true, http.StatusOK, func(_ http.ResponseWriter, r *http.Request) (any, error) {
+	register("GET /api/assets/covers", true, http.StatusOK, func(_ http.ResponseWriter, r *http.Request, _ string) (any, error) {
 		return s.covers(r.Context())
 	})
-	register("GET /api/assets/{id}", false, http.StatusOK, func(_ http.ResponseWriter, r *http.Request) (any, error) {
+	register("GET /api/assets/{id}", false, http.StatusOK, func(_ http.ResponseWriter, r *http.Request, _ string) (any, error) {
 		id, err := pathID(r)
 		if err != nil {
 			return nil, err
@@ -156,7 +156,7 @@ func parseFilter(p url.Values) (filter, error) {
 	return f, nil
 }
 
-func (s *Service) upload(w http.ResponseWriter, r *http.Request) (any, error) {
+func (s *Service) upload(w http.ResponseWriter, r *http.Request, actor string) (any, error) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxFile+(64<<10))
 	if err := r.ParseMultipartForm(1 << 20); err != nil {
 		var limit *http.MaxBytesError
@@ -189,14 +189,14 @@ func (s *Service) upload(w http.ResponseWriter, r *http.Request) (any, error) {
 		return nil, err
 	}
 	m := metadata{Name: r.PostForm.Get("name"), Alt: r.PostForm.Get("alt")}
-	id, err := s.create(r.Context(), 0, r.PostForm.Get("kind"), m, data)
+	id, err := s.create(r.Context(), actor, 0, r.PostForm.Get("kind"), m, data)
 	if err != nil {
 		return nil, err
 	}
 	return s.get(r.Context(), id)
 }
 
-func (s *Service) update(w http.ResponseWriter, r *http.Request) (any, error) {
+func (s *Service) update(w http.ResponseWriter, r *http.Request, actor string) (any, error) {
 	id, err := pathID(r)
 	if err != nil {
 		return nil, err
@@ -212,7 +212,7 @@ func (s *Service) update(w http.ResponseWriter, r *http.Request) (any, error) {
 		}
 		m = metadata{Name: *input.Name, Alt: *input.Alt}
 	}
-	return s.change(r.Context(), id, action, m)
+	return s.change(r.Context(), actor, id, action, m)
 }
 
 func (s *Service) image(w http.ResponseWriter, r *http.Request) {

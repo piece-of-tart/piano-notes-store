@@ -117,7 +117,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u *contracts.Use
 			return nil, err
 		}
 	}
-	err = transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err = s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		if err := requireCover(ctx, tx, v.Cover); err != nil {
 			return err
 		}
@@ -248,7 +248,7 @@ func (s *Server) transition(w http.ResponseWriter, r *http.Request, u *contracts
 	}
 	id := r.PathValue("id")
 	ctx := r.Context()
-	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.staffTransaction(ctx, u, func(tx *sql.Tx) error {
 		// Lock the work before any version rows. Concurrent approvals must
 		// retire the edition current at the time the lock is acquired.
 		var work, seller, state, root string

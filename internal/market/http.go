@@ -90,7 +90,7 @@ func (s *Server) SimulationEnabled() bool {
 
 type endpoint func(http.ResponseWriter, *http.Request, *contracts.User) (any, error)
 
-func (s *Server) Routes(mux *http.ServeMux) {
+func (s *Server) Routes(mux *http.ServeMux, compare reconcileRegister) {
 	register := func(pattern, role string, fn endpoint) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || !utf8.ValidString(r.URL.Path) {
@@ -109,6 +109,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 				writeError(w, r, loginRequired)
 			case role != "" && role != "user" && user.Role != role:
 				writeError(w, r, forbidden)
+			case role == "admin" && (!matchesAccount(r, user) || (r.Method == http.MethodPost && r.Header.Get("X-Piano-Account") == "")):
+				writeError(w, r, conflict)
 			default:
 				value, err := fn(w, r, user)
 				if err != nil {
@@ -119,6 +121,15 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			}
 		})
 	}
+	register("GET /api/admin/sales", "admin", s.adminSales)
+	register("POST /api/admin/sales", "admin", s.adminSales)
+	register("GET /api/admin/events", "admin", s.adminEvents)
+	register("POST /api/admin/reconcile", "admin", s.adminReconcile(compare))
+	register("GET /api/admin/users", "admin", s.adminUsers)
+	register("POST /api/admin/users/{id}", "admin", s.adminUpdateUser)
+	register("GET /api/admin/orders", "admin", s.adminOrders)
+	register("POST /api/admin/orders/{id}/cancel", "admin", s.adminCancelOrder)
+	register("GET /api/admin/analytics", "admin", s.adminAnalytics)
 	register("GET /api/editorial", "", s.content)
 	register("POST /api/editorial", "moderator", s.publish)
 	register("POST /api/editorial/{kind}/{slug}/rollback", "moderator", s.rollback)

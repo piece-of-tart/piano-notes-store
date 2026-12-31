@@ -1,4 +1,33 @@
 {
+  "AdminUsers": {
+    "items":[{"id":"u1","email":"owner@example.org","name":"Алина","role":"admin","disabled":false,"seeded":false}],
+    "page":1,"total":1
+  },
+  "AdminAccessChange": {"role":"seller","disabled":false,"previousRole":"buyer","previousDisabled":false},
+  "AdminOrders": {
+    "items":[{
+      "id":"a31a4ac7-21e0-4844-9c75-77d42242feb1","scoreId":"10000000-0000-4000-8000-000000000001",
+      "title":"Лунная дорожка","composer":"Автор","buyerEmail":"reader@example.org","sellerEmail":"seller@example.org",
+      "amount":29000,"currency":"RUB","status":"paid","createdAt":"2026-03-01T10:00:00Z","paidAt":"2026-03-01T10:01:00Z"
+    }],
+    "page":1,"total":1
+  },
+  "AdminCancellation": {"reason":"По просьбе покупателя"},
+  "AdminSales": {"paused":true,"simulationEnabled":true},
+  "AdminSalesChange": {"paused":true,"previousPaused":false},
+  "AdminAnalytics": {
+    "gross":29000,"paid":1,"buyers":1,"created":1,"pending":0,"cancelled":0,
+    "days":[{"date":"2026-03-01","gross":29000,"paid":1}],
+    "top":[{"scoreId":"10000000-0000-4000-8000-000000000001","title":"Лунная дорожка","units":1,"gross":29000}]
+  },
+  "Reconciliation": {
+    "from":"2026-03-01T00:00:00Z","until":"2026-03-02T00:00:00Z","orders":1,"rows":1,"matched":0,
+    "issues":[{"kind":"amount_mismatch","row":2,"orderId":"a31a4ac7-21e0-4844-9c75-77d42242feb1"}]
+  },
+  "AdminEvents": {
+    "items":[{"id":"1","actor":"owner@example.org","action":"sales.pause","target":"sales","detail":"Создание новых заказов приостановлено.","createdAt":"2026-03-01T12:00:00Z"}],
+    "page":1,"total":1
+  },
   "SalesStatus": {"paused":false},
   "FavoriteChange": {"action":"add","scoreIds":["10000000-0000-4000-8000-000000000001"]},
   "PieceRequest": {"id":"a31a4ac7-21e0-4844-9c75-77d42242feb1","title":"Утренний туман","artist":"Иван Лисов","level":1},

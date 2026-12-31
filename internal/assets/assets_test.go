@@ -7,7 +7,6 @@ import (
 	"encoding/binary"
 	"image"
 	"image/png"
-	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -93,26 +92,8 @@ func TestAssetRequestGuards(t *testing.T) {
 
 func TestAssetUploadRejectsDisguisedContent(t *testing.T) {
 	t.Parallel()
-	var b bytes.Buffer
-	form := multipart.NewWriter(&b)
-	for k, v := range map[string]string{"kind": "cover", "name": "Example"} {
-		if err := form.WriteField(k, v); err != nil {
-			t.Fatal(err)
-		}
-	}
-	file, err := form.CreateFormFile("file", "image.png")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := file.Write([]byte("<svg/>")); err != nil {
-		t.Fatal(err)
-	}
-	if err := form.Close(); err != nil {
-		t.Fatal(err)
-	}
-	req := httptest.NewRequest("POST", "/api/assets", &b)
-	req.Header.Set("Content-Type", form.FormDataContentType())
-	if _, err := New(nil, nil).upload(httptest.NewRecorder(), req); err != errImage {
+	req := uploadRequest(t, []byte("<svg/>"))
+	if _, err := New(nil, nil).upload(httptest.NewRecorder(), req, "moderator"); err != errImage {
 		t.Fatalf("invalid upload: %v", err)
 	}
 }

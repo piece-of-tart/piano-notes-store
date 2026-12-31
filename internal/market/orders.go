@@ -21,10 +21,7 @@ const readPause = "SELECT sales_paused FROM market_settings WHERE singleton"
 // SetSalesPaused takes the same row lock as new checkouts in exclusive mode.
 // When the update commits, no earlier checkout can still insert a new order.
 func (s *Server) SetSalesPaused(ctx context.Context, paused bool) error {
-	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO market_settings(singleton,sales_paused) VALUES (true,$1)
-		ON CONFLICT (singleton) DO UPDATE SET sales_paused=EXCLUDED.sales_paused`, paused)
-	return err
+	return s.changeSales(ctx, "", paused, nil)
 }
 
 func (s *Server) SalesPaused(ctx context.Context) (bool, error) {
@@ -103,7 +100,7 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request, u *contract
 	err := transaction(ctx, s.db, func(tx *sql.Tx) error {
 		// Serialize checkouts for this buyer only. Idempotency survives both
 		// a retry of the same key and opening two tabs with different keys.
-		if _, err := tx.ExecContext(ctx, "SELECT id FROM users WHERE id=$1 FOR NO KEY UPDATE", u.ID); err != nil {
+		if err := lockActiveUser(ctx, tx, u.ID); err != nil {
 			return err
 		}
 		var scoreID string

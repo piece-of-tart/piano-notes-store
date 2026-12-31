@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	Current = 5
+	Current = 6
 	// Only the importer can open the unvalidated pilot database. It supplies
 	// the cover IDs needed by the next migration.
 	ImportVersion = 3

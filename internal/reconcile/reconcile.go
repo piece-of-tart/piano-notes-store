@@ -17,28 +17,12 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"piano/contracts"
 )
 
-type Report struct {
-	From    time.Time `json:"from"`
-	Until   time.Time `json:"until"`
-	Orders  int       `json:"orders"`
-	Rows    int       `json:"rows"`
-	Matched int       `json:"matched"`
-	Issues  []Issue   `json:"issues"`
-}
-
-// Row is the CSV record number, with the header at 1. OrderID appears
-// only for an order present in the database. No CSV data is echoed.
-type Issue struct {
-	Kind    string `json:"kind"`
-	Row     int    `json:"row,omitempty"`
-	OrderID string `json:"orderId,omitempty"`
-}
-
-func (r Report) OK() bool {
-	return r.From.Before(r.Until) && len(r.Issues) == 0 && r.Matched == r.Orders && r.Matched == r.Rows
-}
+type Report = contracts.Reconciliation
+type Issue = contracts.ReconciliationIssue
 
 type purchase struct {
 	amount   int64
@@ -71,8 +55,11 @@ func Compare(ctx context.Context, db *sql.DB, from, until time.Time, input io.Re
 		return Report{}, errors.New("не удалось прочитать оплаченные заказы")
 	}
 	report.Orders = len(orders)
-	if err := report.compareCSV(ctx, orders, input); err != nil {
-		return Report{}, err
+	if err := compareCSV(ctx, &report, orders, input); err != nil {
+		if ctx.Err() != nil {
+			return Report{}, ctx.Err()
+		}
+		return Report{}, contracts.InvalidRegister(err.Error())
 	}
 	return report, nil
 }
@@ -98,7 +85,7 @@ func load(ctx context.Context, db *sql.DB, from, until time.Time) (map[string]pu
 	return orders, rows.Err()
 }
 
-func (r *Report) compareCSV(ctx context.Context, orders map[string]purchase, input io.Reader) error {
+func compareCSV(ctx context.Context, r *Report, orders map[string]purchase, input io.Reader) error {
 	reader := csv.NewReader(input)
 	reader.FieldsPerRecord = 3
 	header, err := reader.Read()

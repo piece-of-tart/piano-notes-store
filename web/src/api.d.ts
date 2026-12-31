@@ -4,6 +4,392 @@
  */
 
 export interface paths {
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List accounts by email, name, ID or role */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["AdminPage"];
+                    q?: components["parameters"]["AdminQuery"];
+                    role?: components["schemas"]["AccountRole"];
+                };
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUsers"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change access and revoke all sessions of the affected account */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Expected signed-in user ID. Missing or stale values return 409. The session determines access. */
+                    "X-Piano-Account": components["parameters"]["SignedInAccount"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminAccessChange"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUser"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all orders with optional creation interval (from inclusive and until exclusive, up to 366 days) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["AdminPage"];
+                    q?: components["parameters"]["AdminQuery"];
+                    status?: components["schemas"]["OrderStatus"];
+                    from?: string;
+                    until?: string;
+                };
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminOrders"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a pending simulated order with a recorded reason */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Expected signed-in user ID. Missing or stale values return 409. The session determines access. */
+                    "X-Piano-Account": components["parameters"]["SignedInAccount"];
+                };
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminCancellation"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminOrder"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the manual pause and checkout simulator state */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSales"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        /** Set the manual pause for new checkouts */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    /** @description Expected signed-in user ID. Missing or stale values return 409. The session determines access. */
+                    "X-Piano-Account": components["parameters"]["SignedInAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminSalesChange"];
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSales"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales and order metrics for the selected period */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Inclusive start */
+                    from: components["parameters"]["ReportStart"];
+                    /** @description Exclusive end within 366 days */
+                    until: components["parameters"]["ReportEnd"];
+                };
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminAnalytics"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare a UTF-8 register of gross payments up to 2 MiB with paid orders */
+        post: {
+            parameters: {
+                query: {
+                    /** @description Inclusive start */
+                    from: components["parameters"]["ReportStart"];
+                    /** @description Exclusive end within 366 days */
+                    until: components["parameters"]["ReportEnd"];
+                };
+                header: {
+                    /** @description Expected signed-in user ID. Missing or stale values return 409. The session determines access. */
+                    "X-Piano-Account": components["parameters"]["SignedInAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "text/csv": string;
+                };
+            };
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Reconciliation"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List administrative changes newest first */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["AdminPage"];
+                };
+                header?: {
+                    /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
+                    "X-Piano-Account"?: components["parameters"]["CurrentAccount"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminEvents"];
+                    };
+                };
+                default: components["responses"]["Error"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/register": {
         parameters: {
             query?: never;
@@ -2033,8 +2419,108 @@ export interface components {
             id: string;
             name: string;
             email: string;
+            role: components["schemas"]["AccountRole"];
+        };
+        /** @enum {unknown} */
+        AccountRole: "buyer" | "seller" | "moderator" | "admin";
+        AdminUser: components["schemas"]["User"] & {
+            disabled: boolean;
+            seeded: boolean;
+        };
+        AdminAccessChange: {
+            role: components["schemas"]["AccountRole"];
+            disabled: boolean;
+            previousRole: components["schemas"]["AccountRole"];
+            previousDisabled: boolean;
+        };
+        AdminOrder: {
+            id: string;
+            scoreId: string;
+            title: string;
+            composer: string;
+            buyerEmail: string;
+            sellerEmail: string;
+            amount: number;
             /** @enum {unknown} */
-            role: "buyer" | "seller" | "moderator";
+            currency: "RUB";
+            status: components["schemas"]["OrderStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            paidAt?: string;
+        };
+        AdminCancellation: {
+            reason: string;
+        };
+        AdminEvent: {
+            id: string;
+            actor: string;
+            action: string;
+            target: string;
+            detail: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdminSales: {
+            paused: boolean;
+            simulationEnabled: boolean;
+        };
+        AdminSalesChange: {
+            paused: boolean;
+            previousPaused: boolean;
+        };
+        /** @description Gross sales in kopecks by purchase time. Order counts by creation time and current status. */
+        AdminAnalytics: {
+            gross: number;
+            paid: number;
+            buyers: number;
+            created: number;
+            pending: number;
+            cancelled: number;
+            top: {
+                scoreId: string;
+                title: string;
+                units: number;
+                gross: number;
+            }[];
+            days: {
+                /** Format: date */
+                date: string;
+                gross: number;
+                paid: number;
+            }[];
+        };
+        Reconciliation: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            until: string;
+            orders: number;
+            rows: number;
+            matched: number;
+            issues: {
+                /** @enum {unknown} */
+                kind: "duplicate" | "missing_in_db" | "missing_in_csv" | "amount_mismatch" | "currency_mismatch";
+                row?: number;
+                orderId?: string;
+            }[];
+        };
+        /** @enum {unknown} */
+        OrderStatus: "pending" | "paid" | "failed" | "cancelled";
+        AdminUsers: {
+            items: components["schemas"]["AdminUser"][];
+            page: number;
+            total: number;
+        };
+        AdminOrders: {
+            items: components["schemas"]["AdminOrder"][];
+            page: number;
+            total: number;
+        };
+        AdminEvents: {
+            items: components["schemas"]["AdminEvent"][];
+            page: number;
+            total: number;
         };
         Credentials: {
             name?: string;
@@ -2252,8 +2738,7 @@ export interface components {
             amount: number;
             /** @enum {unknown} */
             currency: "RUB";
-            /** @enum {unknown} */
-            status: "pending" | "paid" | "failed" | "cancelled";
+            status: components["schemas"]["OrderStatus"];
             createdAt: string;
             paymentUrl: string;
         };
@@ -2345,6 +2830,12 @@ export interface components {
         };
     };
     parameters: {
+        AdminPage: number;
+        AdminQuery: string;
+        /** @description Inclusive start */
+        ReportStart: string;
+        /** @description Exclusive end within 366 days */
+        ReportEnd: string;
         Id: string;
         /** @description Expected user ID or guest for anonymous access. A mismatch returns 409. Authorization always uses the session. */
         CurrentAccount: string;

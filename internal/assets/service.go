@@ -128,7 +128,7 @@ func (s *Service) Seed(ctx context.Context, id int, name, kind string, data []by
 	if err != nil || exists {
 		return err
 	}
-	_, err = s.create(ctx, id, kind, metadata{Name: name}, data)
+	_, err = s.create(ctx, "", id, kind, metadata{Name: name}, data)
 	return err
 }
 
@@ -169,7 +169,19 @@ func (s *Service) verifySeed(ctx context.Context, id int) (bool, error) {
 	return true, nil
 }
 
-func (s *Service) create(ctx context.Context, id int, kind string, m metadata, data []byte) (int, error) {
+// A moderator's role or access may change while a request uploads its files.
+// Keep the account locked only during the database mutation, never during I/O.
+func lockModerator(ctx context.Context, tx *sql.Tx, actor string) error {
+	var id string
+	err := tx.QueryRowContext(ctx, `
+		SELECT id FROM users WHERE id=$1 AND role='moderator' AND NOT disabled FOR SHARE`, actor).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errDenied
+	}
+	return err
+}
+
+func (s *Service) create(ctx context.Context, actor string, id int, kind string, m metadata, data []byte) (int, error) {
 	if !validKind(kind) {
 		return 0, errKind
 	}
@@ -199,6 +211,9 @@ func (s *Service) create(ctx context.Context, id int, kind string, m metadata, d
 	args := []any{kind, m.Name, m.Alt, files[0].key, src.checksum, len(data), src.width, src.height}
 	const insert = "INSERT INTO media_assets(kind,name,alt,original_key,checksum,size,width,height"
 	if id == 0 {
+		if err := lockModerator(ctx, tx, actor); err != nil {
+			return 0, err
+		}
 		err = tx.QueryRowContext(ctx, insert+`) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`, args...).Scan(&id)
 	} else {
 		// Concurrent initial seeds can race the existence check. Only the
