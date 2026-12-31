@@ -1,0 +1,125 @@
+Контрольные прогоны 31 декабря 2026 года, локальный Linux/amd64.
+Выборки вывода. Повторяющиеся строки и коды цвета опущены.
+
+git clone --no-local из отдельного локального снимка 19fab1ad05a9297f801ac63ddb47b17007604c02.
+Проверена ревизия приложения до добавления отдельного покрытия процессов и ShellCheck.
+make deps tools security-tools infra-tools
+make ci
+OpenAPI examples match schemas
+All matched files use Prettier code style!
+0 issues.
+ok  	piano/internal/checkout	0.002s
+ok  	piano/internal/httpguard	0.002s
+ok  	piano/internal/market	0.016s
+ok  	piano/internal/migrations	0.002s
+      Tests  262 passed (262)
+ok  	piano/internal/checkout	1.008s
+ok  	piano/internal/httpguard	1.008s
+ok  	piano/internal/market	1.068s
+ok  	piano/internal/migrations	1.007s
+ok  	piano/internal/checkout	0.012s	coverage: 100.0% of statements
+ok  	piano/internal/httpguard	0.011s	coverage: 100.0% of statements
+ok  	piano/internal/market	0.023s	coverage: 22.3% of statements
+ok  	piano/internal/migrations	0.002s	coverage: 19.8% of statements
+total:							(statements)		34.8%
+Lines        : 23.35% ( 1138/4872 )
+fuzz: elapsed: 15s, execs: 1116623 (107093/sec), new interesting: 4 (total: 53)
+fuzz: elapsed: 16s, execs: 1116623 (0/sec), new interesting: 4 (total: 53)
+No vulnerabilities found.
+found 0 vulnerabilities
+6:32AM INF no leaks found
+Success! 4 passed, 0 failed.
+Success! 1 passed, 0 failed.
+Summary: 13 resources found parsing stdin - Valid: 13, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 4 resources found parsing stdin - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 3 resources found parsing stdin - Valid: 3, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 9 resources found parsing stdin - Valid: 9, Invalid: 0, Errors: 0, Skipped: 0
+Ran 9 tests in 0.163s
+Summary: 71 resources found in 4 files - Valid: 71, Invalid: 0, Errors: 0, Skipped: 0
+Ran 11 tests in 0.013s
+Ran 16 tests in 0.093s
+      Tests  1 passed (1)
+ok  	piano/internal/market	95.989s
+ok  	piano/internal/migrations	1.437s
+ok  	piano/tests/api	20.249s
+Smoke passed: nginx, SPA routes, catalog, article, image, internal paths
+  442 passed (9.0m)
+
+После добавления отчётов раздельного покрытия, код 3ebc105.
+make integration smoke restore-sandbox
+make e2e E2E_ARGS=admin.spec.ts
+ok  	piano/internal/assets	0.978s	coverage: 53.9% of statements
+ok  	piano/internal/market	92.646s	coverage: 79.8% of statements
+ok  	piano/internal/migrations	0.407s	coverage: 77.9% of statements
+ok  	piano/tests/api	33.000s	coverage: [no statements]
+Coverage .local/coverage-integration/qa13691286210044742015/packages.html
+total:							(statements)		48.3%
+Coverage .local/coverage-integration/qa13691286210044742015/services.html
+total:							(statements)		69.7%
+Smoke passed: nginx, SPA routes, catalog, article, image, internal paths
+  12 passed (12.7s)
+
+Три повтора unit с перемешиванием и две пересборки. Сравнение SHA-256 всех выходных файлов.
+go test -shuffle=on -count=3 -race ./cmd/... ./contracts/... ./internal/...
+make production
+Confirmed reproducibility for 451 files
+
+Независимая сверка Git-объектов исходных PDF и MIDI.
+bf2b06a internal/media vs 3ebc105 seed/editions — 474 matching blobs
+
+Повторный полный прогон из рабочего дерева с профилем двух ВМ, проверкой границ Go и ShellCheck. Верификация Terraform в этом запуске статическая.
+make debug ci
+OpenAPI examples match schemas
+All matched files use Prettier code style!
+Go process and domain dependencies verified
+0 issues.
+ok  	piano/internal/checkout	(cached)
+ok  	piano/internal/httpguard	(cached)
+ok  	piano/internal/market	(cached)
+ok  	piano/internal/migrations	(cached)
+      Tests  262 passed (262)
+ok  	piano/internal/checkout	(cached)	coverage: 100.0% of statements
+ok  	piano/internal/httpguard	(cached)	coverage: 100.0% of statements
+ok  	piano/internal/market	(cached)	coverage: 22.3% of statements
+ok  	piano/internal/migrations	(cached)	coverage: 19.8% of statements
+total:							(statements)		34.8%
+Lines        : 23.35% ( 1138/4872 )
+fuzz: elapsed: 15s, execs: 1044408 (166049/sec), new interesting: 3 (total: 61)
+fuzz: elapsed: 16s, execs: 1044408 (0/sec), new interesting: 3 (total: 61)
+No vulnerabilities found.
+found 0 vulnerabilities
+6:50AM INF no leaks found
+ShellCheck - shell script analysis tool
+All checks passed!
+Success! 4 passed, 0 failed.
+Success! 1 passed, 0 failed.
+Summary: 13 resources found parsing stdin - Valid: 13, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 4 resources found parsing stdin - Valid: 4, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 3 resources found parsing stdin - Valid: 3, Invalid: 0, Errors: 0, Skipped: 0
+Summary: 9 resources found parsing stdin - Valid: 9, Invalid: 0, Errors: 0, Skipped: 0
+Ran 9 tests in 0.177s
+Summary: 71 resources found in 4 files - Valid: 71, Invalid: 0, Errors: 0, Skipped: 0
+Ran 11 tests in 0.018s
+Ran 16 tests in 0.102s
+      Tests  1 passed (1)
+ok  	piano/internal/market	95.507s	coverage: 79.8% of statements
+ok  	piano/internal/migrations	0.420s	coverage: 77.9% of statements
+ok  	piano/tests/api	33.992s	coverage: [no statements]
+Coverage .local/coverage-integration/qa12555886308053448005/packages.html
+total:							(statements)		48.3%
+Coverage .local/coverage-integration/qa12555886308053448005/services.html
+total:							(statements)		69.7%
+Smoke passed: nginx, SPA routes, catalog, article, image, internal paths
+  442 passed (8.8m)
+
+Проверка с тремя новыми тестами профиля ВМ и обновлённым workflow.
+make infra-check security
+All checks passed!
+Success! 4 passed, 0 failed.
+Success! 1 passed, 0 failed.
+Ran 9 tests in 0.164s
+Ran 14 tests in 0.022s
+Ran 16 tests in 0.101s
+No vulnerabilities found.
+found 0 vulnerabilities
+7:02AM INF no leaks found

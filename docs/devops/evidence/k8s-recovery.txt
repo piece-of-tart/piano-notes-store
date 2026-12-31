@@ -1,0 +1,273 @@
+Проверка восстановления Pianoforma, 31.12.2026
+Локальный k3d-pianoforma-verify-1231, два узла на одном физическом хосте.
+Источник pianoforma. Очереди обработки пусты. На время копирования
+Deployment api и worker уменьшены с 2 и 1 реплик до нуля.
+После снятия копии оба Deployment вернулись к исходному числу реплик.
+
+Выборка вывода deploy/ops/recovery.py backup
+Recording running storage image pianoforma-registry-1231:5000/pianoforma/storage@sha256:3e3ba97f8c2c59c6cee27d3249f76e515512090b5a14c37d4835237b94e02c05
+Verified backup {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+backup.json SHA-256 986af8d0775915a7d1d51dfc1685569474d1e0f5f9e092335f6649b1669557d6
+deployment "worker" successfully rolled out
+deployment "api" successfully rolled out
+
+Снимок 2026-12-31T03:16:09.403355+00:00
+Версия схемы 5. Проверяется сортировка duration.
+Образ хранилища остался от первой установки. Его digest проверен отдельно.
+SHA-256 таблиц и последовательностей public
+878737e2308e01584d2dc98ffe00f5025ea1c4a0ef45fb9adfc93b2ad67b7ed7
+SHA-256 db.dump
+ac9f9baadb404b6bed34efed9884bab0607a57d6b6ff4d5ed71e047efdd1816e
+SHA-256 objects.tar
+b7b2264e185013825c0a5723e6dc83faf9ce4534f5f3c34a884c45f47c100c4f
+
+Выборка вывода deploy/ops/recovery.py restore
+Created private namespace pianoforma-recovery-962761a0b900 UID ed82785a-9b74-4ca8-b6dc-ef36d3617bd3
+Verified tables, sequences, objects and PVCs {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+Verified tables, sequences, objects and PVCs {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+API replacement api-8969cd864-dtlvq HTTP probes 5 failed 0
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Две проверки таблиц и объектов выполнены до и после последовательного
+перезапуска StatefulSet db и storage. Обе проверки сравнивали UID и привязки
+томов копии, включая побайтовые суммы данных и метаданных S3.
+Количество файлов по find /storage/data /storage/meta -type f | wc -l
+7252
+
+Выборка kubectl get pod,pvc -o wide после замены одной реплики API
+api-8969cd864-2dxvp    1/1 Running  k3d-pianoforma-verify-1231-agent-0
+api-8969cd864-f8g8n    1/1 Running  k3d-pianoforma-verify-1231-server-0
+db-0                   1/1 Running  k3d-pianoforma-verify-1231-agent-0
+storage-0              1/1 Running  k3d-pianoforma-verify-1231-agent-0
+web-6ff64dd4cb-5z6xw   1/1 Running  k3d-pianoforma-verify-1231-agent-0
+web-6ff64dd4cb-gfhf6   1/1 Running  k3d-pianoforma-verify-1231-server-0
+
+Исходный PVC database-db-0    pvc-65cda401-2897-4a53-948c-dc51656be87e
+Исходный PVC objects-storage-0 pvc-dbc2344c-09cc-4395-961a-dd1bfdf01e72
+Копия database-db-0           pvc-2aebb940-d8b3-4ef5-a243-39bec94a78e4 Bound 10Gi RWO local-path
+Копия objects-storage-0       pvc-2bca8874-9d45-4c4d-a97a-3d7220e9d3b7 Bound 30Gi RWO local-path
+kubectl get ingress
+No resources found in pianoforma-recovery-962761a0b900 namespace.
+
+Подтверждение покупки и изображения в копии, транзакция READ ONLY.
+SELECT u.role, u.seeded, p.score_id, o.status, s.cover, v.checksum AS small_sha256
+FROM purchases p JOIN users u ON u.id=p.buyer_id JOIN orders o ON o.id=p.order_id
+JOIN scores s ON s.id=p.score_id JOIN media_variants v ON v.asset_id=s.cover AND v.name='small'
+WHERE u.seeded AND u.role='buyer' AND p.score_id='10000000-0000-4000-8000-000000000001';
+buyer | t | 10000000-0000-4000-8000-000000000001 | paid | 2 | 98d08e61c132b1563142645700fa62f9c1decb9f33c71225344d2987e5532d52
+
+SHA-256 из хранилища восстановленной версии соответствует ранее проверенному файлу покупки
+7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9  /storage/data/scores/demo/10000000-0000-4000-8000-000000000001/full.json
+
+HTTP через nginx внутри закрытой копии, без авторизации
+GET /api/scores/10000000-0000-4000-8000-000000000001
+{'id': '10000000-0000-4000-8000-000000000001', 'cover': 2}
+GET /media/images/2/small | sha256sum
+98d08e61c132b1563142645700fa62f9c1decb9f33c71225344d2987e5532d52  -
+GET /api/media/10000000-0000-4000-8000-000000000001/full.json
+HTTP/1.1 403 Forbidden
+
+В демоданных не было покупки прежней редакции с последующей публикацией новой.
+Вход от имени покупателя в копии не выполнялся. Прерывание работы ВМ,
+переключение данных между узлами и восстановление самого K3s не проверялись.
+
+После сверки имени, метки и UID удалена только копия.
+namespace "pianoforma-recovery-962761a0b900" deleted
+Итоговый kubectl get deploy/api deploy/worker в исходном namespace pianoforma
+NAME     READY   UP-TO-DATE   AVAILABLE   AGE
+api      2/2     2            2           6m55s
+worker   1/1     1            1           6m55s
+
+Повторная проверка с распределением подов и сменой редакции, 31.12.2026
+Кластер k3d-pianoforma-verify-1231 по-прежнему локальный и одноразовый.
+Ревизия тестового релиза 1d23bbcff9762a2c922ffac356b981b7de6cde20, схема 5.
+На входе проверены ревизия, feature и образы трёх Deployments.
+Проверено размещение через topologySpreadConstraints с DoNotSchedule.
+Внешнее зеркало Registry при этой проверке не использовалось.
+
+Снимок исходных данных 2026-12-31T03:25:02.380377+00:00
+Verified backup {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+backup.json SHA-256 040099a3a8131d0abcf01ae540cc55686d1a0ce576badac36c7faf996c8c25e8
+deployment "worker" successfully rolled out
+deployment "api" successfully rolled out
+
+Восстановление исходного снимка в отдельный namespace
+Created private namespace pianoforma-recovery-b15dbd84ae24 UID caf8bf7b-1cdd-43d4-a1fb-37e0845aad13
+Verified tables, sequences, objects and PVCs {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+Verified tables, sequences, objects and PVCs {'editions': 237, 'images': 265, 'purchases': 1, 'purchases_before_update': 0}
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+API replacement api-74c7954d86-h8bw5 HTTP probes 5 failed 0
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Выпуск второй редакции через API только в копии b15dbd84ae24
+В копии запущен временный worker. Тестовый продавец отправил новую редакцию
+произведения №1 с обложкой 3 и исходными файлами seed/editions/scores/01.pdf
+и 01.mid. Тестовый модератор одобрил её. Смена редакции произошла только
+в изолированной копии. В исходном каталоге сохранилась прежняя публикация.
+Интерфейсы POST /api/scores, POST /api/scores/{id}/submit и POST /api/scores/{id}/approve.
+New edition cafcfb09-8b66-4c21-98d2-0e0111fc3df6 state processing
+Worker ready
+Transition submit in_review
+Transition approve published
+Purchased edition 10000000-0000-4000-8000-000000000001 unlisted cover 2
+New edition cafcfb09-8b66-4c21-98d2-0e0111fc3df6 published cover 3
+Guest GET old edition 404, guest GET old full.json 403
+Buyer GET new full.json 403, buyer GET new PDF link 403
+Buyer GET old full.json 200 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+Buyer GET old PDF 200 6a071519d7bcb8a6ddef239f254b89d047ef8652692067178decdd2d551072d7
+Cover 2 small HTTP 200 98d08e61c132b1563142645700fa62f9c1decb9f33c71225344d2987e5532d52
+Cover 3 small HTTP 200 f55b9e4c4592f9ec3693d9b49a8db0375d8990411efcf4e2e0a586c4c423e6ff
+Verified backup {'editions': 238, 'images': 265, 'purchases': 1, 'purchases_before_update': 1}
+backup.json SHA-256 b12438544bdaec31a39e2b08e19760b37ca0b2178702cdc24228e7e0a66e07ac
+
+Снимок копии с новой редакцией 2026-12-31T03:26:35.317216+00:00
+После остановки API и worker применены те же проверки, включая требование
+наличия покупки прежней версии. Один заказ оплачен до смены редакции.
+SHA-256 таблиц и последовательностей public
+1c99b9763ba7808ed3519bfffd9be5f3a59897cdfee63b78d38c8df754c17987
+SHA-256 db.dump
+c089483662f65d5bb65a471e3cd545864104c02ea9432425d8349e798ddc6a82
+SHA-256 objects.tar
+d01c8f8f23d9ba5c6f00addfd51c8505b49f94c467528173b0828e3b45adad13
+
+Первое восстановление снимка с новой редакцией
+Created private namespace pianoforma-recovery-cfff9eb5f06c UID 621a78ff-1887-44ae-b170-cac5cb5f90e9
+Verified tables, sequences, objects and PVCs {'editions': 238, 'images': 265, 'purchases': 1, 'purchases_before_update': 1}
+Verified tables, sequences, objects and PVCs {'editions': 238, 'images': 265, 'purchases': 1, 'purchases_before_update': 1}
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+API replacement api-74c7954d86-qvz4g HTTP probes 5 failed 1
+RuntimeError: Request failures during API replacement
+
+Во время удаления пода через Eviction nginx получил отказ соединения с API.
+Одна из пяти проб завершилась с 502. Сценарий вернул код 1.
+Выборка из kubectl logs pod/web-6c767f6698-2v8sh --timestamps
+2026-12-31T03:27:07.273046406Z 2026/12/31 03:27:07 [error] 22#22: *24 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: _, request: "GET /api/scores?limit=1 HTTP/1.1", upstream: "http://10.43.88.180:8080/api/scores?limit=1", host: "127.0.0.1:37637"
+2026-12-31T03:27:07.273062376Z {"method":"GET","status":502,"request_id":"","seconds":0.000,"bytes":150}
+
+Сверка записей двух версий через транзакцию READ ONLY и проверка прав через API.
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                                  NOMINATED NODE   READINESS GATES
+pod/api-74c7954d86-2tjdw   1/1     Running   0          4s    10.42.0.71   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+pod/api-74c7954d86-s4whc   1/1     Running   0          13s   10.42.1.60   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/db-0                   1/1     Running   0          18s   10.42.1.58   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/storage-0              1/1     Running   0          16s   10.42.1.59   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/web-6c767f6698-2v8sh   1/1     Running   0          13s   10.42.1.61   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/web-6c767f6698-v8zhp   1/1     Running   0          13s   10.42.0.70   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/database-db-0       Bound    pvc-0456dd98-0a3e-405d-8194-61b31338c475   10Gi       RWO            local-path     <unset>                 28s   Filesystem
+persistentvolumeclaim/objects-storage-0   Bound    pvc-3b048baf-2166-48d1-a854-136cdf59d22a   30Gi       RWO            local-path     <unset>                 28s   Filesystem
+BEGIN
+                  id                  |               work_id                |   state   | cover | buyer_order
+--------------------------------------+--------------------------------------+-----------+-------+-------------
+ 10000000-0000-4000-8000-000000000001 | 10000000-0000-4000-8000-000000000001 | unlisted  |     2 | paid
+ cafcfb09-8b66-4c21-98d2-0e0111fc3df6 | 10000000-0000-4000-8000-000000000001 | published |     3 | none
+(2 rows)
+
+COMMIT
+7277
+Git SHA 1d23bbcff9762a2c922ffac356b981b7de6cde20 — web и api, DoNotSchedule
+Purchased edition 10000000-0000-4000-8000-000000000001 unlisted cover 2
+New edition cafcfb09-8b66-4c21-98d2-0e0111fc3df6 published cover 3
+Guest GET old edition 404, guest GET old full.json 403
+Buyer GET new full.json 403, buyer GET new PDF link 403
+Buyer GET old full.json 200 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+Buyer GET old PDF 200 6a071519d7bcb8a6ddef239f254b89d047ef8652692067178decdd2d551072d7
+Cover 2 small HTTP 200 98d08e61c132b1563142645700fa62f9c1decb9f33c71225344d2987e5532d52
+Cover 3 small HTTP 200 f55b9e4c4592f9ec3693d9b49a8db0375d8990411efcf4e2e0a586c4c423e6ff
+
+Контрольный прогон того же снимка после изменения жизненного цикла подов
+На API и web добавлен lifecycle.preStop.sleep на 5 секунд. Пауза оставляет
+процесс доступным на время обновления маршрутизации. Контрольные суммы
+архива и образы прежние. Использована новая копия с чистыми PVC.
+backup.json SHA-256 b12438544bdaec31a39e2b08e19760b37ca0b2178702cdc24228e7e0a66e07ac
+Created private namespace pianoforma-recovery-7b494b2a6ec8 UID 9c32712d-3eff-4a2f-a683-a51ffba458a5
+Verified tables, sequences, objects and PVCs {'editions': 238, 'images': 265, 'purchases': 1, 'purchases_before_update': 1}
+Verified tables, sequences, objects and PVCs {'editions': 238, 'images': 265, 'purchases': 1, 'purchases_before_update': 1}
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+API replacement api-5d59db4bdc-2snvh HTTP probes 7 failed 0
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+Дополнительная серия вытеснений в той же изолированной копии.
+Перед каждым вытеснением проверены две готовые реплики и разрешение PDB
+на прерывание одной. После каждого вытеснения проверены сохранность второй
+реплики, новый UID, завершение rollout и размещение на двух узлах.
+В фоновом потоке отправлялся GET /api/scores?limit=1 через локальный
+port-forward к web с интервалом 0,1 с между ответом и следующим запросом.
+Проверялись HTTP 200 и непустая выдача. Показатель HTTP probes в строках
+API replacement относится к дополнительным пробам самой команды restore.
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+web preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+API replacement api-5d59db4bdc-5pcx7 HTTP probes 8 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 1 background HTTP probes so far {200: 95}
+API replacement api-5d59db4bdc-nnzz7 HTTP probes 5 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 2 background HTTP probes so far {200: 181}
+API replacement api-5d59db4bdc-cb9gz HTTP probes 4 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 3 background HTTP probes so far {200: 267}
+API replacement api-5d59db4bdc-5p8cb HTTP probes 5 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 4 background HTTP probes so far {200: 354}
+API replacement api-5d59db4bdc-v8cl2 HTTP probes 6 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 5 background HTTP probes so far {200: 434}
+API replacement api-5d59db4bdc-ppqms HTTP probes 7 failed 0
+api preStop 5 s DoNotSchedule nodes ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Series 6 background HTTP probes so far {200: 523}
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+Final background HTTP probes {200: 524}
+
+После первичной проверки и шести дополнительных вытеснений API
+выполнен повторный вход покупателя. В его библиотеке осталось прежнее
+издание. Для старого PDF заново запрошена подписанная ссылка, полученный
+файл побайтно совпал с образцом. Новое издание в библиотеке отсутствовало.
+Purchased edition 10000000-0000-4000-8000-000000000001 unlisted cover 2
+New edition cafcfb09-8b66-4c21-98d2-0e0111fc3df6 published cover 3
+Guest GET old edition 404, guest GET old full.json 403
+Buyer GET new full.json 403, buyer GET new PDF link 403
+Buyer GET old full.json 200 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+Buyer GET old PDF 200 6a071519d7bcb8a6ddef239f254b89d047ef8652692067178decdd2d551072d7
+Cover 2 small HTTP 200 98d08e61c132b1563142645700fa62f9c1decb9f33c71225344d2987e5532d52
+Cover 3 small HTTP 200 f55b9e4c4592f9ec3693d9b49a8db0375d8990411efcf4e2e0a586c4c423e6ff
+
+Итоговый срез kubectl get pod,pvc -o wide в копии 7b494b2a6ec8
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                                  NOMINATED NODE   READINESS GATES
+pod/api-5d59db4bdc-jhch5   1/1     Running   0          23s   10.42.0.77   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+pod/api-5d59db4bdc-zvx5x   1/1     Running   0          41s   10.42.1.76   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/db-0                   1/1     Running   0          97s   10.42.1.68   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/storage-0              1/1     Running   0          95s   10.42.1.69   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+pod/web-848fc668c5-cztmf   1/1     Running   0          93s   10.42.0.73   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+pod/web-848fc668c5-pqtjz   1/1     Running   0          93s   10.42.1.73   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+persistentvolumeclaim/database-db-0       Bound    pvc-986c7f22-e409-447b-ad87-c89f7c2978d5   10Gi       RWO            local-path     <unset>                 107s   Filesystem
+persistentvolumeclaim/objects-storage-0   Bound    pvc-65ed2174-2373-4004-afbc-77847001e6e8   30Gi       RWO            local-path     <unset>                 107s   Filesystem
+
+Состояние исходной базы pianoforma, чтение после завершения проверок
+SELECT state,cover,(SELECT count(*) FROM scores WHERE work_id='10000000-0000-4000-8000-000000000001') AS versions
+FROM scores WHERE id='10000000-0000-4000-8000-000000000001';
+ published | 2 | 1
+
+В контрольной копии после добавления preStop прошло 7 вытеснений API.
+42 штатные пробы в цикле проверок и 524 фоновых запроса прошли без ошибок.
+Это результаты одного локального стенда. Удаление пода через Eviction даёт
+время на штатное завершение процесса. Внезапная потеря узла не моделировалась.
+
+После сверки имени, метки и UID каждая копия удалена.
+namespace "pianoforma-recovery-b15dbd84ae24" deleted
+namespace "pianoforma-recovery-cfff9eb5f06c" deleted
+namespace "pianoforma-recovery-7b494b2a6ec8" deleted
+Итоговый kubectl get deploy/api deploy/worker в исходном namespace pianoforma
+NAME     READY   UP-TO-DATE   AVAILABLE   AGE
+api      2/2     2            2           20m
+worker   1/1     1            1           20m

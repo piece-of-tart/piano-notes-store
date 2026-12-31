@@ -1,0 +1,67 @@
+Проверка TLS и публикации в локальном Registry, 31.12.2026 UTC
+
+Два запуска в одноразовых QEMU/KVM без сетевых адаптеров и дисков хоста.
+Внутри каждой ВМ адрес 10.71.0.10 назначен loopback. У Docker отдельный
+демон и временный CA для 10.71.0.10:5000. Внешних публикаций нет.
+В обеих проверках nginx использует infra/ansible/templates/registry.conf.j2
+с node_ip=10.71.0.10. Для Registry заданы REGISTRY_HTTP_ADDR=127.0.0.1:5001,
+REGISTRY_HTTP_DEBUG_ADDR=127.0.0.1:5002, REGISTRY_HTTP_RELATIVEURLS=true
+и OTEL_TRACES_EXPORTER=none. Запущены процессы без systemd и Ansible.
+
+Взяты четыре файла ранее собранного локального снимка
+1d23bbcff9762a2c922ffac356b981b7de6cde20 (schema 5, feature duration).
+Содержимое SHA256SUMS
+750530969a9f7a699b1520c7a247c1570000382e4d6bfc1c7944b9f9325f6137  images.tar
+849d26217f9b76e5c3121230d6d28a7fa3e0f9d7b6c777a2b5b80410d8563a56  seed.tar.gz
+ce05757e721789c5fe8ebdacc1a5d9e2324a27df60ee08d5b1666db442bd763c  manifest.json
+
+Первый запуск с deploy/release.py из снимка (SHA-256 3cf0e51641ba1922551728c7b64ef6cf6677d473adb08c6de7c15d44b4d94ce9).
+Повторный запуск с версией из рабочего дерева (ниже её SHA-256 и протокол).
+В обоих случаях под учётной записью writer выполнено
+
+python3 /project/deploy/release.py publish --registry 10.71.0.10:5000/pianoforma --sha 1d23bbcff9762a2c922ffac356b981b7de6cde20 --input /release
+
+Для каждого образа проверено совпадение digest из release.json и ответа
+Docker-Content-Digest на HEAD /v2/pianoforma/<image>/manifests/<revision>
+под учётной записью reader. Результаты обоих запусков совпали.
+После docker pull образа admin по digest под той же учётной записью
+проверено совпадение ID с записью в manifest.json.
+
+QA environment without uplinks
+Thu Dec 31 03:25:44 UTC 2026
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet 10.71.0.10/32 scope global lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+Start registry on loopback and nginx on VM-only address
+3df611f41c382be524774751272c01960d95270f52e8533f7feb639a2529206b  /project/deploy/release.py
+4ad63cfbb90800129bd83a2cddb6e22f1d981f1eb367a394a5473c2221a02754  /etc/registry.conf
+29.10.2 / 29.10.2
+nginx version: nginx/1.24.0 (Ubuntu)
+registry github.com/distribution/distribution/v3 3.0.0
+/etc/nginx/piano/registry.crt: OK
+images.tar: OK
+seed.tar.gz: OK
+manifest.json: OK
+anonymous GET /v2/ HTTP 401
+reader GET /v2/ HTTP 200
+reader POST /v2/pianoforma/access-test/blobs/uploads/ HTTP 401
+writer GET /v2/ HTTP 200
+writer publish via Docker CLI
+Docker publish starts (private QA CA, TLS-only)
+Release 1d23bbcff9762a2c922ffac356b981b7de6cde20 verified. Read manifests with the reader account.
+Сопоставление образов с digest (ссылка API приведена с именем проекта)
+admin sha256:664d2256a007f21b2175491648498fdd59d8eb3bb956d88cf03b46063a57691c
+pianoforma/api@sha256:07e3a211721616cdd6a91ee8eae9bc79c9b7900d8f9cfdb30283a3e2b5fa646a
+migrate sha256:9e4d507ab45055060aca9f0a5003c5264e9e6fadc405aedb30e9abe625cc3105
+seed sha256:3673dbab89540b00ac3481c925dedf4d94a6980219ac0c8165ad2ae270b28f0f
+storage sha256:db9a79508eb0181fcb04a661a8c29367713ea88916efdb94d4a32c865f98b6b0
+web sha256:0c369eec165b16369b20c85ce7b43e4f534a6136c76b11c92f24f56739675551
+worker sha256:8f8faab130c84e13844a94d43a286601f0265ceb48dbcb16780088a7ba584bb1
+verify HTTPS-only reader pull with SHA256 manifest
+reader pull admin by digest: sha256:419bfe8ce56c8eef33b1a8a413ceda280713e7ebf766a734a321e83bfd154046 matches the source artifact
+TLS TEST PASS

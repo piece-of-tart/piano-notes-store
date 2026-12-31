@@ -1,0 +1,222 @@
+Локальная репетиция в k3d на одном компьютере, 31.12.2026.
+Снимки созданы в отдельных локальных Git-репозиториях только для проверки.
+Для v1 из временной копии удалена сортировка по длительности.
+У обеих версий одна схема 5. K3s получал образы из одноразового реестра k3d.
+Загрузка в него через skopeo. Проверка TLS Registry проходила отдельно.
+Ниже вывод команд и отдельных HTTP-проверок без ключей и тел ответов.
+
+=== v1 ===
+{
+  "revision": "4424157c21696712bb32454853c5021a620a7640",
+  "images": {
+    "api": "pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9",
+    "worker": "pianoforma-registry-1231:5000/pianoforma/worker@sha256:aab0d80ea2cd9be4f23b62e031e8086ebfe390a5c73c878b7a3f530736323874",
+    "migrate": "pianoforma-registry-1231:5000/pianoforma/migrate@sha256:cb78bc73db0c079f860027e545d0eb42990c6e71542eb2ec258bce20af6d9c32",
+    "seed": "pianoforma-registry-1231:5000/pianoforma/seed@sha256:9854ea552e5554c32be0538ca1e3650ae2fab71893c8bf98c726040a94d71f69",
+    "admin": "pianoforma-registry-1231:5000/pianoforma/admin@sha256:1d697f369df3e5a3a257109c0b573b422fcc1095d803e102cda127b32831e73c",
+    "storage": "pianoforma-registry-1231:5000/pianoforma/storage@sha256:3e3ba97f8c2c59c6cee27d3249f76e515512090b5a14c37d4835237b94e02c05",
+    "web": "pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac"
+  },
+  "feature": "legacy",
+  "schema": 5
+}
+
+=== v2 ===
+{
+  "revision": "1d23bbcff9762a2c922ffac356b981b7de6cde20",
+  "images": {
+    "api": "pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a",
+    "worker": "pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec",
+    "migrate": "pianoforma-registry-1231:5000/pianoforma/migrate@sha256:be4b515be4f65e881142cca84120bee355d01cd537a3d55427cf0fbf5267a749",
+    "seed": "pianoforma-registry-1231:5000/pianoforma/seed@sha256:710a23f20ef0480c7c63d4f20e71bd3a875e83d1c82325c452c3ec1ba6bcbdaf",
+    "admin": "pianoforma-registry-1231:5000/pianoforma/admin@sha256:06065a21e8eacb805ed9f1f511277150b56d02e7bcfd28b24898f7be3fac44fd",
+    "storage": "pianoforma-registry-1231:5000/pianoforma/storage@sha256:ba921a39d4187d8dbff32f1993a5a0e9aeb885bf9699bc8095455ea1439dd227",
+    "web": "pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30"
+  },
+  "feature": "duration",
+  "schema": 5
+}
+
+=== Установка v1 ===
+Apply Service db
+Apply Service storage
+Apply StatefulSet db
+Apply StatefulSet storage
+Run migrate-4424157c-3c4de96a
+Complete migrate-4424157c-3c4de96a
+Run seed-4424157c-154c0e82
+Defaulted container "seed" out of: seed, postgres-ready (init)
+Complete seed-4424157c-154c0e82
+Run migrate-4424157c-9a0c65bc
+Complete migrate-4424157c-9a0c65bc
+Apply Service api
+Apply Service web
+Apply Deployment api
+Apply Deployment web
+Apply Deployment worker
+Apply PodDisruptionBudget api
+Apply PodDisruptionBudget web
+Apply Ingress web
+Apply Middleware private-demo
+api-7bb9f48f58-2cr52 pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+api-7bb9f48f58-cmb4n pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+worker-5d58758879-dsqb5 pianoforma-registry-1231:5000/pianoforma/worker@sha256:aab0d80ea2cd9be4f23b62e031e8086ebfe390a5c73c878b7a3f530736323874
+web-764ffb7d9c-2vjh5 pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+web-764ffb7d9c-4q9t5 pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+External smoke passed (legacy)
+
+=== Остановка приёма новых заказов ===
+Run admin-4424157c-244bcdd2
+Complete admin-4424157c-244bcdd2
+Defaulted container "admin" out of: admin, postgres-ready (init)
+{"paused":true}
+
+=== Смена обложки в редакции ===
+first
+catalog: 229
+paused: True
+cover before 1
+cover now 2
+duration HTTP 400
+
+=== Возобновление продаж ===
+Run admin-4424157c-b33d41a6
+Complete admin-4424157c-b33d41a6
+Defaulted container "admin" out of: admin, postgres-ready (init)
+{"paused":false}
+
+=== deploy v2 ===
+Run migrate-1d23bbcf-a6c77b42
+Complete migrate-1d23bbcf-a6c77b42
+Deploy api pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+api-8969cd864-jk6ts pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+api-8969cd864-wszzk pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+Deploy worker pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+worker-85bc5dc7b4-gtt86 pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+Deploy web pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+web-6ff64dd4cb-pnl7d pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+web-6ff64dd4cb-vtl2p pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+=== Проверка покупки ===
+second
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+
+=== rollback v1 ===
+Deploy web pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+web-764ffb7d9c-mcdwj pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+web-764ffb7d9c-wllb4 pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+Deploy worker pianoforma-registry-1231:5000/pianoforma/worker@sha256:aab0d80ea2cd9be4f23b62e031e8086ebfe390a5c73c878b7a3f530736323874
+worker-5d58758879-dmvpg pianoforma-registry-1231:5000/pianoforma/worker@sha256:aab0d80ea2cd9be4f23b62e031e8086ebfe390a5c73c878b7a3f530736323874
+Deploy api pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+api-7bb9f48f58-jsgvt pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+api-7bb9f48f58-nlxbk pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+External smoke passed (legacy)
+
+=== Проверка доступа ===
+rollback
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 400
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+
+=== deploy v2 повторно ===
+Run migrate-1d23bbcf-4e2a4ded
+Complete migrate-1d23bbcf-4e2a4ded
+Deploy api pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+api-8969cd864-bp92t pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+api-8969cd864-v957n pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+Deploy worker pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+worker-85bc5dc7b4-qdcqn pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+Deploy web pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+web-6ff64dd4cb-m9rp8 pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+web-6ff64dd4cb-vgz25 pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+
+=== Проверка доступа ===
+redeploy
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+
+=== Имитация ошибки. Для образов v1 задали ожидаемую функцию duration. Выборка журнала без traceback ===
+Run migrate-4424157c-8c302bc0
+Complete migrate-4424157c-8c302bc0
+Deploy api pianoforma-registry-1231:5000/pianoforma/api@sha256:4f898ca4e04cfbe59c9e13e6f370bb45342b97e3190579809159b90b8217d0e9
+Deploy worker pianoforma-registry-1231:5000/pianoforma/worker@sha256:aab0d80ea2cd9be4f23b62e031e8086ebfe390a5c73c878b7a3f530736323874
+Deploy web pianoforma-registry-1231:5000/pianoforma/web@sha256:af1ecd6cec6cc079d44f2e67a704e8a51bb68f93c61795a40244f076584bf9ac
+Deployment failed. Restoring previous digests.
+Deploy web pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+Deploy worker pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+Deploy api pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+RuntimeError: /api/scores?sort=duration&limit=5 returned 400, expected 200
+
+=== Проверка автоматического восстановления ===
+fail-drill
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+
+=== Состояние и права после автоматического восстановления, до уточнения правил распределения ===
+NAME                                  STATUS   ROLES           AGE   VERSION
+k3d-pianoforma-verify-1231-agent-0    Ready    <none>          19m   v1.35.5+k3s1
+k3d-pianoforma-verify-1231-server-0   Ready    control-plane   19m   v1.35.5+k3s1
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/api      2/2     2            2           12m
+deployment.apps/web      2/2     2            2           12m
+deployment.apps/worker   1/1     1            1           12m
+
+NAME                       READY   AGE
+statefulset.apps/db        1/1     15m
+statefulset.apps/storage   1/1     15m
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/database-db-0       Bound    pvc-65cda401-2897-4a53-948c-dc51656be87e   10Gi       RWO            local-path     <unset>                 15m
+persistentvolumeclaim/objects-storage-0   Bound    pvc-dbc2344c-09cc-4395-961a-dd1bfdf01e72   30Gi       RWO            local-path     <unset>                 15m
+
+NAME                            CLASS     HOSTS       ADDRESS                 PORTS     AGE
+ingress.networking.k8s.io/web   traefik   localhost   172.26.0.2,172.26.0.3   80, 443   12m
+NAME                              READY   STATUS      RESTARTS   AGE     IP           NODE                                  NOMINATED NODE   READINESS GATES
+api-8969cd864-87kw2               1/1     Running     0          33s     10.42.1.41   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+api-8969cd864-dzwgr               1/1     Running     0          25s     10.42.0.60   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+db-0                              1/1     Running     0          15m     10.42.1.14   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+db-preflight                      0/1     Completed   0          13m     10.42.0.18   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+storage-0                         1/1     Running     0          15m     10.42.1.13   k3d-pianoforma-verify-1231-agent-0    <none>           <none>
+web-6ff64dd4cb-ftcn8              1/1     Running     0          46s     10.42.0.58   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+web-6ff64dd4cb-p44fs              1/1     Running     0          52s     10.42.0.57   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+worker-85bc5dc7b4-kjnzl           1/1     Running     0          41s     10.42.0.59   k3d-pianoforma-verify-1231-server-0   <none>           <none>
+NAME     REVISION
+api      1d23bbcff9762a2c922ffac356b981b7de6cde20
+web      1d23bbcff9762a2c922ffac356b981b7de6cde20
+worker   1d23bbcff9762a2c922ffac356b981b7de6cde20
+deploy get secrets
+no
+deploy patch deployment/api
+yes
+
+=== После включения DoNotSchedule для pod-template-hash ===
+Apply Deployment api
+Apply Deployment web
+Apply Deployment worker
+api-74c7954d86-4msrn pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+api-74c7954d86-6smjj pianoforma-registry-1231:5000/pianoforma/api@sha256:fe46463bd8008e916f88e9904b3bfdc7ddfca25544a1e9323a5ceb0d60c2cc1a
+worker-546f56db48-mftv2 pianoforma-registry-1231:5000/pianoforma/worker@sha256:c3ae9fee3656df0539df575cf6129622072577691dadf90522e698c5bddf9bec
+web-6c767f6698-mwxnv pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+web-6c767f6698-qv46p pianoforma-registry-1231:5000/pianoforma/web@sha256:4ee9e568d2baff07f0ed5939a5a86e7ebfd4cf18fb9b216dcbe3725d59b5bb30
+api ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+web ['k3d-pianoforma-verify-1231-agent-0', 'k3d-pianoforma-verify-1231-server-0']
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
