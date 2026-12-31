@@ -1,0 +1,414 @@
+Две локальные ВМ, 31.12.2026 UTC
+
+Хост Ubuntu 24.04, Terraform 1.12.2, QEMU 8.2.2 с KVM, K3s v1.35.5+k3s1.
+Профиль infra/local-vms использует одну пару QEMU на одном физическом хосте.
+Серверу выделено 4 vCPU и 7 GiB RAM, агенту 4 vCPU и 8 GiB RAM.
+Виртуальные диски VDA независимы за счёт отдельных временных слоёв записи.
+Узлы соединены Unix-сокетом, внешней сети нет. Время в формате UTC.
+Сборка приложения 19fab1ad05a9297f801ac63ddb47b17007604c02.
+Образы импортированы локально по OCI-манифестам. Реестр не использовался.
+SHA256SUMS исходного пакета
+e81d5375c460ab3b9a13cfeeecaa1d7a9b6f97c1ba599ec5e0cec4c81de93dcb  images.tar
+028dd0accbe080c5a142c2a61e43d78144dba5aca793d9bc6b5aa3bfb2be83a9  seed.tar.gz
+d600ee0e98693ae3ebe03857876bda4ab56e21b59b83d9b04fec084326fd0553  manifest.json
+
+Команды и проверенные фрагменты вывода. Пробелы таблиц нормализованы.
+Для CPU и RAM приведены проценты, для диска — байты.
+После паузы метки времени Prometheus отстают примерно на 40 секунд
+от часов сервера. Для оценки CPU сохранён дополнительный замер после
+непрерывной работы свыше пяти минут. Промежуток запуска не используется
+для оценки устойчивой нагрузки. До остановки ВМ и после восстановления
+сервисов выполнен HTTPS smoke. Во время восстановления число доступных
+реплик API на короткое время падало до нуля.
+
+terraform -chdir=infra/local-vms apply
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+ + create
+
+Terraform will perform the following actions:
+
+ # terraform_data.agent will be created
+ + resource "terraform_data" "agent" {
+ + id = (known after apply)
+ + input = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923"
+ + output = (known after apply)
+ + triggers_replace = [
+ + (known after apply),
+ ]
+ }
+
+ # terraform_data.server will be created
+ + resource "terraform_data" "server" {
+ + id = (known after apply)
+ + input = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923"
+ + output = (known after apply)
+ + triggers_replace = [
+ + "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923",
+ ]
+ }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+terraform_data.server: Creating...
+terraform_data.server: Provisioning with 'local-exec'...
+terraform_data.server (local-exec): Executing: ["/bin/sh" "-c" "python3 vm.py start server"]
+terraform_data.server: Creation complete after 0s [id=781f6af7-47a9-38f9-4c4c-00ae746faf66]
+terraform_data.agent: Creating...
+terraform_data.agent: Provisioning with 'local-exec'...
+terraform_data.agent (local-exec): Executing: ["/bin/sh" "-c" "python3 vm.py start agent"]
+terraform_data.agent: Creation complete after 0s [id=76e50e77-480d-597e-339d-b77d82b3f336]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+
+terraform -chdir=infra/local-vms plan
+terraform_data.server: Refreshing state... [id=781f6af7-47a9-38f9-4c4c-00ae746faf66]
+terraform_data.agent: Refreshing state... [id=76e50e77-480d-597e-339d-b77d82b3f336]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+
+Загрузка server и agent, консоли отдельных ядер
+QA host piano-server 7.0.0-44-generic 471da08cad6a45e3a251a57f91c8247c boot c083a6ab-f230-44a9-939b-fcd6c6a97e5d
+lo UNKNOWN 127.0.0.1/8 ::1/128
+eth0 UP 10.77.0.10/24 fe80::5054:ff:fe33:7710/64
+k3s-server pid 143
+QA host piano-agent 7.0.0-44-generic 180bc57c6d1a4879b2899cd4d3fb71fc boot a7d6bc83-73a9-484f-9824-9ad2b32be09a
+lo UNKNOWN 127.0.0.1/8 ::1/128
+eth0 UP 10.77.0.11/24 fe80::5054:ff:fe33:7711/64
+k3s-agent pid 140
+
+python3 infra/local-vms/vm.py install
+Thu Dec 31 03:52:30 UTC 2026
+node/piano-server condition met
+node/piano-agent condition met
+deployment "traefik" successfully rolled out
+namespace/pianoforma created
+serviceaccount/deploy created
+serviceaccount/piano created
+role.rbac.authorization.k8s.io/release created
+rolebinding.rbac.authorization.k8s.io/release created
+configmap/files created
+configmap/platform created
+configmap/postgres-init created
+networkpolicy.networking.k8s.io/api created
+networkpolicy.networking.k8s.io/deny-ingress created
+networkpolicy.networking.k8s.io/postgres created
+networkpolicy.networking.k8s.io/storage created
+networkpolicy.networking.k8s.io/web created
+secret/owner created
+secret/runtime created
+secret/bucket created
+secret/signing created
+secret/demo-auth created
+secret/web-tls created
+Apply Service db
+Apply Service storage
+Apply StatefulSet db
+Apply StatefulSet storage
+Run migrate-19fab1ad-e05dc4c9
+Complete migrate-19fab1ad-e05dc4c9
+Run seed-19fab1ad-8d5e28a3
+Defaulted container "seed" out of: seed, postgres-ready (init)
+Complete seed-19fab1ad-8d5e28a3
+Run migrate-19fab1ad-1a06a4ab
+Complete migrate-19fab1ad-1a06a4ab
+Apply Service api
+Apply Service web
+Apply Deployment api
+Apply Deployment web
+Apply Deployment worker
+Apply PodDisruptionBudget api
+Apply PodDisruptionBudget web
+Apply Ingress web
+Apply Middleware private-demo
+api-6fd6c8fd49-78t29 airgap.test:5000/pianoforma/api@sha256:1db9021e092fe39c067693c318e1f24b3462b0c810717c90c60667a8bc0bf5b0
+api-6fd6c8fd49-gffzl airgap.test:5000/pianoforma/api@sha256:1db9021e092fe39c067693c318e1f24b3462b0c810717c90c60667a8bc0bf5b0
+worker-74fc674479-ps4ll airgap.test:5000/pianoforma/worker@sha256:23970399f104712ef5c78afb2b9ded77c72766747037816e42ee4875ab434e85
+web-84d447555f-m8tw7 airgap.test:5000/pianoforma/web@sha256:35f01822192728f749a4c4456849472066775c68535371b88d07d063437338c5
+web-84d447555f-pj554 airgap.test:5000/pianoforma/web@sha256:35f01822192728f749a4c4456849472066775c68535371b88d07d063437338c5
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+namespace/monitoring created
+secret/piano-grafana created
+secret/piano-notifications created
+Release "stack" does not exist. Installing it now.
+NAME: stack
+STATUS: deployed
+Release "loki" does not exist. Installing it now.
+NAME: loki
+STATUS: deployed
+Release "alloy" does not exist. Installing it now.
+NAME: alloy
+STATUS: deployed
+statefulset.apps/prometheus-monitoring-prometheus condition met
+statefulset.apps/alertmanager-monitoring-alertmanager condition met
+NAME STATUS ROLES AGE VERSION INTERNAL-IP EXTERNAL-IP OS-IMAGE KERNEL-VERSION CONTAINER-RUNTIME ROLE STORAGE
+piano-agent Ready <none> 2m47s v1.35.5+k3s1 10.77.0.11 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 agent true
+piano-server Ready control-plane 2m57s v1.35.5+k3s1 10.77.0.10 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 server
+NAME READY STATUS RESTARTS AGE IP NODE NOMINATED NODE READINESS GATES
+api-6fd6c8fd49-78t29 1/1 Running 0 101s 10.42.0.9 piano-server <none> <none>
+api-6fd6c8fd49-gffzl 1/1 Running 0 101s 10.42.1.10 piano-agent <none> <none>
+db-0 1/1 Running 0 2m40s 10.42.1.6 piano-agent <none> <none>
+migrate-19fab1ad-1a06a4ab-wtxf5 0/1 Completed 0 107s 10.42.1.9 piano-agent <none> <none>
+migrate-19fab1ad-e05dc4c9-7xdc4 0/1 Completed 0 2m27s 10.42.1.7 piano-agent <none> <none>
+seed-19fab1ad-8d5e28a3-bgw8x 0/1 Completed 0 2m21s 10.42.1.8 piano-agent <none> <none>
+storage-0 1/1 Running 0 2m40s 10.42.1.5 piano-agent <none> <none>
+web-84d447555f-m8tw7 1/1 Running 0 101s 10.42.0.10 piano-server <none> <none>
+web-84d447555f-pj554 1/1 Running 0 101s 10.42.1.11 piano-agent <none> <none>
+worker-74fc674479-ps4ll 1/1 Running 0 101s 10.42.1.12 piano-agent <none> <none>
+NAME STATUS VOLUME CAPACITY ACCESS MODES STORAGECLASS VOLUMEATTRIBUTESCLASS AGE
+database-db-0 Bound pvc-a12fdd34-8981-407f-8db6-b414b94dbd33 10Gi RWO local-path <unset> 2m40s
+objects-storage-0 Bound pvc-619c554c-d60d-4713-bd7a-d84793f4cef7 30Gi RWO local-path <unset> 2m40s
+NAME NAMESPACE REVISION UPDATED STATUS CHART APP VERSION
+alloy monitoring 1 2026-12-31 03:55:16.960843126 +0000 UTC deployed alloy-1.17.0 v1.23.0
+loki monitoring 1 2026-12-31 03:54:30.637499284 +0000 UTC deployed loki-22.8.1 3.7.11
+stack monitoring 1 2026-12-31 03:54:03.669545882 +0000 UTC deployed kube-prometheus-stack-96.14.0 v0.96.0
+NAME READY STATUS RESTARTS AGE
+alertmanager-monitoring-alertmanager-0 2/2 Running 0 82s
+alloy-9c5d464c7-kb4j4 2/2 Running 0 15s
+loki-0 1/1 Running 0 62s
+monitoring-operator-bf67cd55d-x4kh5 1/1 Running 0 84s
+prometheus-monitoring-prometheus-0 2/2 Running 0 83s
+stack-grafana-8c6dcf9d7-sj4tq 3/3 Running 0 84s
+stack-kube-state-metrics-5d44f74c59-ghmdp 1/1 Running 0 84s
+stack-prometheus-node-exporter-ffwsr 1/1 Running 0 84s
+stack-prometheus-node-exporter-lf9vk 1/1 Running 0 84s
+true
+NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+piano-agent 33m 0% 730Mi 9%
+piano-server 64m 1% 1853Mi 26%
+Both node exporters, both API replicas and kube-state-metrics are UP
+Grafana panel 5, PromQL 100 * (1 - avg by (node) (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])))
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689334.042,"value":78.66706380555556},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689334.042,"value":80.07341216666666}]
+Grafana panel 6, PromQL 100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"})
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689334.051,"value":11.8098059867508},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689334.051,"value":26.161986997201446}]
+Grafana panel 7, PromQL node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"} - node_filesystem_free_bytes
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689334.060,"value":5867847680},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689334.060,"value":7734562816}]
+Grafana panel 8, PromQL node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"}
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689334.069,"value":27617132544},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689334.069,"value":25750417408}]
+Thu Dec 31 03:55:34 UTC 2026
+
+python3 infra/local-vms/vm.py drill
+Thu Dec 31 03:55:34 UTC 2026
+node/piano-agent condition met
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "api" successfully rolled out
+deployment "worker" successfully rolled out
+deployment "web" successfully rolled out
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+NAME STATUS ROLES AGE VERSION INTERNAL-IP EXTERNAL-IP OS-IMAGE KERNEL-VERSION CONTAINER-RUNTIME ROLE STORAGE
+piano-agent Ready <none> 2m51s v1.35.5+k3s1 10.77.0.11 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 agent true
+piano-server Ready control-plane 3m1s v1.35.5+k3s1 10.77.0.10 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 server
+NAME READY STATUS RESTARTS AGE IP NODE NOMINATED NODE READINESS GATES
+api-6fd6c8fd49-78t29 1/1 Running 0 105s 10.42.0.9 piano-server <none> <none>
+api-6fd6c8fd49-gffzl 1/1 Running 0 105s 10.42.1.10 piano-agent <none> <none>
+db-0 1/1 Running 0 2m44s 10.42.1.6 piano-agent <none> <none>
+migrate-19fab1ad-1a06a4ab-wtxf5 0/1 Completed 0 111s 10.42.1.9 piano-agent <none> <none>
+migrate-19fab1ad-e05dc4c9-7xdc4 0/1 Completed 0 2m31s 10.42.1.7 piano-agent <none> <none>
+seed-19fab1ad-8d5e28a3-bgw8x 0/1 Completed 0 2m25s 10.42.1.8 piano-agent <none> <none>
+storage-0 1/1 Running 0 2m44s 10.42.1.5 piano-agent <none> <none>
+web-84d447555f-m8tw7 1/1 Running 0 105s 10.42.0.10 piano-server <none> <none>
+web-84d447555f-pj554 1/1 Running 0 105s 10.42.1.11 piano-agent <none> <none>
+worker-74fc674479-ps4ll 1/1 Running 0 105s 10.42.1.12 piano-agent <none> <none>
+NAME STATUS VOLUME CAPACITY ACCESS MODES STORAGECLASS VOLUMEATTRIBUTESCLASS AGE
+database-db-0 Bound pvc-a12fdd34-8981-407f-8db6-b414b94dbd33 10Gi RWO local-path <unset> 2m44s
+objects-storage-0 Bound pvc-619c554c-d60d-4713-bd7a-d84793f4cef7 30Gi RWO local-path <unset> 2m44s
+NAME NAMESPACE REVISION UPDATED STATUS CHART APP VERSION
+alloy monitoring 1 2026-12-31 03:55:16.960843126 +0000 UTC deployed alloy-1.17.0 v1.23.0
+loki monitoring 1 2026-12-31 03:54:30.637499284 +0000 UTC deployed loki-22.8.1 3.7.11
+stack monitoring 1 2026-12-31 03:54:03.669545882 +0000 UTC deployed kube-prometheus-stack-96.14.0 v0.96.0
+NAME READY STATUS RESTARTS AGE
+alertmanager-monitoring-alertmanager-0 2/2 Running 0 86s
+alloy-9c5d464c7-kb4j4 2/2 Running 0 19s
+loki-0 1/1 Running 0 66s
+monitoring-operator-bf67cd55d-x4kh5 1/1 Running 0 88s
+prometheus-monitoring-prometheus-0 2/2 Running 0 87s
+stack-grafana-8c6dcf9d7-sj4tq 3/3 Running 0 88s
+stack-kube-state-metrics-5d44f74c59-ghmdp 1/1 Running 0 88s
+stack-prometheus-node-exporter-ffwsr 1/1 Running 0 88s
+stack-prometheus-node-exporter-lf9vk 1/1 Running 0 88s
+true
+NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+piano-agent 33m 0% 730Mi 9%
+piano-server 64m 1% 1853Mi 26%
+Both node exporters, both API replicas and kube-state-metrics are UP
+Grafana panel 5, PromQL 100 * (1 - avg by (node) (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])))
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689337.889,"value":77.40279},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689337.889,"value":78.82666358333333}]
+Grafana panel 6, PromQL 100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"})
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689337.901,"value":11.8098059867508},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689337.901,"value":26.161986997201446}]
+Grafana panel 7, PromQL node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"} - node_filesystem_free_bytes
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689337.914,"value":5867847680},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689337.914,"value":7734562816}]
+Grafana panel 8, PromQL node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"}
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689337.921,"value":27617132544},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689337.921,"value":25750417408}]
+Thu Dec 31 03:55:38 UTC 2026
+QMP agent {'status': 'paused', 'singlestep': False, 'running': False}
+Thu Dec 31 03:55:38 UTC 2026
+node/piano-agent condition met
+NAME STATUS ROLES AGE VERSION
+piano-agent NotReady <none> 3m33s v1.35.5+k3s1
+piano-server Ready control-plane 3m43s v1.35.5+k3s1
+QMP agent {'status': 'running', 'singlestep': False, 'running': True}
+Thu Dec 31 03:56:21 UTC 2026
+node/piano-agent condition met
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "api" successfully rolled out
+deployment "worker" successfully rolled out
+deployment "web" successfully rolled out
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+NAME STATUS ROLES AGE VERSION INTERNAL-IP EXTERNAL-IP OS-IMAGE KERNEL-VERSION CONTAINER-RUNTIME ROLE STORAGE
+piano-agent Ready <none> 3m54s v1.35.5+k3s1 10.77.0.11 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 agent true
+piano-server Ready control-plane 4m4s v1.35.5+k3s1 10.77.0.10 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 server
+NAME READY STATUS RESTARTS AGE IP NODE NOMINATED NODE READINESS GATES
+api-6fd6c8fd49-78t29 1/1 Running 0 2m48s 10.42.0.9 piano-server <none> <none>
+api-6fd6c8fd49-gffzl 1/1 Running 0 2m48s 10.42.1.10 piano-agent <none> <none>
+db-0 1/1 Running 0 3m47s 10.42.1.6 piano-agent <none> <none>
+migrate-19fab1ad-1a06a4ab-wtxf5 0/1 Completed 0 2m54s 10.42.1.9 piano-agent <none> <none>
+migrate-19fab1ad-e05dc4c9-7xdc4 0/1 Completed 0 3m34s 10.42.1.7 piano-agent <none> <none>
+seed-19fab1ad-8d5e28a3-bgw8x 0/1 Completed 0 3m28s 10.42.1.8 piano-agent <none> <none>
+storage-0 1/1 Running 0 3m47s 10.42.1.5 piano-agent <none> <none>
+web-84d447555f-m8tw7 1/1 Running 0 2m48s 10.42.0.10 piano-server <none> <none>
+web-84d447555f-pj554 1/1 Running 0 2m48s 10.42.1.11 piano-agent <none> <none>
+worker-74fc674479-ps4ll 1/1 Running 0 2m48s 10.42.1.12 piano-agent <none> <none>
+NAME STATUS VOLUME CAPACITY ACCESS MODES STORAGECLASS VOLUMEATTRIBUTESCLASS AGE
+database-db-0 Bound pvc-a12fdd34-8981-407f-8db6-b414b94dbd33 10Gi RWO local-path <unset> 3m47s
+objects-storage-0 Bound pvc-619c554c-d60d-4713-bd7a-d84793f4cef7 30Gi RWO local-path <unset> 3m47s
+NAME NAMESPACE REVISION UPDATED STATUS CHART APP VERSION
+alloy monitoring 1 2026-12-31 03:55:16.960843126 +0000 UTC deployed alloy-1.17.0 v1.23.0
+loki monitoring 1 2026-12-31 03:54:30.637499284 +0000 UTC deployed loki-22.8.1 3.7.11
+stack monitoring 1 2026-12-31 03:54:03.669545882 +0000 UTC deployed kube-prometheus-stack-96.14.0 v0.96.0
+NAME READY STATUS RESTARTS AGE
+alertmanager-monitoring-alertmanager-0 2/2 Running 0 2m29s
+alloy-9c5d464c7-kb4j4 2/2 Running 0 82s
+loki-0 1/1 Running 0 2m9s
+monitoring-operator-bf67cd55d-x4kh5 1/1 Running 0 2m31s
+prometheus-monitoring-prometheus-0 2/2 Running 0 2m30s
+stack-grafana-8c6dcf9d7-sj4tq 3/3 Running 0 2m31s
+stack-kube-state-metrics-5d44f74c59-ghmdp 1/1 Running 0 2m31s
+stack-prometheus-node-exporter-ffwsr 1/1 Running 0 2m31s
+stack-prometheus-node-exporter-lf9vk 1/1 Running 0 2m31s
+true
+NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+piano-agent 49m 1% 789Mi 9%
+piano-server 114m 2% 1835Mi 26%
+Both node exporters, both API replicas and kube-state-metrics are UP
+Grafana panel 5, PromQL 100 * (1 - avg by (node) (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])))
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689359.722,"value":70.67051625},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689359.722,"value":52.83835144444444}]
+Grafana panel 6, PromQL 100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"})
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689359.730,"value":12.33952810780482},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689359.730,"value":25.830602805772106}]
+Grafana panel 7, PromQL node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"} - node_filesystem_free_bytes
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689359.738,"value":6519840768},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689359.738,"value":7737147392}]
+Grafana panel 8, PromQL node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"}
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689359.750,"value":26965139456},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689359.750,"value":25747832832}]
+Thu Dec 31 03:56:40 UTC 2026
+
+python3 infra/local-vms/vm.py check (ещё один замер после полного окна CPU)
+Thu Dec 31 04:02:16 UTC 2026
+node/piano-agent condition met
+partitioned roll out complete: 1 new pods have been updated...
+partitioned roll out complete: 1 new pods have been updated...
+deployment "api" successfully rolled out
+deployment "worker" successfully rolled out
+deployment "web" successfully rolled out
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+NAME STATUS ROLES AGE VERSION INTERNAL-IP EXTERNAL-IP OS-IMAGE KERNEL-VERSION CONTAINER-RUNTIME ROLE STORAGE
+piano-agent Ready <none> 9m33s v1.35.5+k3s1 10.77.0.11 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 agent true
+piano-server Ready control-plane 9m43s v1.35.5+k3s1 10.77.0.10 <none> Unknown 7.0.0-44-generic containerd://2.2.3-k3s1 server
+NAME READY STATUS RESTARTS AGE IP NODE NOMINATED NODE READINESS GATES
+api-6fd6c8fd49-78t29 1/1 Running 0 8m27s 10.42.0.9 piano-server <none> <none>
+api-6fd6c8fd49-gffzl 1/1 Running 0 8m27s 10.42.1.10 piano-agent <none> <none>
+db-0 1/1 Running 0 9m26s 10.42.1.6 piano-agent <none> <none>
+migrate-19fab1ad-1a06a4ab-wtxf5 0/1 Completed 0 8m33s 10.42.1.9 piano-agent <none> <none>
+migrate-19fab1ad-e05dc4c9-7xdc4 0/1 Completed 0 9m13s 10.42.1.7 piano-agent <none> <none>
+seed-19fab1ad-8d5e28a3-bgw8x 0/1 Completed 0 9m7s 10.42.1.8 piano-agent <none> <none>
+storage-0 1/1 Running 0 9m26s 10.42.1.5 piano-agent <none> <none>
+web-84d447555f-m8tw7 1/1 Running 0 8m27s 10.42.0.10 piano-server <none> <none>
+web-84d447555f-pj554 1/1 Running 0 8m27s 10.42.1.11 piano-agent <none> <none>
+worker-74fc674479-ps4ll 1/1 Running 0 8m27s 10.42.1.12 piano-agent <none> <none>
+NAME STATUS VOLUME CAPACITY ACCESS MODES STORAGECLASS VOLUMEATTRIBUTESCLASS AGE
+database-db-0 Bound pvc-a12fdd34-8981-407f-8db6-b414b94dbd33 10Gi RWO local-path <unset> 9m26s
+objects-storage-0 Bound pvc-619c554c-d60d-4713-bd7a-d84793f4cef7 30Gi RWO local-path <unset> 9m26s
+NAME NAMESPACE REVISION UPDATED STATUS CHART APP VERSION
+alloy monitoring 1 2026-12-31 03:55:16.960843126 +0000 UTC deployed alloy-1.17.0 v1.23.0
+loki monitoring 1 2026-12-31 03:54:30.637499284 +0000 UTC deployed loki-22.8.1 3.7.11
+stack monitoring 1 2026-12-31 03:54:03.669545882 +0000 UTC deployed kube-prometheus-stack-96.14.0 v0.96.0
+NAME READY STATUS RESTARTS AGE
+alertmanager-monitoring-alertmanager-0 2/2 Running 0 8m8s
+alloy-9c5d464c7-kb4j4 2/2 Running 0 7m1s
+loki-0 1/1 Running 0 7m48s
+monitoring-operator-bf67cd55d-x4kh5 1/1 Running 0 8m10s
+prometheus-monitoring-prometheus-0 2/2 Running 0 8m9s
+stack-grafana-8c6dcf9d7-sj4tq 3/3 Running 0 8m10s
+stack-kube-state-metrics-5d44f74c59-ghmdp 1/1 Running 0 8m10s
+stack-prometheus-node-exporter-ffwsr 1/1 Running 0 8m10s
+stack-prometheus-node-exporter-lf9vk 1/1 Running 0 8m10s
+true
+NAME CPU(cores) CPU(%) MEMORY(bytes) MEMORY(%)
+piano-agent 36m 0% 787Mi 9%
+piano-server 54m 1% 1857Mi 26%
+Both node exporters, both API replicas and kube-state-metrics are UP
+Grafana panel 5, PromQL 100 * (1 - avg by (node) (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])))
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689699.152,"value":1.344444444444437},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689699.152,"value":2.2814814814814843}]
+Grafana panel 6, PromQL 100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"})
+[{"node":"piano-agent","device":null,"mount":null,"timestamp":1798689699.160,"value":12.45602464785266},{"node":"piano-server","device":null,"mount":null,"timestamp":1798689699.160,"value":26.302816822004182}]
+Grafana panel 7, PromQL node_filesystem_size_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"} - node_filesystem_free_bytes
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689699.168,"value":6525362176},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689699.168,"value":7737540608}]
+Grafana panel 8, PromQL node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"}
+[{"node":"piano-agent","device":"/dev/root","mount":"/","timestamp":1798689699.178,"value":26959618048},{"node":"piano-server","device":"/dev/root","mount":"/","timestamp":1798689699.178,"value":25747439616}]
+Thu Dec 31 04:02:20 UTC 2026
+
+terraform -chdir=infra/local-vms destroy
+terraform_data.server: Refreshing state... [id=781f6af7-47a9-38f9-4c4c-00ae746faf66]
+terraform_data.agent: Refreshing state... [id=76e50e77-480d-597e-339d-b77d82b3f336]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+ - destroy
+
+Terraform will perform the following actions:
+
+ # terraform_data.agent will be destroyed
+ - resource "terraform_data" "agent" {
+ - id = "76e50e77-480d-597e-339d-b77d82b3f336" -> null
+ - input = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923" -> null
+ - output = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923" -> null
+ - triggers_replace = [
+ - "781f6af7-47a9-38f9-4c4c-00ae746faf66",
+ ] -> null
+ }
+
+ # terraform_data.server will be destroyed
+ - resource "terraform_data" "server" {
+ - id = "781f6af7-47a9-38f9-4c4c-00ae746faf66" -> null
+ - input = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923" -> null
+ - output = "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923" -> null
+ - triggers_replace = [
+ - "265b4b7b3f34565cc52b71e4ad5d490f18d1929151c02c734f1cbf09274ed923",
+ ] -> null
+ }
+
+Plan: 0 to add, 0 to change, 2 to destroy.
+terraform_data.agent: Destroying... [id=76e50e77-480d-597e-339d-b77d82b3f336]
+terraform_data.agent: Provisioning with 'local-exec'...
+terraform_data.agent (local-exec): Executing: ["/bin/sh" "-c" "python3 vm.py quit agent"]
+terraform_data.agent: Destruction complete after 0s
+terraform_data.server: Destroying... [id=781f6af7-47a9-38f9-4c4c-00ae746faf66]
+terraform_data.server: Provisioning with 'local-exec'...
+terraform_data.server (local-exec): Executing: ["/bin/sh" "-c" "python3 vm.py quit server"]
+terraform_data.server: Destruction complete after 0s
+
+Destroy complete! Resources: 2 destroyed.
+
+python3 infra/local-vms/vm.py clean
+После выполнения проверено отсутствие базовых дисков, копии ядра, build.id и четырёх сокетов.

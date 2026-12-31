@@ -25,7 +25,7 @@
 
 [Каталог Американского института кино](https://catalog.afi.com/Catalog/MovieDetails/54391) связывает «Аферу» с несколькими пьесами Джоплина. В [указателе](../journal.md#где-я-это-слышал) теперь доступны три из них. Сравнение звучания можно начать с «Артиста эстрады», продолжить «Утешением» и закончить [Pineapple Rag](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899).
 
-В [«Финалах сонат»](../keyboard.md#послушать-цикл) есть [III часть «Аппассионаты»](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=937) и [IV часть Второй сонаты Шопена](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1727). Проверка PDF помогла избежать ошибки с названием второй пьесы. В Mutopia карточка озаглавлена общим названием сонаты, на первой странице указан финал. [Детали проверки и источники](../../internal/media/classical/README.md#рояль-и-повторы).
+В [«Финалах сонат»](../keyboard.md#послушать-цикл) есть [III часть «Аппассионаты»](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=937) и [IV часть Второй сонаты Шопена](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1727). Проверка PDF помогла избежать ошибки с названием второй пьесы. В Mutopia карточка озаглавлена общим названием сонаты, на первой странице указан финал. [Детали проверки и источники](../../seed/editions/classical/README.md#рояль-и-повторы).
 
 ## Переход от чтения к игре
 

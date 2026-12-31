@@ -1,0 +1,109 @@
+31.12.2026 · Чистое развёртывание Pianoforma и проверка данных
+
+1. GitHub. Клон main по SSH в пустой каталог, отдельные тома и порты Compose.
+   Из журнала сборки исключены промежуточные стадии Docker.
+
+git clone --single-branch --branch main git@github.com:piece-of-tart/piano-notes-store.git
+git rev-parse HEAD
+3ebc105028edfa164a9456340cd57179c8a7fce1
+COMPOSE_PROJECT_NAME=pianoforma-origin-1231 API_PORT=18732 STORAGE_PORT=0 DB_PORT=0 make dev
+docker compose --profile app up -d --build --wait --wait-timeout 300
+Pianoforma · http://127.0.0.1:18732
+
+docker compose --profile app ps -a (service, state, health, exitCode)
+api running healthy 0
+db running healthy 0
+migrate exited  0
+role exited  0
+seed exited  0
+storage running healthy 0
+validate exited  0
+web running healthy 0
+worker running  0
+
+GET /api/scores?limit=5&sort=duration (выборка total и durationMs)
+{
+  "total": 229,
+  "items": [
+    7909,
+    8455,
+    12273,
+    12545,
+    12545
+  ]
+}
+
+docker compose --profile app exec -T web wget -qO- http://api:8080/ready
+{"ok":true}
+
+2. Отдельный локальный клон c860ee1e0edf6eb4bbdbb4faca51dd26a126b465.
+   Это временный снимок дерева для теста, не ревизия GitHub. Первые два запуска make dev.
+Pianoforma · http://127.0.0.1:18731
+Pianoforma · http://127.0.0.1:18731
+
+До и после следующего make dev. HTTP-проверки обложки и библиотеки покупателя.
+first
+catalog: 229
+paused: False
+cover before 1
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+second
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+Pianoforma · http://127.0.0.1:18731
+after
+catalog: 229
+paused: False
+cover now 2
+duration HTTP 200 [7909, 8455, 12273, 12545, 12545]
+purchase in library, full.json sha256 7cd3db66601933ed85c991e0d81dd8a20ed7f4b2962293b688d6f166be1319a9
+
+Проверка запрета старта с APP_ENV=production при наличии учебных аккаунтов.
+{"time":"2026-12-31T03:24:55.255581215Z","level":"INFO","msg":"refusing production startup with demo accounts"}
+
+Дополнительные проверки seed до покупки.
+Проверено тональностей 25
+Проверено авторов 31, пар тегов 182, изданий 237
+Подборов по настроению 505, примеров 1877
+36-84 · произведений 94, изданий 95
+36-96 · произведений 138, изданий 140
+28-103 · произведений 222, изданий 229
+21-108 · произведений 229, изданий 237
+Проверено поисковых запросов 1146, произведений 217
+Проверено 738 бесплатных страниц и 12 платных превью.
+Проверено полных записей и превью 217, нажатий 238338
+Обновлено изданий 144, нажатий в них 175522
+Слоёв на издание от 3 до 5
+Сила нажатия в обновлённых изданиях, P10 / P50 / P90 [ 49, 65, 78 ]
+
+3. Проверка нового пакета из отдельного локального снимка 19fab1ad05a9297f801ac63ddb47b17007604c02.
+   В этом прогоне изменены проверки импорта, правила оплаты и распределения реплик.
+   Таблица ID и SHA-256 относится только к данному снимку.
+{
+  "revision": "19fab1ad05a9297f801ac63ddb47b17007604c02",
+  "nonce": "f8a5f69e6244f32e12b4554b",
+  "schema": 5,
+  "feature": "duration",
+  "images": {
+    "api": "sha256:7b409e4b4e20558c1b5e5addb9f07c323af8b2add12d2d0b8e9c824f0c143747",
+    "worker": "sha256:e185d2d2595557dae387c5598f634c9493dcb23921a2d869e22de61f3094ec23",
+    "migrate": "sha256:873ba1f3492075a8d1dfc131bf2531ec55f67fe23e6982d4b68ec6f5d7d199e3",
+    "seed": "sha256:cd095260d9c938da12d4781ed11ca812332ebdf7f16ec855b171f494f87856cc",
+    "admin": "sha256:fedefd5917862d2347500e367cf664d9e513384e6b21e06dcc9b98bfd36cf47f",
+    "storage": "sha256:52389d74b7549f876d36e16940a4b1a2a9725b45e558d470903431d32416fd8b",
+    "web": "sha256:46a00ce3f0f19c64ce8ea66aad371212a21c0722badbba520e3d16a097f1defc"
+  },
+  "local": false
+}
+e81d5375c460ab3b9a13cfeeecaa1d7a9b6f97c1ba599ec5e0cec4c81de93dcb  images.tar
+028dd0accbe080c5a142c2a61e43d78144dba5aca793d9bc6b5aa3bfb2be83a9  seed.tar.gz
+d600ee0e98693ae3ebe03857876bda4ab56e21b59b83d9b04fec084326fd0553  manifest.json
+Durations (ms) [7909, 8455, 12273, 12545, 12545]
+External smoke passed (duration)
+images.tar: OK
+seed.tar.gz: OK
+manifest.json: OK

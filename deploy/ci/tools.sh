@@ -31,7 +31,7 @@ case ${1:-all} in
         fetch https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip terraform.zip 1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437
         unzip -oq "$cache/terraform.zip" terraform -d "$GOBIN"
         python3 -m venv .local/ansible
-        .local/ansible/bin/python -m pip install -r infra/ansible/requirements.txt PyYAML==6.0.3
+        .local/ansible/bin/python -m pip install -r infra/ansible/requirements.txt PyYAML==6.0.3 ruff==0.14.13
         ;;
     security) ;;
     *) echo "Use security, infra or all" >&2; exit 2 ;;

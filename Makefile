@@ -64,9 +64,10 @@ development: ## Собрать Go с обычными флагами в .local/d
 	@mkdir -p .local/dev
 	go build $(GO_FLAGS) -o .local/dev/ $(COMMANDS)
 
-debug: ## Собрать пять программ для отладчика в .local/debug
+debug: ## Собрать Go для отладчика и клиент с картами исходников в .local/debug
 	@mkdir -p .local/debug
 	go build $(GO_FLAGS) -gcflags="all=-N -l" -o .local/debug/ $(COMMANDS)
+	npm --prefix web run build:debug -- --outDir "$(abspath .local/debug/web)"
 
 production: backend web ## Собрать сервер и клиент для выпуска
 
@@ -85,6 +86,7 @@ fmt-check: ## Проверить форматирование без измен�
 	npm --prefix web run fmt:check
 
 lint-go: $(GOLANGCI_LINT)
+	python3 deploy/ci/boundaries.py
 	go vet $(GO_FLAGS) $(GO_PACKAGES)
 	go vet $(GO_FLAGS) -tags=integration $(INTEGRATION_PACKAGES)
 	$(GOLANGCI_LINT) run $(GO_PACKAGES)
