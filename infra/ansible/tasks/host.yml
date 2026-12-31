@@ -1,0 +1,49 @@
+---
+- name: Assign a stable hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+- name: Enable packet forwarding before starting Docker
+  ansible.builtin.copy:
+    content: |
+      net.ipv4.ip_forward = 1
+    dest: /etc/sysctl.d/90-pianoforma.conf
+    mode: "0644"
+
+- name: Read current packet forwarding
+  ansible.builtin.command: sysctl -n net.ipv4.ip_forward
+  changed_when: false
+  register: ip_forward
+
+- name: Activate routing
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/90-pianoforma.conf
+  changed_when: true
+  when: ip_forward.stdout != '1'
+
+- name: Install packages for the lab and workload
+  ansible.builtin.apt:
+    name: [ca-certificates, curl, docker.io, git, openssl, util-linux, e2fsprogs]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Start Docker for Registry and independent pull checks
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Check out the selected commit as a non-root user
+  become: false
+  ansible.builtin.git:
+    repo: "{{ piano_repo }}"
+    dest: "/home/{{ ansible_user }}/pianoforma"
+    version: "{{ piano_commit }}"
+    force: false
+    recursive: false
+  register: checkout
+
+- name: Verify the materialized revision
+  ansible.builtin.assert:
+    that: checkout.after == piano_commit
+    success_msg: "Checked out {{ piano_commit }} on {{ inventory_hostname }}"

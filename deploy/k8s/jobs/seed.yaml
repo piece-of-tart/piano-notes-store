@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: seed}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: piano
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: seed
+          image: pianoforma/seed:dev
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: "2", memory: 1536Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              until test -s /tmp/seed.tar.gz; do sleep 1; done
+              cd /tmp
+              sha256sum -c seed.sha256
+              tar xzf seed.tar.gz
+              exec seed -init-storage
+          env:
+            - {name: SEED_ROOT, value: /tmp/seed}
+          envFrom:
+            - configMapRef: {name: platform}
+            - secretRef: {name: runtime}
+            - configMapRef: {name: files}
+            - secretRef: {name: bucket}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 512Mi}}

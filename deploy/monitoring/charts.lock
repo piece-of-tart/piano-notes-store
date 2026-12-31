@@ -1,0 +1,3 @@
+a4258567bac8d942393e5db257e5d48b30e8d966514e8fc330de3ccc546d2f03 https://github.com/prometheus-community/helm-charts/releases/download/kube-prometheus-stack-96.14.0/kube-prometheus-stack-96.14.0.tgz
+ec84f5213fafc61103061a5c214e8b25d04faae8a3efae826234fd80088da26f https://github.com/grafana-community/helm-charts/releases/download/loki-22.8.1/loki-22.8.1.tgz
+e2af4b49a3daac2ef6710c3ee77ea05bee785aa994964b808648a16a90c0147b https://github.com/grafana/helm-charts/releases/download/alloy-1.17.0/alloy-1.17.0.tgz

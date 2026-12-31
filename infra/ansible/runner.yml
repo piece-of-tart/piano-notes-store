@@ -1,0 +1,17 @@
+---
+# No runner registration, kubeconfig, login or saved writer secret on disk.
+- name: Add Registry CA trust to an existing protected publisher
+  hosts: piano_runners
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install only the Registry CA
+      ansible.builtin.import_tasks: tasks/trust.yml
+
+    - name: Check reachability and certificate trust from the CI network
+      ansible.builtin.uri:
+        url: "https://{{ registry_host }}/v2/"
+        ca_path: "/etc/docker/certs.d/{{ registry_host }}/ca.crt"
+        status_code: 401
+        use_netrc: false
+        use_proxy: false

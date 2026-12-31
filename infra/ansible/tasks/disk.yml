@@ -1,0 +1,97 @@
+---
+- name: Resolve only the requested OpenStack volume
+  ansible.builtin.set_fact:
+    data_device: "{{ volume_device | default('/dev/disk/by-id/virtio-' ~ volume_id[:20]) }}"
+    data_mount: "{{ '/srv/piano-registry' if inventory_hostname == primary else '/var/lib/rancher/k3s/storage' }}"
+
+- name: Check that the stable device name is present
+  ansible.builtin.stat:
+    path: "{{ data_device }}"
+    follow: true
+  register: volume
+  failed_when: not (volume.stat.isblk | default(false)) or not data_device.startswith('/dev/disk/by-id/')
+
+- name: Read an existing filesystem
+  ansible.builtin.command:
+    argv: [blkid, -p, -o, value, -s, TYPE, "{{ data_device }}"]
+  register: fs_type
+  changed_when: false
+  failed_when: fs_type.rc not in [0, 2]
+
+- name: Check for partition tables or other signatures on an empty device
+  ansible.builtin.command:
+    argv: [wipefs, --no-act, --noheadings, --output, TYPE, "{{ data_device }}"]
+  register: signatures
+  changed_when: false
+  when: fs_type.stdout == ''
+
+- name: Refuse to reformat existing data
+  ansible.builtin.assert:
+    that: fs_type.stdout == 'ext4' or (initialize_new_disks | bool and fs_type.stdout == '' and signatures.stdout | trim == '')
+    fail_msg: "Verify {{ volume_id }} at {{ data_device }}. Initializing a verified blank disk requires initialize_new_disks=true."
+
+- name: Initialize a confirmed new volume
+  ansible.builtin.command:
+    argv: [mkfs.ext4, "{{ data_device }}"]
+  changed_when: true
+  when: fs_type.stdout == ''
+
+- name: Identify the filesystem by UUID
+  ansible.builtin.command:
+    argv: [blkid, -s, UUID, -o, value, "{{ data_device }}"]
+  register: fs_uuid
+  changed_when: false
+
+- name: Check for an existing mount
+  ansible.builtin.command:
+    argv: [findmnt, -rn, -o, UUID, --mountpoint, "{{ data_mount }}"]
+  register: mounted
+  changed_when: false
+  failed_when: mounted.rc not in [0, 1]
+
+- name: Check whether this partition already serves another path
+  ansible.builtin.command:
+    argv: [findmnt, -rn, -o, TARGET, --source, "UUID={{ fs_uuid.stdout }}"]
+  register: current_paths
+  changed_when: false
+  failed_when: current_paths.rc not in [0, 1]
+
+- name: Inspect any existing fstab entry for the requested path
+  ansible.builtin.command:
+    argv: [findmnt, --fstab, -rn, -o, SOURCE, --mountpoint, "{{ data_mount }}"]
+  register: persisted
+  changed_when: false
+  failed_when: persisted.rc not in [0, 1]
+
+- name: Ensure the mountpoint exists
+  ansible.builtin.file:
+    path: "{{ data_mount }}"
+    state: directory
+    mode: "0755"
+
+- name: Refuse to hide files below a new mount
+  ansible.builtin.command:
+    argv: [find, "{{ data_mount }}", -mindepth, "1", -maxdepth, "1", -print, -quit]
+  changed_when: false
+  register: existing_files
+  when: mounted.rc == 1
+
+- name: Validate mountpoint and filesystem identity
+  ansible.builtin.assert:
+    that:
+      - fs_uuid.stdout | length > 0
+      - current_paths.rc == 1 or current_paths.stdout == data_mount
+      - persisted.rc == 1 or persisted.stdout == 'UUID=' ~ fs_uuid.stdout
+      - (mounted.rc == 0 and mounted.stdout == fs_uuid.stdout) or (mounted.rc == 1 and existing_files.stdout == '')
+
+- name: Persist the mount by UUID
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: "^UUID=[^ ]+ +{{ data_mount }} +"
+    line: "UUID={{ fs_uuid.stdout }} {{ data_mount }} ext4 defaults,nodev,nosuid 0 2"
+
+- name: Mount the data volume
+  ansible.builtin.command:
+    argv: [mount, "{{ data_mount }}"]
+  changed_when: true
+  when: mounted.rc == 1

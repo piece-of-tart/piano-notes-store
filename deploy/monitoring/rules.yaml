@@ -1,0 +1,70 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: piano
+  namespace: monitoring
+  labels: {release: stack}
+spec:
+  groups:
+    - name: piano
+      interval: 15s
+      rules:
+        - alert: PianoSalesPaused
+          expr: max by (namespace) (piano_sales_paused{namespace="pianoforma"}) == 1
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: Продажи поставлены на паузу
+            description: Проверьте причину остановки и статус заказов до возобновления продаж.
+        - alert: PianoOrdersOverdue
+          expr: max by (namespace) (piano_overdue_orders{namespace="pianoforma"}) > 0
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: Есть заказы без подтверждения оплаты
+        - alert: PianoQueueStalled
+          expr: max by (namespace, queue) (piano_job_oldest_seconds{namespace="pianoforma"}) > 300
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: 'Очередь {{ $labels.queue }} задерживается больше пяти минут'
+        - alert: PianoAPIUnavailable
+          expr: |
+            max by (namespace) (up{namespace="pianoforma", service="api"}) == 0
+            or absent(up{namespace="pianoforma", service="api"})
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: Ни один экземпляр API не отдаёт метрики
+        - alert: PianoReplicasMissing
+          expr: |
+            kube_deployment_spec_replicas{namespace="pianoforma"}
+            > on (namespace, deployment) kube_deployment_status_replicas_available{namespace="pianoforma"}
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: 'Недостаточно реплик {{ $labels.deployment }}'
+    - name: machines
+      rules:
+        - alert: PianoNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: 'Узел {{ $labels.node }} недоступен'
+        - alert: PianoExporterMissing
+          expr: |
+            kube_node_info unless on (node) (up{job="node-exporter"} == 1)
+            or absent(kube_node_info)
+          for: 3m
+          labels: {severity: warning}
+          annotations:
+            summary: 'Нет метрик узла {{ $labels.node }} или kube-state-metrics'
+        - alert: PianoDiskSpaceLow
+          expr: |
+            node_filesystem_avail_bytes{job="node-exporter",mountpoint=~"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage"}
+            / node_filesystem_size_bytes < 0.1
+          for: 5m
+          labels: {severity: critical}
+          annotations:
+            summary: 'На {{ $labels.node }} в {{ $labels.mountpoint }} свободно менее 10% диска'

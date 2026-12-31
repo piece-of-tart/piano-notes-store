@@ -1,0 +1,24 @@
+rule_files: [rules.yaml]
+evaluation_interval: 15s
+tests:
+  - name: A single paused replica triggers one alert and recovery clears it
+    interval: 15s
+    input_series:
+      - series: 'piano_sales_paused{namespace="pianoforma",pod="api-a"}'
+        values: "0 1 1 1 1 1 1 0 0"
+      - series: 'piano_sales_paused{namespace="pianoforma",pod="api-b"}'
+        values: "0 0 1 1 1 1 1 1 0"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PianoSalesPaused
+        exp_alerts: []
+      - eval_time: 1m15s
+        alertname: PianoSalesPaused
+        exp_alerts:
+          - exp_labels: {namespace: pianoforma, severity: warning}
+            exp_annotations:
+              summary: Продажи поставлены на паузу
+              description: Проверьте причину остановки и статус заказов до возобновления продаж.
+      - eval_time: 2m
+        alertname: PianoSalesPaused
+        exp_alerts: []

@@ -1,0 +1,18 @@
+[Unit]
+Description=Pianoforma private Registry
+Requires=docker.service
+After=docker.service network-online.target
+RequiresMountsFor=/srv/piano-registry
+
+[Service]
+Restart=always
+RestartSec=5
+ExecStart=/usr/bin/docker run --rm --name piano-registry --network host \
+  --env REGISTRY_HTTP_ADDR=127.0.0.1:5001 --env REGISTRY_HTTP_RELATIVEURLS=true \
+  --env REGISTRY_HTTP_DEBUG_ADDR=127.0.0.1:5002 --env OTEL_TRACES_EXPORTER=none \
+  --mount type=bind,src=/srv/piano-registry,dst=/var/lib/registry {{ registry_image }}
+ExecStop=/usr/bin/docker stop piano-registry
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+# Copy to a local, ignored terraform.tfvars only after selecting the environment.
+image_id            = "00000000-0000-0000-0000-000000000000"
+external_network_id = "00000000-0000-0000-0000-000000000000"
+ssh_public_key      = "replace with an operator's OpenSSH public key"
+dns_nameservers     = ["192.0.2.53"]
+topology = {
+  servers          = 1
+  agents           = 1
+  server_flavor_id = "select-approved-server-flavor"
+  agent_flavor_id  = "select-approved-agent-flavor"
+  root_gib         = 0 # choose sizes after the cost review
+  registry_gib     = 0
+  data_gib         = 0
+}
+access = {
+  ssh    = "192.0.2.1/32"
+  demo   = "198.51.100.1/32"
+  runner = "10.80.0.5/32"
+}
+# floating_ip_pool = "approved-external-network"
+# api_balancer = { host = "api.cluster.internal", cidr = "10.80.0.6/32" }

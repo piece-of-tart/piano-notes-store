@@ -1,0 +1,55 @@
+---
+- name: Verify the same immutable migrate image with Docker and K3s
+  hosts: k3s_agents
+  become: true
+  gather_facts: false
+  vars:
+    release_image: "{{ lookup('ansible.builtin.env', 'PIANO_MIGRATE_IMAGE') }}"
+  tasks:
+    - name: Require a digest from this Registry
+      ansible.builtin.assert:
+        that:
+          - release_image.startswith(registry_host ~ '/')
+          - release_image is match('^[a-z0-9.:-]+/[a-z0-9_./-]+/migrate@sha256:[0-9a-f]{64}$')
+
+    - name: Allocate a temporary Docker credential directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: docker_temp
+
+    - name: Exercise read-only pulls
+      environment:
+        DOCKER_CONFIG: "{{ docker_temp.path }}"
+      block:
+        - name: Authenticate Docker without recording the password in argv
+          ansible.builtin.command:
+            argv: [docker, login, "{{ registry_host }}", --username, reader, --password-stdin]
+            stdin: "{{ registry_reader_password }}"
+          no_log: true
+          changed_when: false
+
+        - name: Pull the release manifest by digest
+          ansible.builtin.command:
+            argv: [docker, pull, "{{ release_image }}"]
+          register: downloaded
+          changed_when: "'Downloaded newer image' in downloaded.stdout"
+
+        - name: Start migrate without any DB access or writes
+          ansible.builtin.command:
+            argv: [docker, run, --rm, --network, none, --read-only, "{{ release_image }}", -help]
+          changed_when: false
+
+        - name: Exercise the containerd credential and CA independently
+          ansible.builtin.command:
+            argv: [/usr/local/bin/k3s, crictl, pull, "{{ release_image }}"]
+          changed_when: false
+
+        - name: Record the manifest reference checked by both runtimes
+          ansible.builtin.debug:
+            var: release_image
+
+      always:
+        - name: Discard only the temporary Docker directory
+          ansible.builtin.file:
+            path: "{{ docker_temp.path }}"
+            state: absent

@@ -1,0 +1,107 @@
+# K3s does not expose the control-plane component listeners individually.
+fullnameOverride: monitoring
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+kubeEtcd: {enabled: false}
+defaultRules: {create: false}
+
+prometheusOperator:
+  namespaces: {releaseNamespace: true}
+  resources:
+    requests: {cpu: 50m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+prometheus:
+  # Use a projected, automatically rotated token instead of a static Secret.
+  controlPlaneScrapeClass: {enabled: true}
+  serviceAccount: {createTokenSecret: false}
+  prometheusSpec:
+    scrapeInterval: 30s
+    evaluationInterval: 15s
+    retention: 7d
+    retentionSize: 8GB
+    resources:
+      requests: {cpu: 200m, memory: 512Mi}
+      limits: {cpu: "1", memory: 1536Mi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: [ReadWriteOnce]
+          resources: {requests: {storage: 12Gi}}
+    serviceMonitorNamespaceSelector: &local
+      matchLabels: {kubernetes.io/metadata.name: monitoring}
+    ruleNamespaceSelector: *local
+    podMonitorNamespaceSelector: *local
+    probeNamespaceSelector: *local
+    scrapeConfigNamespaceSelector: *local
+
+kube-state-metrics:
+  collectors: [daemonsets, deployments, nodes, persistentvolumeclaims, pods, statefulsets]
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 200m, memory: 192Mi}
+prometheus-node-exporter:
+  # Scrape the pod address. No listener on port 9100 of a VM is needed.
+  hostNetwork: false
+  hostPID: false
+  dnsPolicy: ClusterFirst
+  tolerations:
+    - {operator: Exists, effect: NoSchedule}
+  resources:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {cpu: 200m, memory: 128Mi}
+  prometheus:
+    monitor:
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
+
+grafana:
+  defaultDashboardsEnabled: false
+  admin:
+    existingSecret: piano-grafana
+  rbac: {namespaced: true}
+  sidecar:
+    dashboards:
+      searchNamespace: monitoring
+      resource: configmap
+    datasources:
+      searchNamespace: monitoring
+      resource: configmap
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      url: http://loki:3100
+      access: proxy
+      editable: false
+  resources:
+    requests: {cpu: 75m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+alertmanager:
+  config:
+    route:
+      group_by: [alertname, namespace, node]
+      group_wait: 15s
+      group_interval: 30s
+      repeat_interval: 4h
+      receiver: operations
+      routes: []
+    receivers:
+      - name: operations
+        webhook_configs:
+          - url_file: /etc/alertmanager/secrets/piano-notifications/url
+            send_resolved: true
+  alertmanagerSpec:
+    secrets: [piano-notifications]
+    resources:
+      requests: {cpu: 25m, memory: 48Mi}
+      limits: {cpu: 250m, memory: 192Mi}
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: [ReadWriteOnce]
+          resources: {requests: {storage: 1Gi}}

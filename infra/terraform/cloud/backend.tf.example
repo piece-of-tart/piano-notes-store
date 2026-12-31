@@ -1,0 +1,4 @@
+# Copy to backend.tf before the first real init. Configure TF_HTTP_* outside Git.
+terraform {
+  backend "http" {}
+}

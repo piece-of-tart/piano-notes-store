@@ -1,0 +1,92 @@
+---
+- name: Install nginx without opening the default listener
+  ansible.builtin.apt:
+    name: [nginx, apache2-utils]
+    state: present
+    policy_rc_d: 101
+
+- name: Disable the distribution's sample site on this dedicated VM
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  register: default_site
+
+- name: Limit access to TLS and authorization files
+  ansible.builtin.file:
+    path: /etc/nginx/piano
+    state: directory
+    owner: root
+    group: www-data
+    mode: "0750"
+
+- name: Install the certificate and key only on the Registry server
+  ansible.builtin.copy:
+    src: "{{ piano_tls_dir }}/{{ item }}"
+    dest: "/etc/nginx/piano/{{ item }}"
+    mode: "0600"
+  loop: [registry.crt, registry.key]
+  register: registry_tls
+  no_log: true
+
+- name: Check certificate issuer, validity and private IP
+  ansible.builtin.command:
+    argv:
+      - openssl
+      - verify
+      - -verify_ip
+      - "{{ node_ip }}"
+      - -CAfile
+      - "/etc/docker/certs.d/{{ registry_host }}/ca.crt"
+      - /etc/nginx/piano/registry.crt
+  changed_when: false
+
+- name: Initialize protected htpasswd stores without replacing hashes
+  ansible.builtin.file:
+    path: "/etc/nginx/piano/{{ item }}"
+    state: touch
+    access_time: preserve
+    modification_time: preserve
+    owner: root
+    group: www-data
+    mode: "0640"
+  loop: [readers, writers]
+
+- name: Authorize readers on safe methods and writers on all methods
+  ansible.builtin.include_tasks: password.yml
+  loop:
+    - { file: readers, user: reader }
+    - { file: readers, user: writer }
+    - { file: writers, user: writer }
+  loop_control:
+    loop_var: account
+
+- name: Install a persistent Registry service outside K3s
+  ansible.builtin.template:
+    src: registry.service.j2
+    dest: /etc/systemd/system/piano-registry.service
+    mode: "0644"
+  register: registry_unit
+
+- name: Start Registry on loopback
+  ansible.builtin.systemd_service:
+    name: piano-registry
+    enabled: true
+    daemon_reload: true
+    state: "{{ 'restarted' if registry_unit.changed else 'started' }}"
+
+- name: Install private nginx listener
+  ansible.builtin.template:
+    src: registry.conf.j2
+    dest: /etc/nginx/conf.d/piano-registry.conf
+    mode: "0644"
+  register: nginx_conf
+
+- name: Verify nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Enable the TLS proxy
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: "{{ 'reloaded' if nginx_conf.changed or registry_tls.changed or default_site.changed else 'started' }}"

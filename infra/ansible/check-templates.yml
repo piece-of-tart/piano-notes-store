@@ -1,0 +1,32 @@
+---
+# Runs locally with the documentation inventory. Nothing is installed.
+- name: Exercise the inventory and Jinja branches offline
+  hosts: k3s_servers:k3s_agents
+  connection: local
+  gather_facts: false
+  vars:
+    registry_reader_password: test-only
+  tasks:
+    - name: Validate addresses and topology
+      ansible.builtin.import_tasks: tasks/topology.yml
+    - name: Parse rendered K3s and containerd configuration
+      vars:
+        config: "{{ lookup('ansible.builtin.template', 'templates/k3s.yaml.j2') | from_yaml }}"
+        registry: "{{ (lookup('ansible.builtin.template', 'templates/registries.yaml.j2') | from_yaml).configs[registry_host] }}"
+        service: "{{ lookup('ansible.builtin.template', 'templates/k3s.service.j2') }}"
+        registry_service: "{{ lookup('ansible.builtin.template', 'templates/registry.service.j2') }}"
+        proxy: "{{ lookup('ansible.builtin.template', 'templates/registry.conf.j2') }}"
+      ansible.builtin.assert:
+        that:
+          - config['node-name'] == inventory_hostname
+          - config['node-ip'] == node_ip
+          - ('server' in config) == (inventory_hostname != primary)
+          - ('cluster-init' in config) == (inventory_hostname == primary and groups.k3s_servers | length > 1)
+          - ('pianoforma.io/storage=true' in config['node-label']) == (inventory_hostname in groups.storage_node)
+          - registry.auth.username == 'reader'
+          - registry.tls.ca_file.endswith('/ca.crt')
+          - "'ExecStart=/usr/local/bin/k3s ' ~ k3s_role in service"
+          - "'REGISTRY_HTTP_ADDR=127.0.0.1:5001' in registry_service"
+          - "'REGISTRY_HTTP_DEBUG_ADDR=127.0.0.1:5002' in registry_service"
+          - "'proxy_pass http://127.0.0.1:5001;' in proxy"
+          - "'default /etc/nginx/piano/writers;' in proxy"

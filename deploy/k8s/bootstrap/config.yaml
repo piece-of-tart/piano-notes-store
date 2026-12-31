@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: platform}
+data:
+  APP_ENV: demo
+  DATABASE_URL: postgres://piano_app@db:5432/piano?sslmode=disable
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: files}
+data:
+  STORAGE_ADDR: storage:9000
+  STORAGE_USER: piano
+  STORAGE_TLS: "false"
+  STORAGE_BUCKET: scores
+  STORAGE_REGION: us-east-1

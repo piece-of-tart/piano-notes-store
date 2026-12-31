@@ -1,0 +1,193 @@
+{
+  "uid": "pianoforma",
+  "title": "Pianoforma · кластер, узлы и приложение",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "30s",
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Готовность узлов · 1 означает Ready",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max by (node) (kube_node_status_condition{condition=\"Ready\",status=\"true\"})", "legendFormat": "{{node}}"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Реплики приложения",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max by (deployment) (kube_deployment_spec_replicas{namespace=\"pianoforma\"})", "legendFormat": "{{deployment}} · требуется"},
+        {"refId": "B", "expr": "max by (deployment) (kube_deployment_status_replicas_available{namespace=\"pianoforma\"})", "legendFormat": "{{deployment}} · готовы"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Перезапуски контейнеров · 15 минут",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 7, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"pianoforma\"}[15m]))", "legendFormat": "{{pod}}"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Состояние постоянных томов · 1 означает активную фазу",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 7, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max by (namespace,persistentvolumeclaim,phase) (kube_persistentvolumeclaim_status_phase{namespace=~\"pianoforma|monitoring\"}) == 1", "legendFormat": "{{namespace}} / {{persistentvolumeclaim}} · {{phase}}"}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Загрузка процессоров",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "100 * (1 - avg by (node) (rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[5m])))", "legendFormat": "{{node}}"}
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Занятая оперативная память",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "100 * (1 - node_memory_MemAvailable_bytes{job=\"node-exporter\"} / node_memory_MemTotal_bytes{job=\"node-exporter\"})", "legendFormat": "{{node}}"}
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Диски · занято",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 21, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "node_filesystem_size_bytes{job=\"node-exporter\",mountpoint=~\"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage\"} - node_filesystem_free_bytes", "legendFormat": "{{node}} · {{mountpoint}}"}
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Диски · доступно процессам",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 21, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "node_filesystem_avail_bytes{job=\"node-exporter\",mountpoint=~\"/|/srv/piano-registry|/var/lib/rancher/k3s|/var/lib/rancher/k3s/storage\"}", "legendFormat": "{{node}} · {{mountpoint}}"}
+      ]
+    },
+    {
+      "id": 9,
+      "title": "API · запросы и ошибки сервера",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 28, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(piano_http_duration_seconds_count{namespace=\"pianoforma\"}[5m]))", "legendFormat": "все"},
+        {"refId": "B", "expr": "sum(rate(piano_http_failures_total{namespace=\"pianoforma\"}[5m]))", "legendFormat": "5xx"}
+      ]
+    },
+    {
+      "id": 10,
+      "title": "API · длительность запроса",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 28, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(piano_http_duration_seconds_bucket{namespace=\"pianoforma\"}[5m])))", "legendFormat": "p50"},
+        {"refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(piano_http_duration_seconds_bucket{namespace=\"pianoforma\"}[5m])))", "legendFormat": "p95"}
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Задания в очередях",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 35, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max(piano_queued_jobs{namespace=\"pianoforma\"})", "legendFormat": "ноты"},
+        {"refId": "B", "expr": "max(piano_image_jobs{namespace=\"pianoforma\"})", "legendFormat": "изображения"}
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Возраст старейшего задания",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 35, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max by (queue) (piano_job_oldest_seconds{namespace=\"pianoforma\"})", "legendFormat": "{{queue}}"}
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Ошибки обработки",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 42, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max(piano_failed_scores{namespace=\"pianoforma\"})", "legendFormat": "ноты"},
+        {"refId": "B", "expr": "max(piano_failed_images{namespace=\"pianoforma\"})", "legendFormat": "изображения"}
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Ошибки оплаты · 15 минут",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 42, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(piano_payment_errors{namespace=\"pianoforma\"}[15m]))", "legendFormat": "ошибки"}
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Просроченные заказы и пауза продаж",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 49, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max(piano_overdue_orders{namespace=\"pianoforma\"})", "legendFormat": "заказы"},
+        {"refId": "B", "expr": "max(piano_sales_paused{namespace=\"pianoforma\"})", "legendFormat": "пауза · 1 означает включена"}
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Старейший заказ без подтверждения",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 49, "w": 12, "h": 7},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "max(piano_oldest_pending_seconds{namespace=\"pianoforma\"})", "legendFormat": "ожидание"}
+      ]
+    }
+  ]
+}

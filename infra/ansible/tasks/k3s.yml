@@ -1,0 +1,95 @@
+---
+- name: Check for an existing control plane
+  ansible.builtin.stat:
+    path: /var/lib/rancher/k3s/server/token
+  register: installed_token
+  when: inventory_hostname == primary
+
+- name: Protect against accidentally initializing a replacement control plane
+  ansible.builtin.assert:
+    that: installed_token.stat.exists or initialize_cluster | bool
+    fail_msg: Set initialize_cluster only for a new cluster. Restore the original datastore and token on replacement.
+  when: inventory_hostname == primary
+
+- name: Install a verified K3s binary
+  ansible.builtin.get_url:
+    url: "https://github.com/k3s-io/k3s/releases/download/{{ k3s_version }}/k3s"
+    checksum: "sha256:{{ k3s_sha256 }}"
+    dest: /usr/local/bin/k3s
+    mode: "0755"
+  register: k3s_binary
+
+- name: Create private K3s configuration directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0700"
+
+- name: Configure a distinct agent credential on every server
+  ansible.builtin.copy:
+    content: "{{ k3s_agent_secret }}"
+    dest: /etc/rancher/k3s/agent.secret
+    mode: "0600"
+  register: agent_secret
+  when: k3s_role == 'server'
+  no_log: true
+
+- name: Read the appropriate CA-bound token over SSH
+  ansible.builtin.slurp:
+    src: "/var/lib/rancher/k3s/server/{{ 'token' if k3s_role == 'server' else 'agent-token' }}"
+  delegate_to: "{{ primary }}"
+  register: join_secret
+  when: inventory_hostname != primary
+  no_log: true
+
+- name: Install join token on secondary servers or agents
+  ansible.builtin.copy:
+    content: "{{ join_secret.content | b64decode | trim }}"
+    dest: /etc/rancher/k3s/join.token
+    mode: "0600"
+  register: join_token
+  when: inventory_hostname != primary
+  no_log: true
+
+- name: Configure private containerd pulls
+  ansible.builtin.template:
+    src: registries.yaml.j2
+    dest: /etc/rancher/k3s/registries.yaml
+    mode: "0600"
+  register: registry_config
+  no_log: true
+
+- name: Configure K3s
+  ansible.builtin.template:
+    src: k3s.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  register: k3s_config
+
+- name: Install the K3s unit
+  ansible.builtin.template:
+    src: k3s.service.j2
+    dest: /etc/systemd/system/k3s.service
+    mode: "0644"
+  register: k3s_unit
+
+- name: Apply K3s changes on this node only
+  vars:
+    restart_needed: >-
+      {{ k3s_binary.changed or k3s_config.changed or k3s_unit.changed or
+         registry_config.changed or registry_ca.changed or agent_secret.changed or join_token.changed }}
+  ansible.builtin.systemd_service:
+    name: k3s
+    daemon_reload: true
+    enabled: true
+    state: "{{ 'restarted' if restart_needed else 'started' }}"
+
+- name: Wait for this node before moving to the next
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, wait, "--for=condition=Ready", "node/{{ inventory_hostname }}", "--timeout=15s"]
+  delegate_to: "{{ primary }}"
+  register: node_ready
+  changed_when: false
+  until: node_ready.rc == 0
+  retries: 20
+  delay: 3

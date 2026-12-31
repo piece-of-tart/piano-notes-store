@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# A fresh pod can precede NetworkPolicy propagation. A replacement pod
+# has a new address, so retry in the same one before starting any SQL.
+patches:
+  - target:
+      kind: Job|Deployment
+      name: api|worker|migrate|seed|admin
+    patch: |-
+      - op: add
+        path: /spec/template/spec/initContainers
+        value:
+          - name: postgres-ready
+            image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+            command: [sh, -ec]
+            args:
+              - |
+                for attempt in $(seq 1 30); do
+                  if pg_isready -t 2 -h db -d piano -U piano_app; then exit 0; fi
+                  sleep 1
+                done
+                exit 1
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: [ALL]}
+              runAsUser: 70
+              runAsGroup: 70
+            resources:
+              requests: {cpu: 10m, memory: 16Mi}
+              limits: {cpu: 100m, memory: 64Mi}
