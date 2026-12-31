@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { cleanupOptions, moderator, test } from './cleanup'
 import type { Schema } from '../src/shared'
 import { demoId } from '../src/collections'
 
@@ -114,7 +115,7 @@ test('Редакция · обрезка, обработка, описание, 
   )
 })
 
-test('Редакция · публикация статьи, правка, откат и архив без пересборки', async ({ page }) => {
+test('Редакция · публикация статьи, правка, откат и архив без пересборки', async ({ page, onFailure }) => {
   await signIn(page)
   const slug = 'test-' + randomUUID()
   const title = 'Статья ' + slug
@@ -133,6 +134,18 @@ test('Редакция · публикация статьи, правка, от�
   await page.getByLabel('Заголовок раздела').fill('Первый раздел')
   await page.getByLabel(/Текст раздела/).fill('Абзац один.\nАбзац два.')
   await fits(page)
+  onFailure(moderator, async (request) => {
+    // The failed step may have saved a new revision before losing its response.
+    const response = await request.get('/api/editorial', cleanupOptions)
+    const { items }: { items: Schema['EditorialEntry'][] } = await response.json()
+    const article = items.find((item) => item.kind === 'article' && item.slug === slug)
+    if (article) {
+      await request.post('/api/editorial', {
+        ...cleanupOptions,
+        data: { ...article, assetKind: undefined, archived: true },
+      })
+    }
+  })
   await button(page, 'Опубликовать').click()
   await expect(story(title)).toContainText('версия 1')
   await page.goto('/journal/' + slug)

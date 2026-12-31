@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { cleanupOptions, test } from './cleanup'
 
 test('Оценки · покупка, публикация, просмотр без аккаунта, изменение и удаление', async ({
   page,
   browser,
   baseURL,
+  onFailure,
 }) => {
   const title = 'Тихая гавань'
   const credentials = { name: 'Ирина', email: randomUUID() + '@piano.test', password: 'piano-demo' }
@@ -28,6 +30,10 @@ test('Оценки · покупка, публикация, просмотр б�
   await ratings.getByRole('radio', { name: '4 из 5' }).check()
   await expect(save).toBeDisabled()
   await ratings.getByRole('radio', { name: 'Как указано' }).check()
+  onFailure(credentials, async (request) => {
+    // Removal is idempotent and only affects this newly registered buyer.
+    await request.post(path, { ...cleanupOptions, data: { action: 'remove' } })
+  })
   await save.click()
   await expect(ratings).toContainText('Оценка сохранена')
   await expect(ratings).toContainText('Ваша оценка — 4 из 5 · Как указано')

@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { test, expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import type { Score } from '../src/shared'
+import { cleanupOptions, moderator, test } from './cleanup'
 
 const file = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 
@@ -21,7 +23,7 @@ async function checkWidth(page: Page) {
     .toBe(true)
 }
 
-test('Q1 · черновик, проверка, исправление, выпуск и снятие издания', async ({ page }) => {
+test('Q1 · черновик, проверка, исправление, выпуск и снятие издания', async ({ page, onFailure }) => {
   const title = 'Пробный этюд ' + randomUUID().slice(0, 12)
   const entry = page
     .getByRole('article')
@@ -70,7 +72,25 @@ test('Q1 · черновик, проверка, исправление, выпу
   await expect(previewArt).toHaveAttribute('src', '/media/images/36/small')
   await page.getByRole('checkbox', { name: /есть права/ }).check()
   await checkWidth(page)
-  await save.click()
+  const [created] = await Promise.all([
+    page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/scores')),
+    save.click(),
+  ])
+  expect(created.ok()).toBe(true)
+  const draft: Score = await created.json()
+  expect(draft).toMatchObject({ title, state: 'draft' })
+  onFailure(moderator, async (request) => {
+    const path = '/api/scores/' + draft.id
+    const score: Score = await (await request.get(path, cleanupOptions)).json()
+    if (score.id !== draft.id || score.title !== title) throw new Error('Издание не принадлежит сценарию')
+    if (score.state === 'published' || score.state === 'in_review') {
+      const action = score.state === 'published' ? 'unlist' : 'reject'
+      await request.post(path + '/' + action, {
+        ...cleanupOptions,
+        data: { reason: 'Завершение тестового сценария' },
+      })
+    }
+  })
   await expect(entry.getByText('Черновик', { exact: true })).toBeVisible()
   await upload()
   await entry.getByRole('button', { name: 'Редактировать' }).click()
